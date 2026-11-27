@@ -1,1 +1,1 @@
-{"errors":["library: no STEAM_API_KEY, library skipped","achievements: no STEAM_API_KEY, achievements skipped","screenshots: no STEAM_API_KEY, steam screenshots skipped"],"has_key":false,"updated":"2026-11-27T12:16:00+00:00"}
+{"changed":[],"errors":["achievements: failed: https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?steamid=76561198168227104&appid=219740&l=russian&key=***"],"games":694,"has_key":true,"updated":"2026-11-27T12:18:55+00:00"}
