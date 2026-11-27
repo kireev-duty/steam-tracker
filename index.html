@@ -261,6 +261,7 @@ const ago = t => { if (!t) return "ни разу"; const d = Math.floor((Date.no
   if (d < 365) { const m = Math.floor(d / 30); return `${m} ${plural(m, "месяц", "месяца", "месяцев")} назад`; }
   const y = Math.floor(d / 365); return `${y} ${plural(y, "год", "года", "лет")} назад`; };
 const store = id => `https://store.steampowered.com/app/${id}/`;
+const achIcon = i => !i ? "" : i.startsWith("http") ? i : "https://cdn.fastly.steamstatic.com/steamcommunity/public/images/apps/" + i;
 const imgErr = `onerror="this.onerror=null;this.style.visibility='hidden'"`;
 
 async function load(name, def) {
@@ -408,7 +409,7 @@ function squarify(items, x, y, w, h, out = []) {
     const all = Object.entries(ach).flatMap(([id, a]) => (a.list || []).filter(x => x.got).map(x => ({...x, appid: id})));
     const got = all.length, totalA = achVals.reduce((s, a) => s + a.total, 0);
     $("#ach-sub").textContent = `${got.toLocaleString("ru")} из ${totalA.toLocaleString("ru")} в ${achVals.length} играх, ${perfect} ${plural(perfect, "игра пройдена", "игры пройдены", "игр пройдено")} на 100%.`;
-    const card = x => `<div class="ach"><img src="${x.icon || ""}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 1 ? x.pct.toFixed(1) : Math.round(x.pct)}%</span>` : ""}</div>`;
+    const card = x => `<div class="ach"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 1 ? x.pct.toFixed(1) : Math.round(x.pct)}%</span>` : ""}</div>`;
     const rare = all.filter(x => x.pct != null).sort((a, b) => a.pct - b.pct).slice(0, 12);
     const fresh = all.filter(x => x.time).sort((a, b) => b.time - a.time).slice(0, 12);
     const progress = Object.entries(ach).filter(([, a]) => a.total && a.got && a.got < a.total)

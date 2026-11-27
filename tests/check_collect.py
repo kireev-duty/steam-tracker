@@ -76,11 +76,14 @@ def fake_get(url, params=None, as_json=True, retries=3):
             {"apiname": "A1", "achieved": 1, "unlocktime": 9, "name": "First"},
             {"apiname": "A2", "achieved": 0, "unlocktime": 0, "name": "Second"}]}}
     if "GetSchemaForGame" in url:
-        return {"game": {"availableGameStats": {"achievements": [{"name": "A1", "icon": "i.jpg"}]}}}
+        return {"game": {"availableGameStats": {"achievements": [{"name": "A1", "icon": "https://cdn.x/steamcommunity/public/images/apps/10/i.jpg"}]}}}
     if "GetGlobalAchievement" in url:
         return {"achievementpercentages": {"achievements": [{"name": "A1", "percent": "3.5"}]}}
     if "GetUserFiles" in url:
-        return {"response": {"publishedfiledetails": []}}
+        return {"response": {"publishedfiledetails": [
+            {"publishedfileid": "1", "consumer_appid": 10, "file_url": "pub", "visibility": 0},
+            {"publishedfileid": "2", "consumer_appid": 10, "file_url": "friends", "visibility": 1},
+            {"publishedfileid": "3", "consumer_appid": 10, "file_url": "private", "visibility": 2}]}}
     raise AssertionError(url)
 
 
@@ -92,9 +95,11 @@ lib = json.loads((tmp / "library.json").read_text("utf-8"))
 check("library sorted", lib["games"][0]["appid"] == 10)
 ach = json.loads((tmp / "achievements.json").read_text("utf-8"))
 check("achievements counted", ach["10"]["got"] == 1 and ach["10"]["total"] == 2)
-check("rare pct", ach["10"]["list"][0]["pct"] == 3.5 and ach["10"]["list"][0]["icon"] == "i.jpg")
+check("rare pct", ach["10"]["list"][0]["pct"] == 3.5 and ach["10"]["list"][0]["icon"] == "10/i.jpg" and len(ach["10"]["list"]) == 1)
 check("game without playtime skipped", "40" not in ach)
 check("broken game skipped, rest saved", "20" not in ach and s["ach_skipped"] == ["Game B"])
+sh = json.loads((tmp / "screenshots.json").read_text("utf-8"))
+check("only public screenshots", [x["src"] for x in sh] == ["pub"])
 w = json.loads((tmp / "wishlist.json").read_text("utf-8"))
 check("wishlist price", w["items"][0]["price"]["final"] == 999 and w["history"]["30"][0][1] == 999)
 meta = json.loads((tmp / "meta.json").read_text("utf-8"))

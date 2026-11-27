@@ -257,44 +257,53 @@ def fetch_achievements(appid, cache):
     ps = mine.get("playerstats", {})
     if not ps.get("success") or not ps.get("achievements"):
         return None
-    schema = {a["api"]: {"icon": a["icon"]} for a in cache.get("list", []) if a.get("icon")}
-    if not schema:
+    unlocked = [a for a in ps["achievements"] if a.get("achieved")]
+    if not unlocked:
+        return {"got": 0, "total": len(ps["achievements"]), "list": []}
+    icons = {a["api"]: a["icon"] for a in cache.get("list", []) if a.get("icon")}
+    if any(a["apiname"] not in icons for a in unlocked):
         try:
             s = api("ISteamUserStats/GetSchemaForGame/v2", appid=appid, l="russian")
             for a in s.get("game", {}).get("availableGameStats", {}).get("achievements", []):
-                schema[a["name"]] = {"icon": a.get("icon", "")}
-        except urllib.error.HTTPError:
+                icons[a["name"]] = short_icon(a.get("icon", ""))
+        except Exception:
             pass
     try:
         g = get(f"{API}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/", {"gameid": appid})
-        pct = {a["name"]: float(a["percent"]) for a in g["achievementpercentages"]["achievements"]}
+        pct = {a["name"]: round(float(a["percent"]), 2) for a in g["achievementpercentages"]["achievements"]}
     except Exception:
         pct = {}
-    items = []
-    for a in ps["achievements"]:
-        s = schema.get(a["apiname"], {})
-        items.append({
-            "api": a["apiname"],
-            "name": a.get("name") or a["apiname"],
-            "desc": a.get("description", ""),
-            "got": bool(a.get("achieved")),
-            "time": a.get("unlocktime", 0),
-            "icon": s.get("icon", ""),
-            "pct": pct.get(a["apiname"]),
-        })
-    got = sum(1 for a in items if a["got"])
-    return {"got": got, "total": len(items), "list": items}
+    # only unlocked ones are stored: the page never shows locked achievements and this keeps the file small
+    items = [{
+        "api": a["apiname"],
+        "name": a.get("name") or a["apiname"],
+        "time": a.get("unlocktime", 0),
+        "icon": icons.get(a["apiname"], ""),
+        "pct": pct.get(a["apiname"]),
+    } for a in unlocked]
+    return {"got": len(items), "total": len(ps["achievements"]), "list": items}
+
+
+def short_icon(url):
+    # .../steamcommunity/public/images/apps/<appid>/<hash>.jpg -> <appid>/<hash>.jpg
+    i = url.find("/images/apps/")
+    return url[i + len("/images/apps/"):] if i >= 0 else url
 
 
 # ---------- screenshots (key, best effort) ----------
 
 def fetch_screenshots():
+    # the key owner sees private and friends-only files too; publish only public ones
+    # (visibility 0) unless SCREENSHOTS_ALL=1 is set on purpose
+    show_all = os.environ.get("SCREENSHOTS_ALL") == "1"
     shots = []
     for page in range(1, 11):
         r = api("IPublishedFileService/GetUserFiles/v1", steamid=STEAM_ID, appid=0, page=page,
                 numperpage=100, type="myfiles", filetype=4, return_previews=1)
         files = r.get("response", {}).get("publishedfiledetails", [])
         for f in files:
+            if not show_all and f.get("visibility") != 0:
+                continue
             shots.append({
                 "id": f.get("publishedfileid"),
                 "appid": f.get("consumer_appid") or f.get("creator_appid"),
