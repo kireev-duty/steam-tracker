@@ -14,7 +14,9 @@ A personal Steam library tracker that updates itself once a day and renders a si
 - **Hunt for 100%** — games one to three achievements away from perfect, plus the most common ones still locked
 - **Friends** — friends with public libraries, shared games and co-op games to play together (only shared appids are stored)
 - **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`, also the link preview)
-- **What to play** — a spin wheel of 12 backlog games, well reviewed ones first, plus "buy first" picks from the wishlist matched to your genres
+- **Refund window** — new games still inside Steam's refund rule (14 days, under 2 hours), with days left
+- **Multiplayer pulse** — current player counts for your multiplayer games, a sparkline and the change over a month
+- **What to play** — a spin wheel of 12 backlog games, well reviewed ones first, plus "buy first" picks from the wishlist matched to your genres and a budget basket that fits the best set into $10–100 (pin the games you want for sure)
 
 ## How it works
 
@@ -28,7 +30,10 @@ A personal Steam library tracker that updates itself once a day and renders a si
 | Profile, level, badges | public profile XML and badges page | no |
 | Wishlist and prices | `IWishlistService/GetWishlist`, `IStoreBrowseService/GetItems` | no |
 | Tags, art, prices, reviews, co-op | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
+| Online players | `ISteamUserStats/GetNumberOfCurrentPlayers` (one sample a day, last 120 kept) | no |
 | Friends | `ISteamUser/GetFriendList`, `GetPlayerSummaries`, `IPlayerService/GetOwnedGames` | yes |
+
+The refund window uses the day a game first showed up in the library, so it only works for games bought after the tracker started. Online numbers are a single sample at 00:00 UTC, not the daily peak.
 
 Playtime history starts on the first run: Steam only reports lifetime totals, so the heatmap fills up day by day.
 

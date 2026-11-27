@@ -194,6 +194,33 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
   border:5px solid var(--ink);z-index:1;cursor:pointer;font:900 .72rem Unbounded;color:var(--ink);display:grid;place-items:center}
 @media (max-width:760px){.spin{grid-template-columns:1fr}}
 .buy .card .why{color:var(--paper);font-size:.85rem}
+/* refund */
+.refund{margin-top:18px;border:1px solid var(--amber);border-radius:var(--r);padding:14px 18px;background:rgba(255,179,71,.07)}
+.refund h3{color:var(--amber);margin-bottom:6px}
+.refund ul{margin:0;padding-left:1.1em}
+.refund li{margin:2px 0}
+.refund small{color:var(--dim)}
+/* online */
+.online{list-style:none;margin:0;padding:0}
+.online li{display:grid;grid-template-columns:92px minmax(0,1fr) 120px 92px;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.online img{width:92px;height:43px;object-fit:cover;border-radius:var(--r-small);background:var(--shelf2)}
+.online .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.online .t small{color:var(--dim)}
+.online svg{width:120px;height:32px;display:block}
+.online .n{text-align:right;font:700 .95rem Unbounded;white-space:nowrap}
+.online .n small{display:block;font:500 .78rem Onest;color:var(--dim)}
+.up{color:var(--teal)}.down{color:var(--rose)}
+.ghost{color:var(--rose);font-size:.78rem}
+@media (max-width:760px){.online li{grid-template-columns:72px minmax(0,1fr) 84px}.online img{width:72px;height:34px}.online svg{display:none}}
+/* basket */
+.basket{background:var(--shelf);border-radius:var(--r-big);padding:20px;margin-top:14px}
+.basket .total{font:700 1.3rem Unbounded;margin:14px 0 4px}
+.basket .total small{font:500 .9rem Onest;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--shelf2);border:1px solid var(--line);border-radius:999px;padding:.2em .4em .2em .8em;font-size:.85rem;display:inline-flex;gap:6px;align-items:center}
+.chip button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:1rem;line-height:1;padding:0 .3em}
+.basket input[type=number]{width:7em;background:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.45em 1em}
+.basket input[list]{background:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.45em 1em;min-width:16em}
 footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
 footer code{color:var(--paper)}
 </style>
@@ -205,7 +232,7 @@ footer code{color:var(--paper)}
   <nav aria-label="Разделы">
     <a href="#shelf">Полка</a><a href="#activity">Активность</a><a href="#library">Библиотека</a>
     <a href="#achievements">Ачивки</a><a href="#badges">Значки</a><a href="#screens">Скриншоты</a>
-    <a href="#friends">Друзья</a><a href="#wrapped">Итоги</a><a href="#wishlist">Вишлист</a><a href="#pick">Что сыграть</a>
+    <a href="#friends">Друзья</a><a href="#online">Онлайн</a><a href="#wrapped">Итоги</a><a href="#wishlist">Вишлист</a><a href="#pick">Что сыграть</a>
   </nav>
 </div></header>
 
@@ -218,6 +245,7 @@ footer code{color:var(--paper)}
     <div class="tree" id="tree" role="list" aria-label="Игры по наигранным часам"></div>
     <div class="facts" id="facts"></div>
     <p class="value" id="value"></p>
+    <div id="refund"></div>
   </section>
 
   <section id="activity">
@@ -280,6 +308,20 @@ footer code{color:var(--paper)}
     <div id="frbox"></div>
   </section>
 
+  <section id="online">
+    <h2>Пульс мультиплеера</h2>
+    <p class="sub" id="on-sub">Сколько людей играет в твои сетевые игры. Замер раз в сутки около 03:00 МСК, это не дневной пик.</p>
+    <div class="controls">
+      <span role="group" aria-label="Какие игры" id="onf">
+        <button class="btn" aria-pressed="true" data-f="all">Все сетевые</button>
+        <button class="btn" aria-pressed="false" data-f="coop">Только кооп</button>
+      </span>
+      <select id="onsort" aria-label="Сортировка"><option value="mine">По моим часам</option><option value="now">По онлайну</option><option value="trend">По росту</option><option value="fall">По падению</option></select>
+    </div>
+    <ul class="online" id="onbox"></ul>
+    <button class="btn more" id="onmore" hidden>Показать ещё</button>
+  </section>
+
   <section id="wrapped">
     <h2>Итоги года</h2>
     <p class="sub">Ачивки известны за всю историю аккаунта, а часы трекер считает только с первого дня работы.</p>
@@ -318,6 +360,21 @@ footer code{color:var(--paper)}
     <h3 style="margin-top:40px">Что купить первым</h3>
     <p class="sub">Игры из вишлиста, похожие на то, во что ты больше всего играешь, с поправкой на скидку и отзывы.</p>
     <div class="grid buy" id="buybox"></div>
+    <h3 style="margin-top:40px">Корзина под бюджет</h3>
+    <p class="sub">Лучший набор из вишлиста на заданную сумму: по твоим жанрам, скидкам и отзывам. Цены US, на оформлении итог может отличаться из-за региона и наборов.</p>
+    <div class="basket">
+      <div class="controls" style="margin:0">
+        <label>Бюджет, $ <input type="number" id="budget" min="1" max="500" step="1" value="20"></label>
+        <span role="group" aria-label="Быстрый бюджет" id="bq">
+          <button class="btn" data-f="10">$10</button><button class="btn" data-f="20">$20</button><button class="btn" data-f="50">$50</button><button class="btn" data-f="100">$100</button>
+        </span>
+      </div>
+      <div class="controls" style="margin:10px 0 0">
+        <input list="wlnames" id="pin" placeholder="Обязательно взять…" aria-label="Обязательно взять игру"><datalist id="wlnames"></datalist>
+      </div>
+      <div class="chips" id="pins"></div>
+      <div id="basketbox"></div>
+    </div>
   </section>
 </main>
 <footer class="wrap" id="foot"></footer>
@@ -400,10 +457,10 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 (async () => {
-  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr] = await Promise.all([
+  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
-    load("screens_local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []})]);
+    load("screens_local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []}), load("online.json", {})]);
 
   const games = lib?.games || [];
   const byId = Object.fromEntries(games.map(g => [g.appid, g]));
@@ -478,6 +535,20 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("#recent").innerHTML = recent.length ? recent.map(g => row(g, `${hrs(g.minutes_2w)} ч`, `всего ${hrs(g.minutes)} ч`)).join("") : `<li class="sub">${games.length ? "Две недели без игр." : "Нет данных."}</li>`;
   const forgot = games.filter(g => g.minutes >= 300 && g.last_played && Date.now() / 1000 - g.last_played > 180 * 86400)
     .sort((a, b) => b.minutes - a.minutes).slice(0, 8);
+  // refund window: Steam refunds within 14 days of purchase and under 2 hours played
+  // (store.steampowered.com/steam_refunds). first_seen is the day the tracker first saw the game,
+  // so the purchase may be a day earlier: count one day less to stay safe.
+  const todayD = new Date(new Date().toISOString().slice(0, 10));
+  // games from the very first snapshot were bought before the tracker existed
+  const trackStart = games.reduce((m, g) => g.first_seen && g.first_seen < m ? g.first_seen : m, "9999");
+  const refundable = games.filter(g => g.first_seen && g.first_seen > trackStart && g.minutes < 120 && !M(g.appid).is_free).map(g => {
+    const since = Math.round((todayD - new Date(g.first_seen)) / 864e5);
+    return {g, left: 14 - since - 1};
+  }).filter(x => x.left >= 0).sort((a, b) => a.left - b.left);
+  if (refundable.length) $("#refund").innerHTML = `<div class="refund"><h3>Ещё можно вернуть</h3><ul>${refundable.map(({g, left}) =>
+    `<li><a href="${store(g.appid)}" target="_blank" rel="noopener">${esc(g.name)}</a>: ${left ? `осталось ${left} ${plural(left, "день", "дня", "дней")}` : "последний день"}, наиграно ${g.minutes} мин из 120</li>`).join("")}</ul>
+    <small>Правило Steam: 14 дней с покупки и меньше 2 часов игры. Дату покупки трекер видит с точностью до суток, поэтому срок посчитан с запасом. Вернуть: <a href="https://help.steampowered.com/" target="_blank" rel="noopener">help.steampowered.com</a>, <a href="https://store.steampowered.com/steam_refunds/" target="_blank" rel="noopener">правила</a>.</small></div>`;
+
   // genre DNA
   const parts = dnaOf(games, M);
   if (parts.length) {
@@ -621,6 +692,40 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
         <span class="meta">есть у ${fs.length} ${plural(fs.length, "друга", "друзей", "друзей")}${byId[id].minutes ? `, у тебя ${hrs(byId[id].minutes)} ч` : ", ты ещё не играл"}</span></span></a>`).join("") || `<p class="sub">Общих кооп-игр не нашлось.</p>`}</div>`;
   }
 
+  // multiplayer pulse
+  const onIds = Object.keys(online).filter(id => byId[id] && online[id].length);
+  const nowOf = id => online[id].at(-1)[1];
+  // compare with the sample closest to 30 days ago, but only if it is at least a week old
+  const pastOf = id => { const h = online[id], cut = new Date(todayD - 30 * 864e5).toISOString().slice(0, 10);
+    const old = h.filter(x => x[0] <= cut).at(-1) || h[0];
+    return (todayD - new Date(old[0])) / 864e5 >= 7 ? old : null; };
+  const trendOf = id => { const p = pastOf(id); return p && p[1] ? (nowOf(id) - p[1]) / p[1] : null; };
+  const spark = h => { if (h.length < 2) return ""; const mx = Math.max(...h.map(x => x[1]), 1);
+    const pts = h.map((x, i) => `${(i / (h.length - 1) * 118 + 1).toFixed(1)},${(31 - x[1] / mx * 29).toFixed(1)}`).join(" ");
+    return `<svg viewBox="0 0 120 32" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="1.6"/></svg>`; };
+  let onf = "all";
+  const onPager = pager($("#onmore"), 25, n => {
+    if (!onIds.length) { $("#onbox").innerHTML = `<li class="sub">${games.length ? "Первый замер появится после ночного сбора." : "Нет данных."}</li>`; return; }
+    const s = $("#onsort").value;
+    let list = onIds.filter(id => onf === "all" || M(id).coop);
+    const by = {mine: (a, b) => byId[b].minutes - byId[a].minutes, now: (a, b) => nowOf(b) - nowOf(a),
+      trend: (a, b) => (trendOf(b) ?? -9) - (trendOf(a) ?? -9), fall: (a, b) => (trendOf(a) ?? 9) - (trendOf(b) ?? 9)};
+    list.sort(by[s]);
+    $("#onbox").innerHTML = list.slice(0, n).map(id => {
+      const g = byId[id], now = nowOf(id), t = trendOf(id);
+      return `<li><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><small>у тебя ${hrs(g.minutes)} ч${M(id).coop ? ", кооп" : ""}</small>${now < 100 ? ` <span class="ghost">почти пусто</span>` : ""}</span>
+        ${spark(online[id])}<span class="n">${now.toLocaleString("ru")}<small class="${t == null ? "" : t >= 0 ? "up" : "down"}">${t == null ? "игроков" : `${t >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(t * 100))}% за месяц`}</small></span></li>`;
+    }).join("");
+    $("#onmore").hidden = list.length <= n;
+  });
+  if (onIds.length) {
+    const days = new Set(Object.values(online).flat().map(x => x[0])).size;
+    $("#on-sub").textContent = `${onIds.length} ${plural(onIds.length, "сетевая игра", "сетевые игры", "сетевых игр")}, ${days} ${plural(days, "замер", "замера", "замеров")}. Замер раз в сутки около 03:00 МСК, это не дневной пик. Рост и падение считаются к замеру месяц назад, когда он накопится.`;
+  }
+  $("#onsort").onchange = () => onPager.reset();
+  toggleGroup($("#onf"), f => { onf = f; onPager.reset(); });
+  onPager.reset();
+
   // year in review
   const years = [...new Set([...unlocks.map(x => new Date(x.time * 1000).getFullYear()), ...Object.keys(daily).map(d => +d.slice(0, 4))])].sort((a, b) => b - a);
   $("#year").innerHTML = years.map(y => `<option>${y}</option>`).join("");
@@ -728,19 +833,58 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // the played game sharing most genre tags with a wishlist item, hours break ties
   const likeOf = ts => played.map(g => ({g, o: (M(g.appid).tags || []).filter(t => ts.includes(t)).length + Math.log10(g.minutes) / 10}))
     .sort((a, b) => b.o - a.o)[0];
-  const scored = wi.filter(i => i.price && i.price.final).map(i => {
+  // one score for "buy first" and the budget basket: genre match x discount x reviews
+  const wishScore = i => {
     const ts = (i.tags || []).filter(t => !SKIP.has(t)), match = ts.reduce((s, t) => s + (aff[t] || 0), 0) / (affTotal || 1);
-    const topTag = [...ts].sort((a, b) => (aff[b] || 0) - (aff[a] || 0))[0];
-    return {i, topTag, score: match * (1 + (i.price.discount || 0) / 100) * ((i.review || 70) / 100)};
-  }).sort((a, b) => b.score - a.score).slice(0, 6);
-  $("#buybox").innerHTML = games.length ? scored.map(({i, topTag}) => {
+    return match * (1 + (i.price.discount || 0) / 100) * ((i.review || 70) / 100);
+  };
+  const wishCard = i => {
     const ts = (i.tags || []).filter(t => !SKIP.has(t)), l = likeOf(ts), like = l && l.o >= 2 ? l.g : null;
+    const topTag = [...ts].sort((a, b) => (aff[b] || 0) - (aff[a] || 0))[0];
     const shared = like ? ts.filter(t => (M(like.appid).tags || []).includes(t)).slice(0, 2) : [topTag].filter(Boolean);
     return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>
       <span class="body"><span class="name">${esc(i.name)}</span>
       <span class="why">${shared.map(t => esc(t.toLowerCase())).join(", ")}${like ? `, как ${esc(like.name)}` : ""}${i.price.discount ? `, −${i.price.discount}%` : ""}</span>
       <span class="meta">${"$" + (i.price.final / 100).toFixed(2)}${i.review ? `, отзывы ${i.review}%` : ""}</span></span></a>`;
-  }).join("") : `<div class="empty">Нужна библиотека, чтобы понять твои вкусы.</div>`;
+  };
+  const buyable = wi.filter(i => i.price && i.price.final);
+  $("#buybox").innerHTML = games.length ? [...buyable].sort((a, b) => wishScore(b) - wishScore(a)).slice(0, 6).map(wishCard).join("")
+    : `<div class="empty">Нужна библиотека, чтобы понять твои вкусы.</div>`;
+
+  // budget basket: 0/1 knapsack over wishlist prices in 10-cent steps
+  const store_ = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const read_ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  let pins = read_("st-pins", []).filter(id => buyable.some(i => i.appid === id));
+  $("#budget").value = read_("st-budget", 20);
+  $("#wlnames").innerHTML = buyable.map(i => `<option value="${esc(i.name)}">`).join("");
+  function knapsack(items, cap) {
+    const n = items.length, best = new Float64Array(cap + 1), take = Array.from({length: n}, () => new Uint8Array(cap + 1));
+    items.forEach((it, k) => { for (let c = cap; c >= it.w; c--) { const v = best[c - it.w] + it.v; if (v > best[c]) { best[c] = v; take[k][c] = 1; } } });
+    const out = []; let c = cap;
+    for (let k = n - 1; k >= 0; k--) if (take[k][c]) { out.push(items[k]); c -= items[k].w; }
+    return out;
+  }
+  const drawBasket = () => {
+    if (!games.length || !buyable.length) { $("#basketbox").innerHTML = `<div class="empty">Нужны библиотека и вишлист с ценами.</div>`; return; }
+    const budget = Math.max(1, Math.min(500, +$("#budget").value || 20)); store_("st-budget", budget);
+    const pinned = buyable.filter(i => pins.includes(i.appid));
+    const pinCost = pinned.reduce((s, i) => s + i.price.final, 0);
+    $("#pins").innerHTML = pinned.map(i => `<span class="chip">${esc(i.name)}<button data-id="${i.appid}" aria-label="Убрать ${esc(i.name)}">×</button></span>`).join("");
+    const cap = Math.floor((budget * 100 - pinCost) / 10);
+    const pool = buyable.filter(i => !pins.includes(i.appid) && i.price.final <= budget * 100)
+      .map(i => ({i, w: Math.ceil(i.price.final / 10), v: wishScore(i)})).filter(x => x.v > 0);
+    const chosen = [...pinned, ...(cap > 0 ? knapsack(pool, cap).map(x => x.i) : [])];
+    const sum = chosen.reduce((s, i) => s + i.price.final, 0), orig = chosen.reduce((s, i) => s + i.price.original, 0);
+    $("#basketbox").innerHTML = pinCost > budget * 100
+      ? `<p class="total">Закреплённые игры стоят $${(pinCost / 100).toFixed(2)}, это больше бюджета.</p><p class="sub">Подними бюджет или убери что-то из обязательных.</p>`
+      : `<p class="total">$${(sum / 100).toFixed(2)} <small>из $${budget}, ${chosen.length} ${plural(chosen.length, "игра", "игры", "игр")}${orig > sum ? `, экономия $${((orig - sum) / 100).toFixed(2)} против цен без скидки` : ""}</small></p>
+        <div class="grid">${chosen.sort((a, b) => wishScore(b) - wishScore(a)).map(wishCard).join("") || `<p class="sub">На эту сумму ничего подходящего нет.</p>`}</div>`;
+  };
+  $("#budget").oninput = drawBasket;
+  toggleGroup($("#bq"), f => { $("#budget").value = f; drawBasket(); });
+  $("#pin").onchange = e => { const i = buyable.find(x => x.name === e.target.value); if (i && !pins.includes(i.appid)) { pins.push(i.appid); store_("st-pins", pins); } e.target.value = ""; drawBasket(); };
+  $("#pins").onclick = e => { const b = e.target.closest("button"); if (!b) return; pins = pins.filter(id => id !== +b.dataset.id); store_("st-pins", pins); drawBasket(); };
+  drawBasket();
 
   // footer + nav highlight
   const errs = (status.errors || []).filter(e => !e.includes("no STEAM_API_KEY"));

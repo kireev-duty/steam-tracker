@@ -92,6 +92,10 @@ def fake_get(url, params=None, as_json=True, retries=3):
         return {"game": {"availableGameStats": {"achievements": [{"name": "A1", "icon": "https://cdn.x/steamcommunity/public/images/apps/10/i.jpg"}]}}}
     if "GetGlobalAchievement" in url:
         return {"achievementpercentages": {"achievements": [{"name": "A1", "percent": "3.5"}]}}
+    if "GetNumberOfCurrentPlayers" in url:
+        if params.get("appid") == 20:
+            raise RuntimeError("steam 500")
+        return {"response": {"player_count": 1234, "result": 1}}
     if "GetUserFiles" in url:
         return {"response": {"publishedfiledetails": [
             {"publishedfileid": "1", "consumer_appid": 10, "file_url": "pub", "visibility": 0},
@@ -121,6 +125,13 @@ w = json.loads((tmp / "wishlist.json").read_text("utf-8"))
 check("wishlist price", w["items"][0]["price"]["final"] == 999 and w["history"]["30"][0][1] == 999)
 meta = json.loads((tmp / "meta.json").read_text("utf-8"))
 check("meta tags", meta["10"]["tags"] == ["Экшен"])
+onl = json.loads((tmp / "online.json").read_text("utf-8"))
+check("online sampled for multiplayer games only", list(onl) == ["10"] and onl["10"][0][1] == 1234)
+hist = {}
+for i in range(130):
+    collect.add_online(hist, 1, f"d{i:03}", i)
+collect.add_online(hist, 1, "d129", 999)
+check("online history trimmed and same day replaced", len(hist["1"]) == 120 and hist["1"][-1] == ["d129", 999] and hist["1"][0][0] == "d010")
 check("meta price/review/coop", meta["10"]["price"] == 999 and meta["10"]["review"] == 93 and meta["10"]["coop"] and not meta["20"]["coop"])
 
 # second day: playtime grows -> daily delta appears

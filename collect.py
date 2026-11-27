@@ -219,6 +219,27 @@ def price_from_item(item):
     }
 
 
+def release_info(item):
+    r = item.get("release") or {}
+    return {"date": r.get("steam_release_date"), "soon": bool(r.get("is_coming_soon")),
+            "show": r.get("coming_soon_display", ""), "text": r.get("custom_release_date_message", "")}
+
+
+def release_change(old, new, today):
+    """Carry 'moved' and 'out' flags from the previous run: a date shift or leaving coming soon."""
+    out = dict(new)
+    old = old or {}
+    if old.get("moved"):
+        out["moved"] = old["moved"]
+    if old.get("out"):
+        out["out"] = old["out"]
+    if old.get("soon") and new["soon"] and old.get("date") and new["date"] and old["date"] != new["date"]:
+        out["moved"] = {"from": old["date"], "on": today}
+    if old.get("soon") and not new["soon"]:
+        out["out"] = today
+    return out
+
+
 # ---------- library (key) ----------
 
 def fetch_owned():
@@ -320,6 +341,73 @@ def short_icon(url):
     return url[i + len("/images/apps/"):] if i >= 0 else url
 
 
+# ---------- multiplayer online (no key) ----------
+
+ONLINE_KEEP = 120
+
+
+def add_online(history, appid, day, players):
+    """Append one daily sample, replacing a same-day one, and keep the last ONLINE_KEEP."""
+    h = [x for x in history.get(str(appid), []) if x[0] != day]
+    h.append([day, players])
+    history[str(appid)] = h[-ONLINE_KEEP:]
+
+
+def fetch_online(appids, day, history):
+    failed = 0
+    for appid in appids:
+        try:
+            r = get(f"{API}/ISteamUserStats/GetNumberOfCurrentPlayers/v1/", {"appid": appid}, retries=1)
+            n = r.get("response", {}).get("player_count")
+            if n is not None:
+                add_online(history, appid, day, int(n))
+        except Exception:
+            failed += 1
+        time.sleep(0.2)
+    return failed
+
+
+# ---------- news since last launch (no key) ----------
+
+NEWS_TOP = 20
+FOLLOW = {"playing", "paused", "next"}
+
+
+def news_targets(games, notes):
+    """Games marked in notes.json plus the most played ones that were launched at least once."""
+    marked = [g for g in games if notes.get(str(g["appid"]), {}).get("status") in FOLLOW]
+    top = [g for g in sorted(games, key=lambda g: -g["minutes"]) if g.get("last_played")][:NEWS_TOP]
+    seen, out = set(), []
+    for g in marked + top:
+        if g["appid"] not in seen:
+            seen.add(g["appid"])
+            out.append(g)
+    return out
+
+
+def news_since(items, since, keep=3):
+    """Official announcements (feed_type 1) newer than the last launch."""
+    fresh = [n for n in items if n.get("feed_type") == 1 and n.get("date", 0) > since]
+    fresh.sort(key=lambda n: -n["date"])
+    return {"since": since, "count": len(fresh),
+            "items": [{"title": n.get("title", ""), "url": n.get("url", ""), "date": n["date"]} for n in fresh[:keep]]}
+
+
+def fetch_news(games):
+    out, failed = {}, 0
+    for g in games:
+        try:
+            r = get(f"{API}/ISteamNews/GetNewsForApp/v2/",
+                    {"appid": g["appid"], "count": 10, "maxlength": 1, "feeds": "steam_community_announcements"}, retries=1)
+            res = news_since(r.get("appnews", {}).get("newsitems", []), g.get("last_played") or 0)
+            if res["count"]:
+                out[str(g["appid"])] = res
+        except Exception:
+            failed += 1
+        time.sleep(0.3)
+    return out, failed
+
+
 # ---------- friends (key) ----------
 
 def fetch_friends(my_appids, limit=150):
@@ -409,6 +497,7 @@ def run():
         info = store_items([i["appid"] for i in items], prices=True)
         old = load("wishlist.json", {"items": [], "history": {}})
         hist = old.get("history", {})
+        old_rel = {i["appid"]: i.get("release") for i in old.get("items", [])}
         out = []
         for i in items:
             it = info.get(i["appid"], {})
@@ -428,6 +517,7 @@ def run():
                 "price": price,
                 "low": low,
                 "is_low": bool(price and low is not None and price["final"] <= low and len(h) > 1),
+                "release": release_change(old_rel.get(i["appid"]), release_info(it), today) if it else None,
             })
         save("wishlist.json", {"updated": today, "country": COUNTRY, "items": out, "history": hist})
 
@@ -490,6 +580,22 @@ def run():
             log(f"  skipped {len(failed)}: {', '.join(failed[:10])}")
             status["ach_skipped"] = failed
 
+    def do_online():
+        lib = load("library.json", {"games": []})
+        meta = load("meta.json", {})
+        ids = [g["appid"] for g in lib["games"] if g["minutes"] > 0 and meta.get(str(g["appid"]), {}).get("multi")]
+        history = load("online.json", {})
+        failed = fetch_online(ids, today, history)
+        save("online.json", history)
+        log(f"  {len(ids)} games, {failed} failed")
+
+    def do_news():
+        games = load("library.json", {"games": []})["games"]
+        targets = news_targets(games, load("notes.json", {}))
+        news, failed = fetch_news(targets)
+        save("news.json", {"updated": today, "games": news})
+        log(f"  {len(targets)} games, {len(news)} with news, {failed} failed")
+
     def do_friends():
         if not KEY:
             raise RuntimeError("no STEAM_API_KEY, friends skipped")
@@ -508,6 +614,8 @@ def run():
     step("library", do_library)
     step("achievements", do_achievements)
     step("friends", do_friends)
+    step("online", do_online)
+    step("news", do_news)
     step("screenshots", do_screens)
     save("status.json", status)
     log(f"done, {len(status['errors'])} errors")
