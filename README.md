@@ -9,7 +9,12 @@ A personal Steam library tracker that updates itself once a day and renders a si
 - **Badges** — every earned badge with level, XP and unlock date
 - **Screenshots** — public profile screenshots plus local ones added with `add_screens.py`
 - **Wishlist** — current US prices and discounts, price history and "best price seen" flags
-- **What to play** — random pick from the backlog, filtered by tag and playtime
+- **Library value** — what the shelf costs at today's US prices, and how much of it was never launched
+- **Genre DNA, streaks and records** — hours by genre with a title for the lead one, play streaks, first achievement, busiest days
+- **Hunt for 100%** — games one to three achievements away from perfect, plus the most common ones still locked
+- **Friends** — friends with public libraries, shared games and co-op games to play together (only shared appids are stored)
+- **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`, also the link preview)
+- **What to play** — a spin wheel of 12 backlog games, well reviewed ones first, plus "buy first" picks from the wishlist matched to your genres
 
 ## How it works
 
@@ -22,7 +27,8 @@ A personal Steam library tracker that updates itself once a day and renders a si
 | Screenshots | `IPublishedFileService/GetUserFiles` | yes |
 | Profile, level, badges | public profile XML and badges page | no |
 | Wishlist and prices | `IWishlistService/GetWishlist`, `IStoreBrowseService/GetItems` | no |
-| Tags and capsule art | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
+| Tags, art, prices, reviews, co-op | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
+| Friends | `ISteamUser/GetFriendList`, `GetPlayerSummaries`, `IPlayerService/GetOwnedGames` | yes |
 
 Playtime history starts on the first run: Steam only reports lifetime totals, so the heatmap fills up day by day.
 
@@ -60,4 +66,4 @@ python -m http.server 8000            # open http://localhost:8000
 python tests/check_collect.py         # offline tests
 ```
 
-Not affiliated with Valve. Game art belongs to its owners.
+Fonts: Unbounded and Onest (SIL Open Font License, see `fonts/`). Not affiliated with Valve. Game art belongs to its owners.

@@ -188,10 +188,10 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .wheel-box::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:12px solid transparent;border-top:20px solid var(--amber);z-index:2}
 .wheel{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:6px solid var(--shelf2);
   background:repeating-conic-gradient(var(--shelf) 0 30deg,var(--shelf2) 30deg 60deg);transition:transform 4s cubic-bezier(.15,.85,.2,1)}
-.wheel i{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;margin:-13% 0 0 -13%;border-radius:12px;background:center/cover;
+.wheel i{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;margin:-9% 0 0 -9%;border-radius:12px;background:center/cover;
   box-shadow:0 0 0 2px var(--ink)}
-.wheel-hub{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--amber);
-  border:5px solid var(--ink);z-index:1;cursor:pointer;font:900 .8rem Unbounded;color:var(--ink);display:grid;place-items:center}
+.wheel-hub{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--amber);
+  border:5px solid var(--ink);z-index:1;cursor:pointer;font:900 .72rem Unbounded;color:var(--ink);display:grid;place-items:center}
 @media (max-width:760px){.spin{grid-template-columns:1fr}}
 .buy .card .why{color:var(--paper);font-size:.85rem}
 footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
@@ -378,7 +378,7 @@ function squarify(items, x, y, w, h, out = []) {
 }
 
 // genre helpers: the first tag that names a genre, not a store feature
-const SKIP = new Set(["Бесплатная игра", "Для нескольких игроков", "Одиночная игра", "Кооператив", "Инди", "Ранний доступ",
+const SKIP = new Set(["Бесплатная игра", "Для нескольких игроков", "Одиночная игра", "Для одного игрока", "Кооператив", "Инди", "Ранний доступ",
   "Казуальная игра", "Отличный саундтрек", "Атмосфера", "Сюжет", "Классика", "Популярная", "Сетевой кооператив", "Мультиплеер", "PvP", "PvE"]);
 const DNA_COLORS = ["#ffb347", "#5ec8b8", "#ff7a90", "#9d8cff", "#e6d36a", "#7fb4ff", "#5a536e"];
 const TITLES = {"Похожа на Dark Souls": "Умирает красиво", "Открытый мир": "Бродяга открытых миров", "Визуальная новелла": "Читатель новелл",
@@ -693,7 +693,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     wheelSet = weighted.slice(0, 12).map(x => x.g);
     const n = wheelSet.length, step = 360 / n;
     $("#pickbox").innerHTML = `<div class="spin"><div class="wheel-box"><div class="wheel" id="wheel">${wheelSet.map((g, i) =>
-      `<i style="transform:rotate(${i * step}deg) translateY(-140%) rotate(${-i * step}deg);background-image:url('${header(g.appid, M(g.appid))}')" title="${esc(g.name)}"></i>`).join("")}</div>
+      `<i style="transform:rotate(${i * step}deg) translateY(-205%) rotate(${-i * step}deg);background-image:url('${header(g.appid, M(g.appid))}')" title="${esc(g.name)}"></i>`).join("")}</div>
       <button class="wheel-hub" id="spinbtn" aria-label="Крутить колесо">Крутить</button></div><div id="result"><p class="sub">В пуле ${pool.length} ${plural(pool.length, "игра", "игры", "игр")}, на колесе ${n}. Жми «Крутить».</p></div></div>`;
     turn = 0; $("#spinbtn").onclick = spin;
   };
@@ -710,9 +710,12 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // rotate so that segment k ends up under the pointer at the top
     turn += 360 * 5 + ((360 - k * step - (turn % 360)) % 360 + 360) % 360;
     const w = $("#wheel"); $("#spinbtn").disabled = true;
-    const done = () => { $("#spinbtn").disabled = false; showResult(wheelSet[k]); };
+    let shown = false;
+    const done = () => { if (shown) return; shown = true; $("#spinbtn").disabled = false; showResult(wheelSet[k]); };
     if (reduceMotion) { w.style.transition = "none"; w.style.transform = `rotate(${turn}deg)`; done(); return; }
-    w.addEventListener("transitionend", done, {once: true}); w.style.transform = `rotate(${turn}deg)`;
+    // transitionend can be skipped in background tabs, so a timer backs it up
+    w.addEventListener("transitionend", done, {once: true}); setTimeout(done, 4200);
+    w.style.transform = `rotate(${turn}deg)`;
   };
   $("#ptag").onchange = buildWheel; toggleGroup($("#pf"), f => { pf = f; buildWheel(); });
   $("#hits").onclick = e => { hits = !hits; e.target.setAttribute("aria-pressed", hits); buildWheel(); };
@@ -721,17 +724,21 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // what to buy first: tag affinity from your hours x discount x reviews
   const aff = {}; let affTotal = 0;
   games.forEach(g => (M(g.appid).tags || []).slice(0, 5).forEach((t, i) => { if (SKIP.has(t)) return; const w = g.minutes / (i + 1); aff[t] = (aff[t] || 0) + w; affTotal += w; }));
-  const bestFor = t => games.filter(g => (M(g.appid).tags || []).includes(t)).sort((a, b) => b.minutes - a.minutes)[0];
+  const played = games.filter(g => g.minutes >= 120);
+  // the played game sharing most genre tags with a wishlist item, hours break ties
+  const likeOf = ts => played.map(g => ({g, o: (M(g.appid).tags || []).filter(t => ts.includes(t)).length + Math.log10(g.minutes) / 10}))
+    .sort((a, b) => b.o - a.o)[0];
   const scored = wi.filter(i => i.price && i.price.final).map(i => {
     const ts = (i.tags || []).filter(t => !SKIP.has(t)), match = ts.reduce((s, t) => s + (aff[t] || 0), 0) / (affTotal || 1);
     const topTag = [...ts].sort((a, b) => (aff[b] || 0) - (aff[a] || 0))[0];
     return {i, topTag, score: match * (1 + (i.price.discount || 0) / 100) * ((i.review || 70) / 100)};
   }).sort((a, b) => b.score - a.score).slice(0, 6);
   $("#buybox").innerHTML = games.length ? scored.map(({i, topTag}) => {
-    const like = topTag && bestFor(topTag);
+    const ts = (i.tags || []).filter(t => !SKIP.has(t)), l = likeOf(ts), like = l && l.o >= 2 ? l.g : null;
+    const shared = like ? ts.filter(t => (M(like.appid).tags || []).includes(t)).slice(0, 2) : [topTag].filter(Boolean);
     return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>
       <span class="body"><span class="name">${esc(i.name)}</span>
-      <span class="why">${topTag ? `${esc(topTag.toLowerCase())}${like ? `, как ${esc(like.name)}` : ""}` : ""}${i.price.discount ? `, −${i.price.discount}%` : ""}</span>
+      <span class="why">${shared.map(t => esc(t.toLowerCase())).join(", ")}${like ? `, как ${esc(like.name)}` : ""}${i.price.discount ? `, −${i.price.discount}%` : ""}</span>
       <span class="meta">${"$" + (i.price.final / 100).toFixed(2)}${i.review ? `, отзывы ${i.review}%` : ""}</span></span></a>`;
   }).join("") : `<div class="empty">Нужна библиотека, чтобы понять твои вкусы.</div>`;
 
