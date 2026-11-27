@@ -1,0 +1,110 @@
+"""Offline checks for collect.py: python tests/check_collect.py"""
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIX = Path(__file__).parent / "fixtures"
+sys.path.insert(0, str(ROOT))
+import collect  # noqa: E402
+
+fails = 0
+
+
+def check(name, cond):
+    global fails
+    print(("ok   " if cond else "FAIL ") + name)
+    fails += not cond
+
+
+# profile + badges parsing
+p = collect.parse_profile((FIX / "profile.xml").read_text("utf-8"))
+check("profile steamid", p["steamid"] == "76561198168227104")
+check("profile avatar", p["avatar"].startswith("https://"))
+b = collect.parse_badges((FIX / "badges.html").read_text("utf-8"))
+check("badges level", b["level"] == 94)
+check("badges xp", b["xp"] == 49801 and b["xp_to_next"] == 199)
+check("badges rows", len(b["badges"]) >= 3)
+first = b["badges"][1]
+check("game badge appid", first["appid"] == 4844660)
+check("badge icon", first["icon"].endswith(".png"))
+check("badge detail", "XP" in first["detail"])
+
+# prices
+item = {"best_purchase_option": {"final_price_in_cents": "599", "original_price_in_cents": "1999",
+                                 "discount_pct": 70, "formatted_final_price": "$5.99"}}
+pr = collect.price_from_item(item)
+check("price parse", pr["final"] == 599 and pr["original"] == 1999 and pr["discount"] == 70)
+check("no price", collect.price_from_item({}) is None)
+
+# deltas and play day
+check("delta", collect.daily_delta({"1": 100, "2": 50}, {"1": 160, "2": 50, "3": 30}) == {"1": 60})
+import datetime as dt  # noqa: E402
+night = dt.datetime(2026, 11, 28, 0, 5, tzinfo=dt.timezone.utc)  # 03:05 MSK
+check("play day is previous evening", collect.play_day(night) == "2026-11-27")
+
+# full run with a fake network and a key
+tmp = Path(tempfile.mkdtemp())
+collect.DATA = tmp
+collect.KEY = "test"
+collect.TAG_NAMES.update({19: "Экшен"})
+owned = [{"appid": 10, "name": "Game A", "playtime_forever": 120, "rtime_last_played": 1},
+         {"appid": 20, "name": "Game B", "playtime_forever": 0}]
+
+
+def fake_get(url, params=None, as_json=True, retries=3):
+    if url.endswith("/?xml=1"):
+        return (FIX / "profile.xml").read_text("utf-8")
+    if url.endswith("/badges/"):
+        return (FIX / "badges.html").read_text("utf-8")
+    if "GetWishlist" in url:
+        return {"response": {"items": [{"appid": 30, "priority": 1, "date_added": 5}]}}
+    if "GetItems" in url:
+        ids = [i["appid"] for i in json.loads(params["input_json"])["ids"]]
+        return {"response": {"store_items": [{"appid": a, "name": f"App {a}", "tags": [{"tagid": 19}],
+                                              "best_purchase_option": {"final_price_in_cents": "999"}}
+                                             for a in ids]}}
+    if "GetOwnedGames" in url:
+        return {"response": {"games": owned}}
+    if "GetPlayerAchievements" in url:
+        return {"playerstats": {"success": True, "achievements": [
+            {"apiname": "A1", "achieved": 1, "unlocktime": 9, "name": "First"},
+            {"apiname": "A2", "achieved": 0, "unlocktime": 0, "name": "Second"}]}}
+    if "GetSchemaForGame" in url:
+        return {"game": {"availableGameStats": {"achievements": [{"name": "A1", "icon": "i.jpg"}]}}}
+    if "GetGlobalAchievement" in url:
+        return {"achievementpercentages": {"achievements": [{"name": "A1", "percent": "3.5"}]}}
+    if "GetUserFiles" in url:
+        return {"response": {"publishedfiledetails": []}}
+    raise AssertionError(url)
+
+
+collect.get = fake_get
+collect.time.sleep = lambda s: None
+s = collect.run()
+check("run without errors", s["errors"] == [])
+lib = json.loads((tmp / "library.json").read_text("utf-8"))
+check("library sorted", lib["games"][0]["appid"] == 10)
+ach = json.loads((tmp / "achievements.json").read_text("utf-8"))
+check("achievements counted", ach["10"]["got"] == 1 and ach["10"]["total"] == 2)
+check("rare pct", ach["10"]["list"][0]["pct"] == 3.5 and ach["10"]["list"][0]["icon"] == "i.jpg")
+check("game without playtime skipped", "20" not in ach)
+w = json.loads((tmp / "wishlist.json").read_text("utf-8"))
+check("wishlist price", w["items"][0]["price"]["final"] == 999 and w["history"]["30"][0][1] == 999)
+meta = json.loads((tmp / "meta.json").read_text("utf-8"))
+check("meta tags", meta["10"]["tags"] == ["Экшен"])
+
+# second day: playtime grows -> daily delta appears
+snap_dir = tmp / "snapshots"
+old = next(snap_dir.glob("*.json"))
+old.rename(snap_dir / "2000-01-01.json")
+owned[0]["playtime_forever"] = 180
+collect.run()
+daily = json.loads((tmp / "daily.json").read_text("utf-8"))
+check("daily delta recorded", sum(v.get("10", 0) for v in daily.values()) == 60)
+
+shutil.rmtree(tmp)
+print("\nall good" if not fails else f"\n{fails} failed")
+sys.exit(1 if fails else 0)

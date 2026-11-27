@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Полка bratosabra</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d1a2b'/><rect x='6' y='8' width='5' height='17' fill='%23ffb347'/><rect x='13' y='5' width='5' height='20' fill='%23ece6d6'/><rect x='20' y='11' width='6' height='14' fill='%235ec8b8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1a2b; --shelf:#272338; --shelf2:#322c47; --line:#3d3657;
+  --paper:#ece6d6; --dim:#a59fb6; --amber:#ffb347; --teal:#5ec8b8; --rose:#ff7a90;
+  --heat0:#2b2640; --heat1:#5a4632; --heat2:#9a6a2f; --heat3:#d98f35; --heat4:#ffb347;
+  --r-big:18px; --r:10px; --r-small:6px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.55 Onest,system-ui,sans-serif}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:Unbounded,Onest,sans-serif;font-weight:700;line-height:1.15;margin:0}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);margin-bottom:.35em}
+.sub{color:var(--dim);margin:0 0 1.4rem;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0 8px;scroll-margin-top:50px}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--shelf2);border:1px solid var(--line);border-radius:999px;padding:.45em 1em;cursor:pointer}
+.btn:hover{border-color:var(--dim)}
+.btn[aria-pressed=true]{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.btn.primary{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:700}
+input[type=search],select{background:var(--shelf);border:1px solid var(--line);border-radius:999px;padding:.45em 1em}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:26px;color:var(--dim);max-width:70ch}
+.empty b{color:var(--paper)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(29,26,43,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.top img{width:34px;height:34px;border-radius:8px}
+.top .who{font-family:Unbounded;font-weight:700;white-space:nowrap}
+.top nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.top nav a{text-decoration:none;padding:.35em .8em;border-radius:999px;color:var(--dim);white-space:nowrap;font-size:.93rem}
+.top nav a:hover,.top nav a.on{color:var(--paper);background:var(--shelf2)}
+
+/* hero */
+.hero{padding-top:34px}
+.hero-head{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.hero h1{font-size:clamp(2.2rem,6vw,4.6rem);font-weight:900;letter-spacing:-.02em}
+.hero h1 small{display:block;font-size:.32em;font-weight:500;color:var(--dim);letter-spacing:0;margin-top:.5em;font-family:Onest}
+.level{display:flex;gap:14px;align-items:center}
+.lvl{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font:900 1.5rem Unbounded;
+  background:conic-gradient(var(--amber) calc(var(--p)*1%),var(--shelf2) 0);position:relative}
+.lvl::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--ink)}
+.lvl span{position:relative;z-index:1}
+.level p{margin:0;color:var(--dim);font-size:.92rem}
+.level p b{color:var(--paper)}
+.tree{position:relative;height:min(62vh,560px);min-height:360px;border-radius:var(--r-big);overflow:hidden;background:var(--shelf)}
+.tile{position:absolute;overflow:hidden;background:var(--shelf2) center/cover no-repeat;border:2px solid var(--ink);text-decoration:none;
+  transition:filter .15s}
+.tile:hover{filter:brightness(1.15)}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(20,17,32,.92));font-size:.85rem;line-height:1.2}
+.tile .cap b{display:block;font:700 1.05em Unbounded}
+.tile.small .cap{font-size:.7rem;padding:14px 6px 5px}
+.tile.tiny .cap{display:none}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;color:var(--dim)}
+.facts b{color:var(--paper);font:700 1.15rem Unbounded;margin-right:.3em}
+
+/* heatmap */
+.heat-wrap{overflow-x:auto;padding-bottom:6px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;width:max-content}
+.heat i{width:13px;height:13px;border-radius:3px;background:var(--heat0)}
+.heat i[data-l="1"]{background:var(--heat1)}.heat i[data-l="2"]{background:var(--heat2)}
+.heat i[data-l="3"]{background:var(--heat3)}.heat i[data-l="4"]{background:var(--heat4)}
+.months{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:26px}
+.months div{flex:1;min-width:14px;background:var(--amber);border-radius:4px 4px 0 0;position:relative}
+.months div span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:.7rem;color:var(--dim);white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:36px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.list img{width:92px;height:43px;object-fit:cover;border-radius:var(--r-small);background:var(--shelf2);flex:none}
+.list .t{flex:1;min-width:0}
+.list .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.list .t small{color:var(--dim)}
+.list .n{font:700 .95rem Unbounded;color:var(--amber);white-space:nowrap}
+h3{font-size:1.05rem;margin-bottom:8px}
+
+/* library grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--shelf);border-radius:var(--r);overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:460/215;object-fit:cover;background:var(--shelf2);display:block}
+.card .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .name{font-weight:500;line-height:1.25}
+.card .meta{color:var(--dim);font-size:.85rem;margin-top:auto}
+.bar{height:5px;border-radius:3px;background:var(--shelf2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.bar.gold i{background:var(--amber)}
+.more{margin-top:18px}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{background:var(--shelf);border-radius:var(--r);padding:14px;text-align:center;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.badge img{width:72px;height:72px;object-fit:contain}
+.badge b{font-size:.86rem;font-weight:500;line-height:1.25}
+.badge small{color:var(--dim);font-size:.75rem}
+.badge.foil{background:linear-gradient(140deg,var(--shelf),#3a3150 60%,#2f4a52)}
+
+/* achievements */
+.rare{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ach{display:flex;gap:10px;align-items:center;background:var(--shelf);border-radius:var(--r);padding:10px}
+.ach img{width:48px;height:48px;border-radius:var(--r-small);background:var(--shelf2);flex:none}
+.ach b{display:block;font-weight:500;line-height:1.2}
+.ach small{color:var(--dim)}
+.pct{font:700 .85rem Unbounded;color:var(--rose);margin-left:auto;white-space:nowrap}
+
+/* shots */
+.shots{columns:4 240px;column-gap:12px}
+.shots button{display:block;width:100%;margin:0 0 12px;padding:0;border:0;background:none;cursor:zoom-in;break-inside:avoid;border-radius:var(--r);overflow:hidden}
+.shots img{width:100%;display:block}
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(15,12,24,.9)}
+dialog img{max-width:96vw;max-height:86vh;display:block;border-radius:var(--r)}
+dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
+
+/* wishlist */
+.wl .card .price{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.price s{color:var(--dim);font-size:.85rem}
+.price b{font:700 1rem Unbounded}
+.disc{background:var(--teal);color:var(--ink);font-weight:700;border-radius:var(--r-small);padding:0 .4em;font-size:.85rem}
+.low{color:var(--amber);font-size:.8rem}
+
+/* pick */
+.pick{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;background:var(--shelf);border-radius:var(--r-big);padding:22px}
+.pick img{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:var(--r)}
+.pick h3{font-size:clamp(1.3rem,2.6vw,1.9rem);margin-bottom:10px}
+.pick .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
+.tagc{border:1px solid var(--line);border-radius:999px;padding:.1em .7em;font-size:.8rem;color:var(--dim)}
+.pick .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pick .acts a{text-decoration:none}
+@media (max-width:760px){.pick{grid-template-columns:1fr}.top .who{display:none}.tree{height:70vh}}
+footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
+footer code{color:var(--paper)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img id="ava" alt="" src="">
+  <span class="who" id="who">bratosabra</span>
+  <nav aria-label="Разделы">
+    <a href="#shelf">Полка</a><a href="#activity">Активность</a><a href="#library">Библиотека</a>
+    <a href="#achievements">Ачивки</a><a href="#badges">Значки</a><a href="#screens">Скриншоты</a>
+    <a href="#wishlist">Вишлист</a><a href="#pick">Что сыграть</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="shelf">
+    <div class="hero-head">
+      <h1 id="title">Полка игр<small id="since">загружаю…</small></h1>
+      <div class="level" id="level"></div>
+    </div>
+    <div class="tree" id="tree" role="list" aria-label="Игры по наигранным часам"></div>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section id="activity">
+    <h2>Когда играл</h2>
+    <p class="sub" id="act-sub">Каждый квадрат — день, чем ярче, тем дольше. Считается из ежедневных срезов библиотеки.</p>
+    <div id="act"></div>
+    <div class="cols">
+      <div><h3>Последние две недели</h3><ul class="list" id="recent"></ul></div>
+      <div><h3>Давно не запускал</h3><ul class="list" id="forgot"></ul></div>
+    </div>
+  </section>
+
+  <section id="library">
+    <h2>Библиотека</h2>
+    <p class="sub" id="lib-sub"></p>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Найти игру" aria-label="Поиск по библиотеке">
+      <select id="sort" aria-label="Сортировка">
+        <option value="hours">По часам</option><option value="recent">Недавно запускал</option>
+        <option value="name">По названию</option><option value="ach">По ачивкам</option><option value="new">Новые на полке</option>
+      </select>
+      <span role="group" aria-label="Фильтр" id="libf">
+        <button class="btn" aria-pressed="true" data-f="all">Все</button>
+        <button class="btn" aria-pressed="false" data-f="never">Не запускал</button>
+        <button class="btn" aria-pressed="false" data-f="few">Меньше 2 ч</button>
+      </span>
+    </div>
+    <div class="grid" id="lib"></div>
+    <button class="btn more" id="libmore" hidden>Показать ещё</button>
+  </section>
+
+  <section id="achievements">
+    <h2>Ачивки</h2>
+    <p class="sub" id="ach-sub"></p>
+    <div id="achbox"></div>
+  </section>
+
+  <section id="badges">
+    <h2>Значки</h2>
+    <p class="sub" id="badge-sub"></p>
+    <div class="badges" id="badgebox"></div>
+    <button class="btn more" id="badgemore" hidden>Показать все</button>
+  </section>
+
+  <section id="screens">
+    <h2>Скриншоты</h2>
+    <p class="sub">Публичные из профиля Steam и свои, добавленные скриптом <code>add_screens.py</code>.</p>
+    <div class="controls"><select id="shotgame" aria-label="Игра"><option value="">Все игры</option></select></div>
+    <div id="shotbox"></div>
+  </section>
+
+  <section id="wishlist" class="wl">
+    <h2>Вишлист</h2>
+    <p class="sub" id="wl-sub"></p>
+    <div class="controls">
+      <select id="wlsort" aria-label="Сортировка вишлиста">
+        <option value="disc">По скидке</option><option value="cheap">Сначала дешёвые</option>
+        <option value="added">Недавно добавил</option><option value="name">По названию</option>
+      </select>
+      <button class="btn" aria-pressed="false" id="wlsale">Только со скидкой</button>
+      <button class="btn" aria-pressed="false" id="wllow">Лучшая цена</button>
+    </div>
+    <div class="grid" id="wlbox"></div>
+    <button class="btn more" id="wlmore" hidden>Показать ещё</button>
+  </section>
+
+  <section id="pick">
+    <h2>Что сыграть</h2>
+    <p class="sub">Случайная игра из тех, что ты купил, но почти не трогал.</p>
+    <div class="controls">
+      <select id="ptag" aria-label="Жанр"><option value="">Любой жанр</option></select>
+      <span role="group" aria-label="Насколько трогал" id="pf">
+        <button class="btn" aria-pressed="true" data-f="never">Ни разу</button>
+        <button class="btn" aria-pressed="false" data-f="few">До 2 ч</button>
+        <button class="btn" aria-pressed="false" data-f="any">Любая</button>
+      </span>
+    </div>
+    <div id="pickbox"></div>
+  </section>
+</main>
+<footer class="wrap" id="foot"></footer>
+
+<dialog id="lb"><img alt=""><p></p></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CDN = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/";
+const header = (id, m) => (m && m.capsule) || `${CDN}${id}/header.jpg`;
+const hrs = m => { const h = m / 60; return h >= 100 ? Math.round(h).toLocaleString("ru") : h >= 10 ? h.toFixed(0) : h.toFixed(1).replace(".", ","); };
+const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; return n > 10 && n < 20 ? c : d > 1 && d < 5 ? b : d === 1 ? a : c; };
+const hWord = m => { const h = Math.round(m / 60); return plural(h, "час", "часа", "часов"); };
+const date = t => t ? new Date(t * 1000).toLocaleDateString("ru", {day: "numeric", month: "long", year: "numeric"}) : "";
+const ago = t => { if (!t) return "ни разу"; const d = Math.floor((Date.now() / 1000 - t) / 86400);
+  if (d < 1) return "сегодня"; if (d < 31) return `${d} ${plural(d, "день", "дня", "дней")} назад`;
+  if (d < 365) { const m = Math.floor(d / 30); return `${m} ${plural(m, "месяц", "месяца", "месяцев")} назад`; }
+  const y = Math.floor(d / 365); return `${y} ${plural(y, "год", "года", "лет")} назад`; };
+const store = id => `https://store.steampowered.com/app/${id}/`;
+const imgErr = `onerror="this.onerror=null;this.style.visibility='hidden'"`;
+
+async function load(name, def) {
+  try { const r = await fetch(`data/${name}?v=${Date.now() / 6e5 | 0}`); return r.ok ? await r.json() : def; }
+  catch { return def; }
+}
+
+function toggleGroup(el, cb) {
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    cb(b.dataset.f);
+  });
+}
+function pager(btn, step, render) {
+  let n = step; btn.onclick = () => { n += step; render(n); };
+  return { reset() { n = step; render(n); } };
+}
+
+// squarified treemap
+function squarify(items, x, y, w, h, out = []) {
+  if (!items.length) return out;
+  const total = items.reduce((s, i) => s + i.v, 0);
+  const area = items.map(i => ({...i, a: i.v / total * w * h}));
+  let row = [], rest = area.slice(), side = Math.min(w, h);
+  const worst = r => { const s = r.reduce((a, b) => a + b.a, 0), mx = Math.max(...r.map(i => i.a)), mn = Math.min(...r.map(i => i.a));
+    return Math.max(side * side * mx / (s * s), s * s / (side * side * mn)); };
+  while (rest.length) {
+    const next = [...row, rest[0]];
+    if (!row.length || worst(next) <= worst(row)) { row = next; rest.shift(); } else break;
+  }
+  const s = row.reduce((a, b) => a + b.a, 0);
+  if (w >= h) { const rw = s / h; let cy = y; row.forEach(r => { const rh = r.a / rw; out.push({...r, x, y: cy, w: rw, h: rh}); cy += rh; });
+    return squarify(rest.map(r => ({...r})), x + rw, y, w - rw, h, out); }
+  const rh = s / w; let cx = x; row.forEach(r => { const rw = r.a / rh; out.push({...r, x: cx, y, w: rw, h: rh}); cx += rw; });
+  return squarify(rest.map(r => ({...r})), x, y + rh, w, h - rh, out);
+}
+
+(async () => {
+  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status] = await Promise.all([
+    load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
+    load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
+    load("screens_local.json", []), load("wishlist.json", {items: []}), load("status.json", {})]);
+
+  const games = lib?.games || [];
+  const byId = Object.fromEntries(games.map(g => [g.appid, g]));
+  const M = id => meta[id] || {};
+  const noLib = `<div class="empty"><b>Библиотеки пока нет.</b> Её отдаёт только Steam Web API: добавь ключ в секрет <code>STEAM_API_KEY</code> репозитория и запусти workflow «collect». Если ключ уже есть — открой в Steam «Приватность → Игровая информация: открытая».</div>`;
+
+  // header
+  $("#ava").src = profile.avatar || ""; $("#who").textContent = profile.name || "bratosabra";
+  $("#title").firstChild.textContent = `Полка ${profile.name || "bratosabra"}`;
+  $("#since").textContent = profile.member_since ? `В Steam с ${new Date(profile.member_since).toLocaleDateString("ru", {day: "numeric", month: "long", year: "numeric"}).replace(/^\d+\s/, "")}` : "";
+  if (profile.level != null) {
+    const need = profile.xp_to_next || 0, p = need ? Math.max(4, 100 - need / 10) : 100;
+    $("#level").innerHTML = `<div class="lvl" style="--p:${p}" role="img" aria-label="Уровень ${profile.level}"><span>${profile.level}</span></div>
+      <p>Уровень Steam<br><b>${(profile.xp || 0).toLocaleString("ru")} XP</b>${need ? `, до ${profile.level + 1}-го ещё ${need}` : ""}</p>`;
+  }
+
+  // treemap
+  const tree = $("#tree");
+  const drawTree = () => {
+    const top = games.filter(g => g.minutes > 0).slice(0, 36);
+    if (!top.length) { tree.style.height = "auto"; tree.style.minHeight = "0"; tree.innerHTML = noLib; return; }
+    const W = tree.clientWidth, H = tree.clientHeight;
+    const vals = top.map(g => ({g, v: Math.max(Math.sqrt(g.minutes), 1)}));  // sqrt keeps small games visible next to CS2
+    tree.innerHTML = squarify(vals, 0, 0, W, H).map(r => {
+      const cls = r.w < 90 || r.h < 60 ? "tiny" : r.w < 170 || r.h < 100 ? "small" : "";
+      return `<a role="listitem" class="tile ${cls}" href="${store(r.g.appid)}" target="_blank" rel="noopener"
+        style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background-image:url('${header(r.g.appid, M(r.g.appid))}')"
+        title="${esc(r.g.name)}: ${hrs(r.g.minutes)} ч"><span class="cap"><b>${hrs(r.g.minutes)} ч</b>${esc(r.g.name)}</span></a>`;
+    }).join("");
+  };
+  drawTree(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawTree, 150); });
+
+  const total = games.reduce((s, g) => s + g.minutes, 0);
+  const never = games.filter(g => !g.minutes).length;
+  const achVals = Object.values(ach).filter(a => a.total);
+  const perfect = achVals.filter(a => a.got === a.total).length;
+  const onSale = wl.items.filter(i => i.price && i.price.discount > 0).length;
+  const facts = [];
+  if (games.length) facts.push(`<span><b>${games.length}</b>${plural(games.length, "игра", "игры", "игр")}</span>`,
+    `<span><b>${Math.round(total / 60).toLocaleString("ru")}</b>${hWord(total)} всего</span>`,
+    `<span><b>${Math.round(never / games.length * 100)}%</b>ни разу не запускал</span>`);
+  if (perfect) facts.push(`<span><b>${perfect}</b>пройдено на 100%</span>`);
+  if (badges.badges.length) facts.push(`<span><b>${badges.badges.length}</b>значков</span>`);
+  if (wl.items.length) facts.push(`<span><b>${onSale}</b>из ${wl.items.length} в вишлисте со скидкой</span>`);
+  $("#facts").innerHTML = facts.join("");
+
+  // activity
+  const days = Object.keys(daily).sort();
+  if (!days.length) {
+    $("#act").innerHTML = `<div class="empty">${games.length ? `Копим историю с ${new Date(lib.updated).toLocaleDateString("ru", {day: "numeric", month: "long"})}: первый квадрат появится после следующего ежедневного среза.` : "Активность начнёт копиться, как только появится библиотека."}</div>`;
+  } else {
+    const perDay = Object.fromEntries(days.map(d => [d, Object.values(daily[d]).reduce((a, b) => a + b, 0)]));
+    const end = new Date(); end.setHours(12); const start = new Date(end); start.setDate(start.getDate() - 364 - start.getDay() + 1);
+    const cells = []; const mx = Math.max(...Object.values(perDay));
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      const k = d.toISOString().slice(0, 10), m = perDay[k] || 0;
+      const l = m ? Math.min(4, Math.ceil(m / mx * 4)) : 0;
+      const top = m ? Object.entries(daily[k]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id, v]) => `${byId[id]?.name || id} ${hrs(v)} ч`).join(", ") : "";
+      cells.push(`<i data-l="${l}" title="${d.toLocaleDateString("ru")}: ${m ? hrs(m) + " ч — " + esc(top) : "не играл"}"></i>`);
+    }
+    const months = {}; days.forEach(d => { const k = d.slice(0, 7); months[k] = (months[k] || 0) + perDay[d]; });
+    const mk = Object.keys(months).slice(-12), mm = Math.max(...mk.map(k => months[k]));
+    $("#act").innerHTML = `<div class="heat-wrap"><div class="heat" role="img" aria-label="Активность за год">${cells.join("")}</div></div>
+      <div class="months">${mk.map(k => `<div style="height:${Math.max(3, months[k] / mm * 100)}%" title="${hrs(months[k])} ч"><span>${new Date(k + "-15").toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>`;
+    $("#act-sub").textContent = `За время наблюдения: ${hrs(Object.values(perDay).reduce((a, b) => a + b, 0))} ч в ${days.length} ${plural(days.length, "день", "дня", "дней")}. Квадрат — день, ярче — дольше.`;
+  }
+  const row = (g, n, s) => `<li><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><small>${s}</small></span><span class="n">${n}</span></li>`;
+  const recent = games.filter(g => g.minutes_2w).sort((a, b) => b.minutes_2w - a.minutes_2w).slice(0, 8);
+  $("#recent").innerHTML = recent.length ? recent.map(g => row(g, `${hrs(g.minutes_2w)} ч`, `всего ${hrs(g.minutes)} ч`)).join("") : `<li class="sub">${games.length ? "Две недели без игр." : "Нет данных."}</li>`;
+  const forgot = games.filter(g => g.minutes >= 300 && g.last_played && Date.now() / 1000 - g.last_played > 180 * 86400)
+    .sort((a, b) => b.minutes - a.minutes).slice(0, 8);
+  $("#forgot").innerHTML = forgot.length ? forgot.map(g => row(g, `${hrs(g.minutes)} ч`, ago(g.last_played))).join("") : `<li class="sub">Нет данных.</li>`;
+
+  // library
+  const achPct = id => { const a = ach[id]; return a && a.total ? a.got / a.total : -1; };
+  let lf = "all";
+  const libPager = pager($("#libmore"), 48, n => {
+    if (!games.length) { $("#lib").innerHTML = noLib; return; }
+    const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
+    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : g.minutes < 120)));
+    const sorts = {hours: (a, b) => b.minutes - a.minutes, recent: (a, b) => b.last_played - a.last_played,
+      name: (a, b) => a.name.localeCompare(b.name), ach: (a, b) => achPct(b.appid) - achPct(a.appid),
+      new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "")};
+    list.sort(sorts[s]);
+    $("#lib").innerHTML = list.slice(0, n).map(g => {
+      const a = ach[g.appid], p = a && a.total ? a.got / a.total : null;
+      return `<a class="card" href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
+        <span class="body"><span class="name">${esc(g.name)}</span>
+        ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}
+        <span class="meta">${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "не запускал"}${p != null ? `, ачивки ${a.got}/${a.total}` : ""}</span></span></a>`;
+    }).join("") || `<p class="sub">Ничего не нашлось.</p>`;
+    $("#libmore").hidden = list.length <= n;
+  });
+  $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
+  $("#q").oninput = $("#sort").onchange = () => libPager.reset();
+  toggleGroup($("#libf"), f => { lf = f; libPager.reset(); });
+  libPager.reset();
+
+  // achievements
+  if (!achVals.length) $("#achbox").innerHTML = games.length ? `<div class="empty">Ачивки собираются после первого среза библиотеки.</div>` : noLib;
+  else {
+    const all = Object.entries(ach).flatMap(([id, a]) => (a.list || []).filter(x => x.got).map(x => ({...x, appid: id})));
+    const got = all.length, totalA = achVals.reduce((s, a) => s + a.total, 0);
+    $("#ach-sub").textContent = `${got.toLocaleString("ru")} из ${totalA.toLocaleString("ru")} в ${achVals.length} играх, ${perfect} ${plural(perfect, "игра пройдена", "игры пройдены", "игр пройдено")} на 100%.`;
+    const card = x => `<div class="ach"><img src="${x.icon || ""}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 1 ? x.pct.toFixed(1) : Math.round(x.pct)}%</span>` : ""}</div>`;
+    const rare = all.filter(x => x.pct != null).sort((a, b) => a.pct - b.pct).slice(0, 12);
+    const fresh = all.filter(x => x.time).sort((a, b) => b.time - a.time).slice(0, 12);
+    const progress = Object.entries(ach).filter(([, a]) => a.total && a.got && a.got < a.total)
+      .sort((a, b) => b[1].got / b[1].total - a[1].got / a[1].total).slice(0, 8);
+    $("#achbox").innerHTML = `<h3>Самые редкие</h3><div class="rare">${rare.map(card).join("")}</div>
+      <div class="cols"><div><h3>Свежие</h3><div class="rare" style="grid-template-columns:1fr">${fresh.slice(0, 6).map(card).join("")}</div></div>
+      <div><h3>Почти добил</h3><ul class="list">${progress.map(([id, a]) => {
+        const g = byId[id] || {appid: id, name: id};
+        return `<li><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><span class="bar"><i style="width:${a.got / a.total * 100}%"></i></span></span><span class="n">${a.got}/${a.total}</span></li>`;
+      }).join("")}</ul></div></div>`;
+  }
+
+  // badges
+  const bl = badges.badges;
+  $("#badge-sub").textContent = bl.length ? `${bl.length} ${plural(bl.length, "значок", "значка", "значков")}${bl.filter(b => b.foil).length ? `, из них металлических ${bl.filter(b => b.foil).length}` : ""}.` : "";
+  const bPager = pager($("#badgemore"), 24, n => {
+    $("#badgebox").innerHTML = bl.slice(0, n).map(b => `<a class="badge ${b.foil ? "foil" : ""}" href="${b.link}" target="_blank" rel="noopener">
+      <img src="${b.icon}" alt="" loading="lazy" ${imgErr}><b>${esc(b.name)}</b><small>${esc(b.detail)}${b.unlocked ? `<br>${esc(b.unlocked)}` : ""}</small></a>`).join("") || `<div class="empty">Значков нет или страница значков скрыта.</div>`;
+    $("#badgemore").hidden = bl.length <= n;
+  });
+  $("#badgemore").textContent = "Показать ещё"; bPager.reset();
+
+  // screenshots
+  const allShots = [...local, ...shots].filter(s => s.src).sort((a, b) => (b.time || 0) - (a.time || 0));
+  const gname = id => byId[id]?.name || (local.find(s => s.appid == id)?.game) || `App ${id}`;
+  const sg = [...new Set(allShots.map(s => s.appid))];
+  $("#shotgame").innerHTML += sg.map(id => `<option value="${id}">${esc(gname(id))}</option>`).join("");
+  const drawShots = () => {
+    const f = $("#shotgame").value, list = allShots.filter(s => !f || s.appid == f);
+    $("#shotbox").innerHTML = list.length ? `<div class="shots">${list.slice(0, 120).map(s =>
+      `<button data-src="${esc(s.src)}" data-cap="${esc(gname(s.appid))}${s.time ? ", " + date(s.time) : ""}"><img src="${esc(s.thumb || s.src)}" alt="Скриншот ${esc(gname(s.appid))}" loading="lazy"></button>`).join("")}</div>`
+      : `<div class="empty"><b>Пока пусто.</b> Steam отдаёт только скриншоты, загруженные в профиль публично. Свои с диска добавь командой <code>python add_screens.py</code>: она возьмёт новые из папки Steam, ужмёт и положит в <code>screens/</code>.</div>`;
+  };
+  $("#shotgame").onchange = drawShots; drawShots();
+  const lb = $("#lb");
+  $("#shotbox").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    lb.querySelector("img").src = b.dataset.src; lb.querySelector("p").textContent = b.dataset.cap; lb.showModal(); });
+  lb.addEventListener("click", () => lb.close());
+
+  // wishlist
+  const wi = wl.items;
+  const fmt = c => "$" + (c / 100).toFixed(2);
+  $("#wl-sub").textContent = wi.length ? `${wi.length} ${plural(wi.length, "игра", "игры", "игр")}, цены в регионе ${wl.country || "US"}. Сейчас со скидкой ${onSale}. Историю цен трекер копит сам с ${Object.values(wl.history || {}).flat().map(h => h[0]).sort()[0] ? new Date(Object.values(wl.history).flat().map(h => h[0]).sort()[0]).toLocaleDateString("ru") : "сегодня"}.` : "";
+  let wsale = false, wlow = false;
+  const wPager = pager($("#wlmore"), 24, n => {
+    const s = $("#wlsort").value;
+    let list = wi.filter(i => (!wsale || i.price?.discount > 0) && (!wlow || i.is_low));
+    const sorts = {disc: (a, b) => (b.price?.discount || 0) - (a.price?.discount || 0) || (a.price?.final ?? 1e9) - (b.price?.final ?? 1e9),
+      cheap: (a, b) => (a.price?.final ?? 1e9) - (b.price?.final ?? 1e9), added: (a, b) => b.added - a.added, name: (a, b) => a.name.localeCompare(b.name)};
+    list.sort(sorts[s]);
+    $("#wlbox").innerHTML = list.slice(0, n).map(i => {
+      const p = i.price;
+      return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>
+      <span class="body"><span class="name">${esc(i.name)}</span>
+      <span class="price">${p ? `${p.discount ? `<span class="disc">−${p.discount}%</span><s>${fmt(p.original)}</s>` : ""}<b>${p.final ? fmt(p.final) : "Бесплатно"}</b>` : `<span class="meta">не продаётся</span>`}</span>
+      ${i.is_low ? `<span class="low">Лучшая цена за время наблюдения</span>` : i.low != null && p && i.low < p.final ? `<span class="meta">было ${fmt(i.low)}</span>` : ""}
+      <span class="meta">${i.tags.slice(0, 3).map(esc).join(", ")}</span></span></a>`;
+    }).join("") || `<p class="sub">${wlow ? "Пока ни одна игра не дешевле, чем была: история цен только начала копиться." : "Ничего не подходит."}</p>`;
+    $("#wlmore").hidden = list.length <= n;
+  });
+  $("#wlsort").onchange = () => wPager.reset();
+  $("#wlsale").onclick = e => { wsale = !wsale; e.target.setAttribute("aria-pressed", wsale); wPager.reset(); };
+  $("#wllow").onclick = e => { wlow = !wlow; e.target.setAttribute("aria-pressed", wlow); wPager.reset(); };
+  if (!wi.length) $("#wlbox").innerHTML = `<div class="empty">Вишлист пуст или скрыт настройками приватности.</div>`; else wPager.reset();
+
+  // what to play
+  const tags = {}; games.forEach(g => (M(g.appid).tags || []).forEach(t => tags[t] = (tags[t] || 0) + 1));
+  $("#ptag").innerHTML += Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([t, c]) => `<option>${esc(t)}</option>`).join("");
+  let pf = "never", last = null;
+  const pick = () => {
+    if (!games.length) { $("#pickbox").innerHTML = noLib; return; }
+    const t = $("#ptag").value;
+    const pool = games.filter(g => (pf === "any" || (pf === "never" ? !g.minutes : g.minutes < 120)) && (!t || (M(g.appid).tags || []).includes(t)));
+    if (!pool.length) { $("#pickbox").innerHTML = `<div class="empty">Под эти фильтры ничего нет. Ослабь жанр или выбери «Любая».</div>`; return; }
+    let g; do { g = pool[Math.random() * pool.length | 0]; } while (pool.length > 1 && g === last); last = g;
+    const m = M(g.appid);
+    $("#pickbox").innerHTML = `<div class="pick"><img src="${header(g.appid, m)}" alt="" ${imgErr}><div>
+      <h3>${esc(g.name)}</h3><p class="sub" style="margin:0">${g.minutes ? `Наиграно ${hrs(g.minutes)} ч, последний раз ${ago(g.last_played)}.` : "Ни минуты на счётчике."} В пуле ${pool.length} ${plural(pool.length, "игра", "игры", "игр")}.</p>
+      <div class="tags">${(m.tags || []).slice(0, 6).map(x => `<span class="tagc">${esc(x)}</span>`).join("")}</div>
+      <div class="acts"><a class="btn primary" href="steam://run/${g.appid}">Запустить в Steam</a><a class="btn" href="${store(g.appid)}" target="_blank" rel="noopener">Страница</a><button class="btn" id="again">Другую</button></div></div></div>`;
+    $("#again").onclick = pick;
+  };
+  $("#ptag").onchange = pick; toggleGroup($("#pf"), f => { pf = f; pick(); }); pick();
+
+  // footer + nav highlight
+  const errs = (status.errors || []).filter(e => !e.includes("no STEAM_API_KEY"));
+  $("#foot").innerHTML = `Обновлено ${status.updated ? new Date(status.updated).toLocaleString("ru") : "—"}. Данные: Steam Web API и публичный профиль, раз в день через GitHub Actions.${errs.length ? `<br>Последний сбор с ошибками: ${errs.map(esc).join("; ")}` : ""}`;
+  const links = [...document.querySelectorAll(".top nav a")];
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.hash === "#" + e.target.id)); }),
+    {rootMargin: "-40% 0px -55% 0px"});
+  document.querySelectorAll("main section").forEach(s => io.observe(s));
+})();
+</script>
+</body>
+</html>
