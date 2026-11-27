@@ -55,6 +55,9 @@ owned = [{"appid": 10, "name": "Game A", "playtime_forever": 120, "rtime_last_pl
          {"appid": 40, "name": "Game C", "playtime_forever": 0}]
 
 
+RELEASE = [2000]
+
+
 def fake_get(url, params=None, as_json=True, retries=3):
     if url.endswith("/?xml=1"):
         return (FIX / "profile.xml").read_text("utf-8")
@@ -67,7 +70,8 @@ def fake_get(url, params=None, as_json=True, retries=3):
         return {"response": {"store_items": [{"appid": a, "name": f"App {a}", "tags": [{"tagid": 19}],
                                               "best_purchase_option": {"final_price_in_cents": "999"},
                                               "reviews": {"summary_filtered": {"percent_positive": 93, "review_count": 500}},
-                                              "categories": {"supported_player_categoryids": [2, 1, 38] if a == 10 else [2]}}
+                                              "categories": {"supported_player_categoryids": [2, 1, 38] if a == 10 else [2]},
+                                              "release": {"steam_release_date": RELEASE[0], "is_coming_soon": True}}
                                              for a in ids]}}
     if "GetOwnedGames" in url and params.get("steamid") == "F1":
         return {"response": {"games": [{"appid": 10}, {"appid": 999}]}}
@@ -96,6 +100,12 @@ def fake_get(url, params=None, as_json=True, retries=3):
         if params.get("appid") == 20:
             raise RuntimeError("steam 500")
         return {"response": {"player_count": 1234, "result": 1}}
+    if "GetNewsForApp" in url:
+        return {"appnews": {"newsitems": [
+            {"title": "Patch 2", "url": "u2", "date": 300, "feed_type": 1},
+            {"title": "Review", "url": "u3", "date": 400, "feed_type": 0},
+            {"title": "Patch 1", "url": "u1", "date": 200, "feed_type": 1},
+            {"title": "Old", "url": "u0", "date": 1, "feed_type": 1}]}}
     if "GetUserFiles" in url:
         return {"response": {"publishedfiledetails": [
             {"publishedfileid": "1", "consumer_appid": 10, "file_url": "pub", "visibility": 0},
@@ -134,13 +144,29 @@ collect.add_online(hist, 1, "d129", 999)
 check("online history trimmed and same day replaced", len(hist["1"]) == 120 and hist["1"][-1] == ["d129", 999] and hist["1"][0][0] == "d010")
 check("meta price/review/coop", meta["10"]["price"] == 999 and meta["10"]["review"] == 93 and meta["10"]["coop"] and not meta["20"]["coop"])
 
+news = json.loads((tmp / "news.json").read_text("utf-8"))["games"]
+check("news: official only, newer than last launch, newest first", [n["title"] for n in news["10"]["items"]] == ["Patch 2", "Patch 1"] and news["10"]["count"] == 2)
+check("news: never launched game skipped", "20" not in news and "40" not in news)
+g = [{"appid": 1, "minutes": 10, "last_played": 0}, {"appid": 2, "minutes": 999, "last_played": 5}, {"appid": 3, "minutes": 50, "last_played": 7}]
+check("news targets: marked first, then most played", [x["appid"] for x in collect.news_targets(g, {"1": {"status": "next"}, "3": {"status": "done"}})] == [1, 2, 3])
+check("wishlist release stored", w["items"][0]["release"]["soon"] and w["items"][0]["release"]["date"] == 2000 and "moved" not in w["items"][0]["release"])
+r1 = {"date": 100, "soon": True, "show": "date_full", "text": ""}
+moved = collect.release_change(r1, {**r1, "date": 200}, "2026-12-01")
+check("release moved", moved["moved"] == {"from": 100, "on": "2026-12-01"})
+check("release moved flag kept", collect.release_change(moved, {**r1, "date": 200}, "2026-12-02")["moved"]["on"] == "2026-12-01")
+check("release out", collect.release_change(r1, {**r1, "soon": False}, "2026-12-03")["out"] == "2026-12-03")
+check("first sight, no flags", set(collect.release_change(None, r1, "x")) == set(r1))
+
 # second day: playtime grows -> daily delta appears
 snap_dir = tmp / "snapshots"
 old = next(snap_dir.glob("*.json"))
 old.rename(snap_dir / "2000-01-01.json")
 owned[0]["playtime_forever"] = 180
+RELEASE[0] = 3000
 collect.run()
 daily = json.loads((tmp / "daily.json").read_text("utf-8"))
+w2 = json.loads((tmp / "wishlist.json").read_text("utf-8"))["items"][0]["release"]
+check("release shift caught between runs", w2["date"] == 3000 and w2["moved"]["from"] == 2000)
 check("daily delta recorded", sum(v.get("10", 0) for v in daily.values()) == 60)
 
 shutil.rmtree(tmp)

@@ -211,6 +211,27 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .online .n small{display:block;font:500 .78rem Onest;color:var(--dim)}
 .up{color:var(--teal)}.down{color:var(--rose)}
 .ghost{color:var(--rose);font-size:.78rem}
+/* statuses, news, release radar */
+.st{display:inline-block;font-size:.72rem;font-weight:500;border-radius:999px;padding:.05em .6em;margin-right:6px;vertical-align:1px;background:var(--shelf2);color:var(--dim)}
+.st.playing{background:rgba(94,200,184,.16);color:var(--teal)}.st.next{background:rgba(255,179,71,.14);color:var(--amber)}
+.st.done{background:rgba(236,230,214,.12);color:var(--paper)}.st.dropped{color:var(--rose)}
+.nowp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:0 0 34px}
+.nowp a{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;background:var(--shelf);border-radius:var(--r);padding:10px;text-decoration:none}
+.nowp img{width:120px;height:56px;object-fit:cover;border-radius:var(--r-small)}
+.nowp small{display:block;color:var(--dim);font-size:.82rem}
+.news{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.news li{background:var(--shelf);border-radius:var(--r);padding:12px 14px;min-width:0}
+.news header{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.news header img{width:64px;height:30px;object-fit:cover;border-radius:4px}
+.news header b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news header span{color:var(--amber);font-size:.8rem;white-space:nowrap}
+.news a{display:block;color:var(--dim);font-size:.88rem;text-decoration:none;padding:2px 0}
+.news a:hover{color:var(--paper)}
+.soon{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.soon li a{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;text-decoration:none;font-size:.88rem}
+.soon img{width:52px;height:24px;object-fit:cover;border-radius:999px}
+.soon b{color:var(--amber);font-weight:500}
+.flag{font-size:.8rem;color:var(--teal)}.flag.moved{color:var(--rose)}
 @media (max-width:760px){.online li{grid-template-columns:72px minmax(0,1fr) 84px}.online img{width:72px;height:34px}.online svg{display:none}}
 /* basket */
 .basket{background:var(--shelf);border-radius:var(--r-big);padding:20px;margin-top:14px}
@@ -251,11 +272,15 @@ footer code{color:var(--paper)}
   <section id="activity">
     <h2>Когда играл</h2>
     <p class="sub" id="act-sub">Каждый квадрат — день, чем ярче, тем дольше. Считается из ежедневных срезов библиотеки.</p>
+    <div id="nowbox"></div>
     <div id="act"></div>
     <div class="cols">
       <div><h3>Последние две недели</h3><ul class="list" id="recent"></ul></div>
       <div><h3>Давно не запускал</h3><ul class="list" id="forgot"></ul></div>
     </div>
+    <h3 style="margin-top:40px">Пока тебя не было</h3>
+    <p class="sub">Официальные анонсы и патчи в отмеченных и самых наигранных играх, вышедшие после твоего последнего запуска.</p>
+    <div id="newsbox"></div>
     <h3 style="margin-top:40px">Жанровая ДНК</h3>
     <div id="dnabox"></div>
     <h3 style="margin-top:40px">Серии и рекорды</h3>
@@ -276,6 +301,9 @@ footer code{color:var(--paper)}
         <button class="btn" aria-pressed="true" data-f="all">Все</button>
         <button class="btn" aria-pressed="false" data-f="never">Не запускал</button>
         <button class="btn" aria-pressed="false" data-f="few">Меньше 2 ч</button>
+        <button class="btn" aria-pressed="false" data-f="playing">Играю</button>
+        <button class="btn" aria-pressed="false" data-f="next">В планах</button>
+        <button class="btn" aria-pressed="false" data-f="done">Пройдены</button>
       </span>
     </div>
     <div class="grid" id="lib"></div>
@@ -340,6 +368,7 @@ footer code{color:var(--paper)}
       <button class="btn" aria-pressed="false" id="wlsale">Только со скидкой</button>
       <button class="btn" aria-pressed="false" id="wllow">Лучшая цена</button>
     </div>
+    <div id="soonbox"></div>
     <div class="grid" id="wlbox"></div>
     <button class="btn more" id="wlmore" hidden>Показать ещё</button>
   </section>
@@ -457,14 +486,19 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 (async () => {
-  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online] = await Promise.all([
+  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online, notes, news] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
-    load("screens_local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []}), load("online.json", {})]);
+    load("screens_local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []}), load("online.json", {}),
+    load("notes.json", {}), load("news.json", {games: {}})]);
 
   const games = lib?.games || [];
   const byId = Object.fromEntries(games.map(g => [g.appid, g]));
   const M = id => meta[id] || {};
+  // statuses live in data/notes.json, edited by hand
+  const N = id => notes[id] || {};
+  const STATUS = {playing: "Играю", next: "Следующая", done: "Пройдена", paused: "Отложена", dropped: "Брошена"};
+  const stChip = id => STATUS[N(id).status] ? `<span class="st ${N(id).status}">${STATUS[N(id).status]}</span>` : "";
   const noLib = `<div class="empty"><b>Библиотеки пока нет.</b> Её отдаёт только Steam Web API: добавь ключ в секрет <code>STEAM_API_KEY</code> репозитория и запусти workflow «collect». Если ключ уже есть — открой в Steam «Приватность → Игровая информация: открытая».</div>`;
 
   // header
@@ -530,6 +564,16 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       <div class="months">${mk.map(k => `<div style="height:${Math.max(3, months[k] / mm * 100)}%" title="${hrs(months[k])} ч"><span>${new Date(k + "-15").toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>`;
     $("#act-sub").textContent = `За время наблюдения: ${hrs(Object.values(perDay).reduce((a, b) => a + b, 0))} ч в ${days.length} ${plural(days.length, "день", "дня", "дней")}. Квадрат — день, ярче — дольше.`;
   }
+  const nowCard = g => `<a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
+    <span>${stChip(g.appid)}<b>${esc(g.name)}</b><small>${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "ещё не запускал"}${N(g.appid).note ? ` · ${esc(N(g.appid).note)}` : ""}</small></span></a>`;
+  const nowList = games.filter(g => N(g.appid).status === "playing").sort((a, b) => b.last_played - a.last_played).slice(0, 3);
+  const nextList = games.filter(g => N(g.appid).status === "next").slice(0, 3);
+  if (nowList.length || nextList.length) $("#nowbox").innerHTML = `<div class="nowp">${[...nowList, ...nextList].map(nowCard).join("")}</div>`;
+  const nl = Object.entries(news.games || {}).filter(([id, n]) => byId[id] && n.items.length).sort((a, b) => b[1].items[0].date - a[1].items[0].date);
+  $("#newsbox").innerHTML = nl.length ? `<ul class="news">${nl.slice(0, 8).map(([id, n]) => `<li><header><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><b>${esc(byId[id].name)}</b>
+      <span>${n.count >= 10 ? "10+" : n.count} ${plural(n.count, "пост", "поста", "постов")}</span></header>
+      ${n.items.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)} <small>· ${date(x.date)}</small></a>`).join("")}</li>`).join("")}</ul>`
+    : `<div class="empty">${games.length ? "Новостей с последнего запуска нет, или их ещё не собрали: они подтягиваются ночью." : noLib}</div>`;
   const row = (g, n, s) => `<li><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><small>${s}</small></span><span class="n">${n}</span></li>`;
   const recent = games.filter(g => g.minutes_2w).sort((a, b) => b.minutes_2w - a.minutes_2w).slice(0, 8);
   $("#recent").innerHTML = recent.length ? recent.map(g => row(g, `${hrs(g.minutes_2w)} ч`, `всего ${hrs(g.minutes)} ч`)).join("") : `<li class="sub">${games.length ? "Две недели без игр." : "Нет данных."}</li>`;
@@ -599,7 +643,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const libPager = pager($("#libmore"), 48, n => {
     if (!games.length) { $("#lib").innerHTML = noLib; return; }
     const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
-    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : g.minutes < 120)));
+    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : lf === "few" ? g.minutes < 120 : N(g.appid).status === lf)));
     const sorts = {hours: (a, b) => b.minutes - a.minutes, recent: (a, b) => b.last_played - a.last_played,
       name: (a, b) => a.name.localeCompare(b.name), ach: (a, b) => achPct(b.appid) - achPct(a.appid),
       new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || ""),
@@ -610,10 +654,10 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     $("#lib").innerHTML = list.slice(0, n).map(g => {
       const a = ach[g.appid], p = a && a.total ? a.got / a.total : null;
       return `<a class="card" href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
-        <span class="body"><span class="name">${esc(g.name)}</span>
+        <span class="body"><span class="name">${stChip(g.appid)}${esc(g.name)}</span>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}
         <span class="meta">${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "не запускал"}${p != null ? `, ачивки ${a.got}/${a.total}` : ""}${perHour(g) < Infinity ? `, ${perHour(g) < 1 ? "<1¢" : "$" + (perHour(g) / 100).toFixed(2)} за час` : M(g.appid).is_free ? ", бесплатная" : ""}${M(g.appid).review ? `, отзывы ${M(g.appid).review}%` : ""}</span></span></a>`;
-    }).join("") || `<p class="sub">Ничего не нашлось.</p>`;
+    }).join("") || `<p class="sub">${["playing", "next", "done"].includes(lf) ? "Пока никто не отмечен. Статусы ставятся в файле data/notes.json, как — в README." : "Ничего не нашлось."}</p>`;
     $("#libmore").hidden = list.length <= n;
   });
   $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
@@ -742,13 +786,15 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hTotal = Object.values(hGame).reduce((a, b) => a + b, 0);
     const yearGames = Object.keys({...perGame, ...hGame}).map(id => ({appid: id, minutes: hGame[id] || perGame[id] * 30}));
     const yd = dnaOf(yearGames, M, 4);
+    const doneY = games.filter(g => N(g.appid).status === "done" && String(N(g.appid).done || "").startsWith(y)).sort((a, b) => N(b.appid).done.localeCompare(N(a.appid).done));
     $("#wrapbox").innerHTML = `<div class="wrapped"><div>
         <div class="big">${ua.length.toLocaleString("ru")}</div><p class="sub">${plural(ua.length, "ачивка", "ачивки", "ачивок")} за ${y} год${hTotal ? `, ${hrs(hTotal)} ч в играх с начала трекинга` : ""}</p>
         <div class="months" style="height:110px;margin:0 0 30px">${months.map((n, i) => `<div style="height:${Math.max(2, n / mm * 100)}%" title="${n}"><span>${new Date(y, i, 15).toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>
         ${yd.length && yd[0][0] !== "другое" ? `<p class="sub" style="margin-top:34px">Жанр года: <b style="color:var(--paper)">${esc(yd[0][0])}</b>. Титул: ${esc(TITLES[yd[0][0]] || "универсал")}</p>` : ""}
       </div><div>
         ${topH.length ? `<h3>Больше всего играл</h3><ul class="list">${topH.map(([id, m]) => row(byId[id] || {appid: id, name: id}, `${hrs(m)} ч`, "")).join("")}</ul>` : ""}
-        <h3 ${topH.length ? 'style="margin-top:20px"' : ""}>Больше всего ачивок</h3><ul class="list">${topA.map(([id, n]) => row(byId[id] || {appid: id, name: id}, n, "")).join("") || `<li class="sub">В этом году ачивок не было.</li>`}</ul>
+        ${doneY.length ? `<h3 style="margin:${topH.length ? "20px" : "0"} 0 6px">Пройдено за год</h3><ul class="list">${doneY.map(g => row(g, N(g.appid).rating ? `${N(g.appid).rating}/10` : "", esc(N(g.appid).note || new Date(N(g.appid).done).toLocaleDateString("ru", {day: "numeric", month: "long"})))).join("")}</ul>` : ""}
+        <h3 ${topH.length || doneY.length ? 'style="margin-top:20px"' : ""}>Больше всего ачивок</h3><ul class="list">${topA.map(([id, n]) => row(byId[id] || {appid: id, name: id}, n, "")).join("") || `<li class="sub">В этом году ачивок не было.</li>`}</ul>
       </div></div>
       <h3 style="margin-top:36px">Карточка полки</h3><p class="sub">Обновляется каждый день. Её же видно, когда кидаешь ссылку на страницу в чат.</p>
       <img class="card-img" src="data/card.png?v=${Date.now() / 864e5 | 0}" alt="Карточка: часы, игры, ачивки, топ-3 игры и жанры" loading="lazy" ${imgErr} style="max-width:640px">
@@ -760,6 +806,23 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wi = wl.items;
   const fmt = c => "$" + (c / 100).toFixed(2);
   $("#wl-sub").textContent = wi.length ? `${wi.length} ${plural(wi.length, "игра", "игры", "игр")}, цены в регионе ${wl.country || "US"}. Сейчас со скидкой ${onSale}. Историю цен трекер копит сам с ${Object.values(wl.history || {}).flat().map(h => h[0]).sort()[0] ? new Date(Object.values(wl.history).flat().map(h => h[0]).sort()[0]).toLocaleDateString("ru") : "сегодня"}.` : "";
+  // release radar: wishlist games coming within 90 days, plus fresh releases
+  const relTxt = r => {
+    if (!r.date) return r.text || "дата не объявлена";
+    const d = new Date(r.date * 1000);
+    if (r.show === "date_year") return d.getFullYear() + " год";
+    if (r.show === "date_month") return d.toLocaleDateString("ru", {month: "long", year: "numeric"});
+    if (r.show === "date_quarter") return `${Math.floor(d.getMonth() / 3) + 1}-й квартал ${d.getFullYear()}`;
+    return d.toLocaleDateString("ru", {day: "numeric", month: "long", year: "numeric"});
+  };
+  const nowS = Date.now() / 1000;
+  const soon = wl.items.filter(i => i.release?.soon && i.release.date && i.release.date - nowS < 90 * 86400 && !["date_year", "date_quarter"].includes(i.release.show))
+    .sort((a, b) => a.release.date - b.release.date);
+  const fresh = wl.items.filter(i => i.release?.out && (todayD - new Date(i.release.out)) / 864e5 <= 30);
+  const unreleased = wl.items.filter(i => i.release?.soon).length;
+  const chip = (i, t) => `<li><a href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>${esc(i.name)} <b>${t}</b></a></li>`;
+  if (unreleased || fresh.length) $("#soonbox").innerHTML = `<h3>Скоро выходит</h3><p class="sub">${unreleased} ${plural(unreleased, "игра", "игры", "игр")} из вишлиста ещё не вышли. Ближайшие 90 дней — ниже. Переносы и выход трекер ловит сам, сверяя даты каждую ночь.</p>
+    ${soon.length || fresh.length ? `<ul class="soon">${fresh.map(i => chip(i, "вышла!")).join("")}${soon.map(i => chip(i, relTxt(i.release))).join("")}</ul>` : `<p class="sub">В ближайшие 90 дней ничего не выходит.</p>`}`;
   let wsale = false, wlow = false;
   const wPager = pager($("#wlmore"), 24, n => {
     const s = $("#wlsort").value;
@@ -772,6 +835,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>
       <span class="body"><span class="name">${esc(i.name)}</span>
       <span class="price">${p ? `${p.discount ? `<span class="disc">−${p.discount}%</span><s>${fmt(p.original)}</s>` : ""}<b>${p.final ? fmt(p.final) : "Бесплатно"}</b>` : `<span class="meta">не продаётся</span>`}</span>
+      ${i.release?.out ? `<span class="flag">Вышла ${new Date(i.release.out).toLocaleDateString("ru", {day: "numeric", month: "long"})}</span>` : i.release?.moved ? `<span class="flag moved">Перенесли, было: ${relTxt({...i.release, date: i.release.moved.from})}</span>` : i.release?.soon ? `<span class="meta">Выход: ${relTxt(i.release)}</span>` : ""}
       ${i.is_low ? `<span class="low">Лучшая цена за время наблюдения</span>` : i.low != null && p && i.low < p.final ? `<span class="meta">было ${fmt(i.low)}</span>` : ""}
       <span class="meta">${i.tags.slice(0, 3).map(esc).join(", ")}</span></span></a>`;
     }).join("") || `<p class="sub">${wlow ? "Пока ни одна игра не дешевле, чем была: история цен только начала копиться." : "Ничего не подходит."}</p>`;
@@ -790,7 +854,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const buildWheel = () => {
     if (!games.length) { $("#pickbox").innerHTML = noLib; return; }
     const t = $("#ptag").value;
-    const pool = games.filter(g => (pf === "any" || (pf === "never" ? !g.minutes : g.minutes < 120)) && (!t || (M(g.appid).tags || []).includes(t))
+    const pool = games.filter(g => !["done", "dropped"].includes(N(g.appid).status) && (pf === "any" || (pf === "never" ? !g.minutes : g.minutes < 120)) && (!t || (M(g.appid).tags || []).includes(t))
       && (!hits || (M(g.appid).review || 0) >= 90));
     if (!pool.length) { $("#pickbox").innerHTML = `<div class="empty">Под эти фильтры ничего нет. Убери жанр, «хиты» или выбери «Любая».</div>`; return; }
     // weight by reviews: 90%+ games land on the wheel far more often
