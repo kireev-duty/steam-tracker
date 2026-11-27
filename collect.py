@@ -297,7 +297,7 @@ def fetch_screenshots():
     # (visibility 0) unless SCREENSHOTS_ALL=1 is set on purpose
     show_all = os.environ.get("SCREENSHOTS_ALL") == "1"
     shots = []
-    for page in range(1, 11):
+    for page in range(1, 31):
         r = api("IPublishedFileService/GetUserFiles/v1", steamid=STEAM_ID, appid=0, page=page,
                 numperpage=100, type="myfiles", filetype=4, return_previews=1)
         files = r.get("response", {}).get("publishedfiledetails", [])
