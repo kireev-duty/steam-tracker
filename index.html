@@ -409,7 +409,7 @@ function squarify(items, x, y, w, h, out = []) {
     const all = Object.entries(ach).flatMap(([id, a]) => (a.list || []).filter(x => x.got !== false).map(x => ({...x, appid: id})));
     const got = all.length, totalA = achVals.reduce((s, a) => s + a.total, 0);
     $("#ach-sub").textContent = `${got.toLocaleString("ru")} из ${totalA.toLocaleString("ru")} в ${achVals.length} играх, ${perfect} ${plural(perfect, "игра пройдена", "игры пройдены", "игр пройдено")} на 100%.`;
-    const card = x => `<div class="ach"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 1 ? x.pct.toFixed(1) : Math.round(x.pct)}%</span>` : ""}</div>`;
+    const card = x => `<div class="ach"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 0.1 ? "<0,1" : x.pct < 1 ? x.pct.toFixed(1).replace(".", ",") : Math.round(x.pct)}%</span>` : ""}</div>`;
     const rare = all.filter(x => x.pct != null).sort((a, b) => a.pct - b.pct).slice(0, 12);
     const fresh = all.filter(x => x.time).sort((a, b) => b.time - a.time).slice(0, 12);
     const progress = Object.entries(ach).filter(([, a]) => a.total && a.got && a.got < a.total)
