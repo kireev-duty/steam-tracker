@@ -21,12 +21,16 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
       - name: Tests
         run: python tests/check_collect.py
       - name: Collect
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
         run: python collect.py
+      - name: Share card
+        run: python card.py || echo "card skipped"
       - name: Commit data
         run: |
           git config user.name "steam-tracker"

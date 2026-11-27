@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Полка bratosabra</title>
+<meta name="description" content="Библиотека Steam bratosabra: часы, ачивки, значки, вишлист и что сыграть дальше. Обновляется каждый день.">
+<meta property="og:title" content="Полка bratosabra">
+<meta property="og:description" content="Библиотека Steam: часы, ачивки, значки, вишлист. Обновляется каждый день.">
+<meta property="og:image" content="https://kireev-duty.github.io/steam-tracker/data/card.png">
+<meta property="og:url" content="https://kireev-duty.github.io/steam-tracker/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d1a2b'/><rect x='6' y='8' width='5' height='17' fill='%23ffb347'/><rect x='13' y='5' width='5' height='20' fill='%23ece6d6'/><rect x='20' y='11' width='6' height='14' fill='%235ec8b8'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,6 +146,54 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .pick .acts{display:flex;gap:8px;flex-wrap:wrap}
 .pick .acts a{text-decoration:none}
 @media (max-width:760px){.pick{grid-template-columns:1fr}.top .who{display:none}.tree{height:70vh}}
+
+/* dna + records */
+.dna{display:flex;height:22px;border-radius:999px;overflow:hidden;margin:10px 0 12px}
+.dna i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--dim);font-size:.9rem}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.legend b{color:var(--paper);font-weight:500}
+.title-badge{font:700 clamp(1.1rem,2.4vw,1.5rem) Unbounded;color:var(--amber)}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.rec{background:var(--shelf);border-radius:var(--r);padding:14px 16px}
+.rec b{display:block;font:700 1.35rem Unbounded;color:var(--paper);line-height:1.2;margin-bottom:2px}
+.rec span{color:var(--dim);font-size:.88rem}
+.value{color:var(--dim);margin:10px 0 0;max-width:70ch}
+.value b{color:var(--teal);font-family:Unbounded}
+/* hunt */
+.hunt{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.hunt .h{background:var(--shelf);border-radius:var(--r);overflow:hidden}
+.hunt .h header{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.hunt .h header img{width:92px;height:43px;object-fit:cover;border-radius:var(--r-small)}
+.hunt .h header b{flex:1;font-weight:500;line-height:1.2}
+.hunt .h header span{font:700 .9rem Unbounded;color:var(--amber)}
+.hunt .ach{background:none;border-radius:0}
+.ach small.d{display:block}
+/* friends */
+.friends{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.friend{display:flex;gap:8px;align-items:center;background:var(--shelf);border-radius:999px;padding:4px 14px 4px 4px;text-decoration:none;font-size:.9rem}
+.friend img{width:32px;height:32px;border-radius:50%}
+.friend small{color:var(--dim)}
+.avs{display:flex;margin-top:4px}
+.avs img{width:24px;height:24px;border-radius:50%;border:2px solid var(--shelf);margin-left:-6px}
+.avs img:first-child{margin-left:0}
+/* wrapped */
+.wrapped{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.wrapped .big{font:900 clamp(2.4rem,6vw,4rem) Unbounded;color:var(--amber);line-height:1}
+.card-img{width:100%;border-radius:var(--r);display:block;margin-bottom:10px}
+@media (max-width:760px){.wrapped{grid-template-columns:1fr}}
+/* wheel */
+.spin{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:28px;align-items:center}
+.wheel-box{position:relative;aspect-ratio:1}
+.wheel-box::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:12px solid transparent;border-top:20px solid var(--amber);z-index:2}
+.wheel{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:6px solid var(--shelf2);
+  background:repeating-conic-gradient(var(--shelf) 0 30deg,var(--shelf2) 30deg 60deg);transition:transform 4s cubic-bezier(.15,.85,.2,1)}
+.wheel i{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;margin:-13% 0 0 -13%;border-radius:12px;background:center/cover;
+  box-shadow:0 0 0 2px var(--ink)}
+.wheel-hub{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--amber);
+  border:5px solid var(--ink);z-index:1;cursor:pointer;font:900 .8rem Unbounded;color:var(--ink);display:grid;place-items:center}
+@media (max-width:760px){.spin{grid-template-columns:1fr}}
+.buy .card .why{color:var(--paper);font-size:.85rem}
 footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
 footer code{color:var(--paper)}
 </style>
@@ -151,7 +205,7 @@ footer code{color:var(--paper)}
   <nav aria-label="Разделы">
     <a href="#shelf">Полка</a><a href="#activity">Активность</a><a href="#library">Библиотека</a>
     <a href="#achievements">Ачивки</a><a href="#badges">Значки</a><a href="#screens">Скриншоты</a>
-    <a href="#wishlist">Вишлист</a><a href="#pick">Что сыграть</a>
+    <a href="#friends">Друзья</a><a href="#wrapped">Итоги</a><a href="#wishlist">Вишлист</a><a href="#pick">Что сыграть</a>
   </nav>
 </div></header>
 
@@ -163,6 +217,7 @@ footer code{color:var(--paper)}
     </div>
     <div class="tree" id="tree" role="list" aria-label="Игры по наигранным часам"></div>
     <div class="facts" id="facts"></div>
+    <p class="value" id="value"></p>
   </section>
 
   <section id="activity">
@@ -173,6 +228,10 @@ footer code{color:var(--paper)}
       <div><h3>Последние две недели</h3><ul class="list" id="recent"></ul></div>
       <div><h3>Давно не запускал</h3><ul class="list" id="forgot"></ul></div>
     </div>
+    <h3 style="margin-top:40px">Жанровая ДНК</h3>
+    <div id="dnabox"></div>
+    <h3 style="margin-top:40px">Серии и рекорды</h3>
+    <div class="recs" id="recs"></div>
   </section>
 
   <section id="library">
@@ -182,7 +241,8 @@ footer code{color:var(--paper)}
       <input type="search" id="q" placeholder="Найти игру" aria-label="Поиск по библиотеке">
       <select id="sort" aria-label="Сортировка">
         <option value="hours">По часам</option><option value="recent">Недавно запускал</option>
-        <option value="name">По названию</option><option value="ach">По ачивкам</option><option value="new">Новые на полке</option>
+        <option value="name">По названию</option><option value="ach">По ачивкам</option><option value="review">По отзывам</option>
+        <option value="hour">Цена часа</option><option value="new">Новые на полке</option>
       </select>
       <span role="group" aria-label="Фильтр" id="libf">
         <button class="btn" aria-pressed="true" data-f="all">Все</button>
@@ -214,6 +274,19 @@ footer code{color:var(--paper)}
     <div id="shotbox"></div>
   </section>
 
+  <section id="friends">
+    <h2>Друзья</h2>
+    <p class="sub" id="fr-sub">Друзья с открытым профилем и игры, которые есть и у тебя, и у них.</p>
+    <div id="frbox"></div>
+  </section>
+
+  <section id="wrapped">
+    <h2>Итоги года</h2>
+    <p class="sub">Ачивки известны за всю историю аккаунта, а часы трекер считает только с первого дня работы.</p>
+    <div class="controls"><select id="year" aria-label="Год"></select></div>
+    <div id="wrapbox"></div>
+  </section>
+
   <section id="wishlist" class="wl">
     <h2>Вишлист</h2>
     <p class="sub" id="wl-sub"></p>
@@ -231,7 +304,7 @@ footer code{color:var(--paper)}
 
   <section id="pick">
     <h2>Что сыграть</h2>
-    <p class="sub">Случайная игра из тех, что ты купил, но почти не трогал.</p>
+    <p class="sub">Колесо из 12 игр, которые ты купил, но почти не трогал. Игры с хорошими отзывами попадают на колесо чаще.</p>
     <div class="controls">
       <select id="ptag" aria-label="Жанр"><option value="">Любой жанр</option></select>
       <span role="group" aria-label="Насколько трогал" id="pf">
@@ -239,8 +312,12 @@ footer code{color:var(--paper)}
         <button class="btn" aria-pressed="false" data-f="few">До 2 ч</button>
         <button class="btn" aria-pressed="false" data-f="any">Любая</button>
       </span>
+      <button class="btn" aria-pressed="false" id="hits">Только хиты 90%+</button>
     </div>
     <div id="pickbox"></div>
+    <h3 style="margin-top:40px">Что купить первым</h3>
+    <p class="sub">Игры из вишлиста, похожие на то, во что ты больше всего играешь, с поправкой на скидку и отзывы.</p>
+    <div class="grid buy" id="buybox"></div>
   </section>
 </main>
 <footer class="wrap" id="foot"></footer>
@@ -300,11 +377,33 @@ function squarify(items, x, y, w, h, out = []) {
   return squarify(rest.map(r => ({...r})), x, y + rh, w, h - rh, out);
 }
 
+// genre helpers: the first tag that names a genre, not a store feature
+const SKIP = new Set(["Бесплатная игра", "Для нескольких игроков", "Одиночная игра", "Кооператив", "Инди", "Ранний доступ",
+  "Казуальная игра", "Отличный саундтрек", "Атмосфера", "Сюжет", "Классика", "Популярная", "Сетевой кооператив", "Мультиплеер", "PvP", "PvE"]);
+const DNA_COLORS = ["#ffb347", "#5ec8b8", "#ff7a90", "#9d8cff", "#e6d36a", "#7fb4ff", "#5a536e"];
+const TITLES = {"Похожа на Dark Souls": "Умирает красиво", "Открытый мир": "Бродяга открытых миров", "Визуальная новелла": "Читатель новелл",
+  "Шутер от первого лица": "Стрелок от первого лица", "Шутер": "Стрелок", "Выживание": "Выживальщик", "Ролевая игра": "Ролевик со стажем",
+  "Стратегия": "Генерал диванных войск", "Рогалик": "Повелитель рогаликов", "Рогалик-экшен": "Повелитель рогаликов", "Рогалайт": "Повелитель рогаликов",
+  "Гонки": "Гонщик", "Симулятор": "Симуляторщик", "Ужасы": "Не боится темноты", "Хоррор": "Не боится темноты", "Головоломка": "Головоломщик",
+  "Платформер": "Прыгун", "Песочница": "Строитель миров", "Экшен": "Человек действия", "Приключение": "Искатель приключений",
+  "Файтинг": "Мастер комбо", "Стелс": "Тень", "Карточная игра": "Картёжник", "Колода карт": "Картёжник"};
+const mainTag = m => (m.tags || []).find(t => !SKIP.has(t));
+function dnaOf(list, M, top = 6) {
+  const h = {}; list.forEach(g => { const t = mainTag(M(g.appid)); if (t && g.minutes) h[t] = (h[t] || 0) + g.minutes; });
+  const total = Object.values(h).reduce((a, b) => a + b, 0) || 1;
+  const r = Object.entries(h).sort((a, b) => b[1] - a[1]), parts = r.slice(0, top).map(([t, m]) => [t, m / total]);
+  const rest = 1 - parts.reduce((a, p) => a + p[1], 0); if (rest > 0.005) parts.push(["другое", rest]);
+  return parts;
+}
+const usd = c => "$" + Math.round(c / 100).toLocaleString("ru");
+const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : Math.round(p);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 (async () => {
-  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status] = await Promise.all([
+  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
-    load("screens_local.json", []), load("wishlist.json", {items: []}), load("status.json", {})]);
+    load("screens_local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []})]);
 
   const games = lib?.games || [];
   const byId = Object.fromEntries(games.map(g => [g.appid, g]));
@@ -350,6 +449,9 @@ function squarify(items, x, y, w, h, out = []) {
   if (badges.badges.length) facts.push(`<span><b>${badges.badges.length}</b>значков</span>`);
   if (wl.items.length) facts.push(`<span><b>${onSale}</b>из ${wl.items.length} в вишлисте со скидкой</span>`);
   $("#facts").innerHTML = facts.join("");
+  const paid = games.filter(g => M(g.appid).price), value = paid.reduce((s, g) => s + M(g.appid).price, 0);
+  const idle = paid.filter(g => !g.minutes).reduce((s, g) => s + M(g.appid).price, 0);
+  if (value) $("#value").innerHTML = `Полка стоит <b>${usd(value)}</b> по сегодняшним ценам Steam без скидок, из них <b>${usd(idle)}</b> лежит в играх, которые ты ни разу не запускал. Это цена магазина, а не сколько ты заплатил: этого Steam не отдаёт.`;
 
   // activity
   const days = Object.keys(daily).sort();
@@ -376,25 +478,70 @@ function squarify(items, x, y, w, h, out = []) {
   $("#recent").innerHTML = recent.length ? recent.map(g => row(g, `${hrs(g.minutes_2w)} ч`, `всего ${hrs(g.minutes)} ч`)).join("") : `<li class="sub">${games.length ? "Две недели без игр." : "Нет данных."}</li>`;
   const forgot = games.filter(g => g.minutes >= 300 && g.last_played && Date.now() / 1000 - g.last_played > 180 * 86400)
     .sort((a, b) => b.minutes - a.minutes).slice(0, 8);
+  // genre DNA
+  const parts = dnaOf(games, M);
+  if (parts.length) {
+    const lead = parts[0][0];
+    $("#dnabox").innerHTML = `<div class="title-badge">${esc(TITLES[lead] || "Универсал")}</div>
+      <div class="dna" role="img" aria-label="Доли жанров по часам">${parts.map(([t, p], i) => `<i style="width:${p * 100}%;background:${DNA_COLORS[Math.min(i, 6)]}" title="${esc(t)} ${Math.round(p * 100)}%"></i>`).join("")}</div>
+      <div class="legend">${parts.map(([t, p], i) => `<span style="--c:${DNA_COLORS[Math.min(i, 6)]}"><b>${esc(t)}</b> ${Math.round(p * 100)}%</span>`).join("")}</div>`;
+  } else $("#dnabox").innerHTML = `<div class="empty">Жанры появятся вместе с библиотекой.</div>`;
+
+  // streaks and records
+  const recs = [];
+  const playDays = Object.keys(daily).filter(d => Object.values(daily[d]).some(v => v > 0)).sort();
+  if (playDays.length) {
+    const dayMs = 864e5; let best = 1, cur = 1;
+    for (let i = 1; i < playDays.length; i++) { cur = (new Date(playDays[i]) - new Date(playDays[i - 1]) === dayMs) ? cur + 1 : 1; best = Math.max(best, cur); }
+    const last = new Date(playDays.at(-1)), gap = Math.round((new Date(new Date().toISOString().slice(0, 10)) - last) / dayMs);
+    let now = 0; if (gap <= 1) { now = 1; for (let i = playDays.length - 1; i > 0 && new Date(playDays[i]) - new Date(playDays[i - 1]) === dayMs; i--) now++; }
+    const sum = d => Object.values(daily[d]).reduce((a, b) => a + b, 0);
+    const bestDay = playDays.reduce((a, d) => sum(d) > sum(a) ? d : a);
+    const bestGame = Object.entries(daily[bestDay]).sort((a, b) => b[1] - a[1])[0];
+    recs.push([`${now} ${plural(now, "день", "дня", "дней")}`, "играешь подряд сейчас"], [`${best} ${plural(best, "день", "дня", "дней")}`, "самая длинная серия"],
+      [`${hrs(sum(bestDay))} ч`, `рекорд за день, ${new Date(bestDay).toLocaleDateString("ru", {day: "numeric", month: "long"})}: ${esc(byId[bestGame[0]]?.name || "")}`]);
+  }
+  const unlocks = Object.entries(ach).flatMap(([id, a]) => (a.list || []).filter(x => x.time).map(x => ({...x, appid: id})));
+  if (unlocks.length) {
+    const first = unlocks.reduce((a, b) => a.time < b.time ? a : b);
+    const byDay = {}; unlocks.forEach(x => { const k = new Date(x.time * 1000).toISOString().slice(0, 10); byDay[k] = (byDay[k] || 0) + 1; });
+    const [topDay, topN] = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
+    const byYear = {}; unlocks.forEach(x => { const y = new Date(x.time * 1000).getFullYear(); byYear[y] = (byYear[y] || 0) + 1; });
+    const [topYear, yN] = Object.entries(byYear).sort((a, b) => b[1] - a[1])[0];
+    recs.push([date(first.time).replace(" г.", ""), `первая ачивка: «${esc(first.name)}» в ${esc(byId[first.appid]?.name || "")}`],
+      [`${topN} ${plural(topN, "ачивка", "ачивки", "ачивок")}`, `за один день, ${new Date(topDay).toLocaleDateString("ru", {day: "numeric", month: "long", year: "numeric"})}`],
+      [topYear, `самый ачивочный год: ${yN.toLocaleString("ru")}`]);
+  }
+  const oldest = games.filter(g => M(g.appid).released).sort((a, b) => M(a.appid).released - M(b.appid).released)[0];
+  if (oldest) recs.push([new Date(M(oldest.appid).released * 1000).getFullYear(), `самая старая игра на полке: ${esc(oldest.name)}`]);
+  const priciestIdle = games.filter(g => !g.minutes && M(g.appid).price).sort((a, b) => M(b.appid).price - M(a.appid).price)[0];
+  if (priciestIdle) recs.push([usd(M(priciestIdle.appid).price), `самая дорогая нетронутая: ${esc(priciestIdle.name)}`]);
+  if (!playDays.length && games.length) recs.unshift(["скоро", "серии по дням считаются из ежедневных срезов, первые появятся после ночного сбора"]);
+  $("#recs").innerHTML = recs.map(([b, t]) => `<div class="rec"><b>${b}</b><span>${t}</span></div>`).join("") || `<div class="empty">Рекорды появятся с данными.</div>`;
+
   $("#forgot").innerHTML = forgot.length ? forgot.map(g => row(g, `${hrs(g.minutes)} ч`, ago(g.last_played))).join("") : `<li class="sub">Нет данных.</li>`;
 
   // library
   const achPct = id => { const a = ach[id]; return a && a.total ? a.got / a.total : -1; };
   let lf = "all";
+  const perHour = g => g.minutes >= 60 && M(g.appid).price ? M(g.appid).price / (g.minutes / 60) : Infinity;
   const libPager = pager($("#libmore"), 48, n => {
     if (!games.length) { $("#lib").innerHTML = noLib; return; }
     const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
     let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : g.minutes < 120)));
     const sorts = {hours: (a, b) => b.minutes - a.minutes, recent: (a, b) => b.last_played - a.last_played,
       name: (a, b) => a.name.localeCompare(b.name), ach: (a, b) => achPct(b.appid) - achPct(a.appid),
-      new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "")};
+      new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || ""),
+      review: (a, b) => (M(b.appid).review ?? -1) - (M(a.appid).review ?? -1),
+      hour: (a, b) => perHour(a) - perHour(b)};
+    if (s === "hour") list = list.filter(g => perHour(g) < Infinity);
     list.sort(sorts[s]);
     $("#lib").innerHTML = list.slice(0, n).map(g => {
       const a = ach[g.appid], p = a && a.total ? a.got / a.total : null;
       return `<a class="card" href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
         <span class="body"><span class="name">${esc(g.name)}</span>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}
-        <span class="meta">${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "не запускал"}${p != null ? `, ачивки ${a.got}/${a.total}` : ""}</span></span></a>`;
+        <span class="meta">${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "не запускал"}${p != null ? `, ачивки ${a.got}/${a.total}` : ""}${perHour(g) < Infinity ? `, ${perHour(g) < 1 ? "<1¢" : "$" + (perHour(g) / 100).toFixed(2)} за час` : M(g.appid).is_free ? ", бесплатная" : ""}${M(g.appid).review ? `, отзывы ${M(g.appid).review}%` : ""}</span></span></a>`;
     }).join("") || `<p class="sub">Ничего не нашлось.</p>`;
     $("#libmore").hidden = list.length <= n;
   });
@@ -420,6 +567,17 @@ function squarify(items, x, y, w, h, out = []) {
         const g = byId[id] || {appid: id, name: id};
         return `<li><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><span class="bar"><i style="width:${a.got / a.total * 100}%"></i></span></span><span class="n">${a.got}/${a.total}</span></li>`;
       }).join("")}</ul></div></div>`;
+    const todoCard = (x, id) => `<div class="ach"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small class="d">${esc(x.desc || "Описание скрыто")}</small>${id ? `<small>${esc(byId[id]?.name || "")}</small>` : ""}</span>${x.pct != null ? `<span class="pct" style="color:var(--teal)" title="Есть у ${x.pct}% игроков">${pctTxt(x.pct)}%</span>` : ""}</div>`;
+    const hunt = Object.entries(ach).filter(([, a]) => a.total && a.got && a.total - a.got <= 3 && (a.todo || []).length)
+      .sort((a, b) => (a[1].total - a[1].got) - (b[1].total - b[1].got) || b[1].got - a[1].got).slice(0, 9);
+    const evening = Object.entries(ach).flatMap(([id, a]) => (a.todo || []).map(x => ({...x, id}))).filter(x => x.pct != null)
+      .sort((a, b) => b.pct - a.pct).slice(0, 9);
+    $("#achbox").insertAdjacentHTML("beforeend", `<h3 style="margin-top:40px">Охота за 100%</h3>
+      <p class="sub">Игры, где до полного прохождения осталось одна–три ачивки.</p>
+      ${hunt.length ? `<div class="hunt">${hunt.map(([id, a]) => `<div class="h"><header><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><b>${esc(byId[id]?.name || id)}</b><span>осталось ${a.total - a.got}</span></header>${a.todo.map(x => todoCard(x)).join("")}</div>`).join("")}</div>`
+        : `<div class="empty">Список собирается: недостающие ачивки подтягиваются при следующем сборе.</div>`}
+      <h3 style="margin-top:40px">Ачивки на вечер</h3><p class="sub">Самые частые из тех, что у тебя ещё не получены: их есть у большинства игроков.</p>
+      <div class="rare">${evening.map(x => todoCard(x, x.id)).join("")}</div>`);
   }
 
   // badges
@@ -449,6 +607,50 @@ function squarify(items, x, y, w, h, out = []) {
     lb.querySelector("img").src = b.dataset.src; lb.querySelector("p").textContent = b.dataset.cap; lb.showModal(); });
   lb.addEventListener("click", () => lb.close());
 
+  // friends
+  const fl = fr.friends || [];
+  if (!fl.length) $("#frbox").innerHTML = `<div class="empty">${games.length ? "Друзья появятся после ближайшего сбора. Видны только друзья с открытой информацией об играх." : noLib}</div>`;
+  else {
+    $("#fr-sub").textContent = `${fl.length} ${plural(fl.length, "друг", "друга", "друзей")} с открытой библиотекой и общими играми. Показываются только общие игры, без чужих часов.`;
+    const who = {}; fl.forEach(f => f.common.forEach(id => (who[id] = who[id] || []).push(f)));
+    const coop = Object.entries(who).filter(([id]) => M(id).coop && byId[id]).sort((a, b) => b[1].length - a[1].length).slice(0, 12);
+    $("#frbox").innerHTML = `<div class="friends">${fl.slice(0, 40).map(f => `<a class="friend" href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.avatar)}" alt="" loading="lazy">${esc(f.name)}<small>${f.common.length} ${plural(f.common.length, "общая", "общих", "общих")}</small></a>`).join("")}</div>
+      <h3>Сыграть вместе</h3><p class="sub">Кооперативные игры, которые есть у тебя и у друзей.</p>
+      <div class="grid">${coop.map(([id, fs]) => `<a class="card" href="${store(id)}" target="_blank" rel="noopener"><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}>
+        <span class="body"><span class="name">${esc(byId[id].name)}</span><span class="avs">${fs.slice(0, 8).map(f => `<img src="${esc(f.avatar)}" alt="${esc(f.name)}" title="${esc(f.name)}">`).join("")}</span>
+        <span class="meta">есть у ${fs.length} ${plural(fs.length, "друга", "друзей", "друзей")}${byId[id].minutes ? `, у тебя ${hrs(byId[id].minutes)} ч` : ", ты ещё не играл"}</span></span></a>`).join("") || `<p class="sub">Общих кооп-игр не нашлось.</p>`}</div>`;
+  }
+
+  // year in review
+  const years = [...new Set([...unlocks.map(x => new Date(x.time * 1000).getFullYear()), ...Object.keys(daily).map(d => +d.slice(0, 4))])].sort((a, b) => b - a);
+  $("#year").innerHTML = years.map(y => `<option>${y}</option>`).join("");
+  const drawYear = () => {
+    const y = +$("#year").value; if (!y) { $("#wrapbox").innerHTML = `<div class="empty">Итоги появятся вместе с ачивками.</div>`; return; }
+    const ua = unlocks.filter(x => new Date(x.time * 1000).getFullYear() === y);
+    const perGame = {}; ua.forEach(x => perGame[x.appid] = (perGame[x.appid] || 0) + 1);
+    const topA = Object.entries(perGame).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const months = Array(12).fill(0); ua.forEach(x => months[new Date(x.time * 1000).getMonth()]++);
+    const mm = Math.max(1, ...months);
+    const dd = Object.keys(daily).filter(d => d.startsWith(y));
+    const hGame = {}; dd.forEach(d => Object.entries(daily[d]).forEach(([id, v]) => hGame[id] = (hGame[id] || 0) + v));
+    const topH = Object.entries(hGame).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const hTotal = Object.values(hGame).reduce((a, b) => a + b, 0);
+    const yearGames = Object.keys({...perGame, ...hGame}).map(id => ({appid: id, minutes: hGame[id] || perGame[id] * 30}));
+    const yd = dnaOf(yearGames, M, 4);
+    $("#wrapbox").innerHTML = `<div class="wrapped"><div>
+        <div class="big">${ua.length.toLocaleString("ru")}</div><p class="sub">${plural(ua.length, "ачивка", "ачивки", "ачивок")} за ${y} год${hTotal ? `, ${hrs(hTotal)} ч в играх с начала трекинга` : ""}</p>
+        <div class="months" style="height:110px;margin:0 0 30px">${months.map((n, i) => `<div style="height:${Math.max(2, n / mm * 100)}%" title="${n}"><span>${new Date(y, i, 15).toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>
+        ${yd.length && yd[0][0] !== "другое" ? `<p class="sub" style="margin-top:34px">Жанр года: <b style="color:var(--paper)">${esc(yd[0][0])}</b>. Титул: ${esc(TITLES[yd[0][0]] || "универсал")}</p>` : ""}
+      </div><div>
+        ${topH.length ? `<h3>Больше всего играл</h3><ul class="list">${topH.map(([id, m]) => row(byId[id] || {appid: id, name: id}, `${hrs(m)} ч`, "")).join("")}</ul>` : ""}
+        <h3 ${topH.length ? 'style="margin-top:20px"' : ""}>Больше всего ачивок</h3><ul class="list">${topA.map(([id, n]) => row(byId[id] || {appid: id, name: id}, n, "")).join("") || `<li class="sub">В этом году ачивок не было.</li>`}</ul>
+      </div></div>
+      <h3 style="margin-top:36px">Карточка полки</h3><p class="sub">Обновляется каждый день. Её же видно, когда кидаешь ссылку на страницу в чат.</p>
+      <img class="card-img" src="data/card.png?v=${Date.now() / 864e5 | 0}" alt="Карточка: часы, игры, ачивки, топ-3 игры и жанры" loading="lazy" ${imgErr} style="max-width:640px">
+      <a class="btn primary" href="data/card.png" download="steam-polka.png">Скачать картинку</a>`;
+  };
+  $("#year").onchange = drawYear; drawYear();
+
   // wishlist
   const wi = wl.items;
   const fmt = c => "$" + (c / 100).toFixed(2);
@@ -475,24 +677,63 @@ function squarify(items, x, y, w, h, out = []) {
   $("#wllow").onclick = e => { wlow = !wlow; e.target.setAttribute("aria-pressed", wlow); wPager.reset(); };
   if (!wi.length) $("#wlbox").innerHTML = `<div class="empty">Вишлист пуст или скрыт настройками приватности.</div>`; else wPager.reset();
 
-  // what to play
+  // what to play: wheel of 12 candidates, well reviewed ones first
   const tags = {}; games.forEach(g => (M(g.appid).tags || []).forEach(t => tags[t] = (tags[t] || 0) + 1));
   $("#ptag").innerHTML += Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([t, c]) => `<option>${esc(t)}</option>`).join("");
-  let pf = "never", last = null;
-  const pick = () => {
+  let pf = "never", hits = false, turn = 0, wheelSet = [];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const buildWheel = () => {
     if (!games.length) { $("#pickbox").innerHTML = noLib; return; }
     const t = $("#ptag").value;
-    const pool = games.filter(g => (pf === "any" || (pf === "never" ? !g.minutes : g.minutes < 120)) && (!t || (M(g.appid).tags || []).includes(t)));
-    if (!pool.length) { $("#pickbox").innerHTML = `<div class="empty">Под эти фильтры ничего нет. Ослабь жанр или выбери «Любая».</div>`; return; }
-    let g; do { g = pool[Math.random() * pool.length | 0]; } while (pool.length > 1 && g === last); last = g;
-    const m = M(g.appid);
-    $("#pickbox").innerHTML = `<div class="pick"><img src="${header(g.appid, m)}" alt="" ${imgErr}><div>
-      <h3>${esc(g.name)}</h3><p class="sub" style="margin:0">${g.minutes ? `Наиграно ${hrs(g.minutes)} ч, последний раз ${ago(g.last_played)}.` : "Ни минуты на счётчике."} В пуле ${pool.length} ${plural(pool.length, "игра", "игры", "игр")}.</p>
-      <div class="tags">${(m.tags || []).slice(0, 6).map(x => `<span class="tagc">${esc(x)}</span>`).join("")}</div>
-      <div class="acts"><a class="btn primary" href="steam://run/${g.appid}">Запустить в Steam</a><a class="btn" href="${store(g.appid)}" target="_blank" rel="noopener">Страница</a><button class="btn" id="again">Другую</button></div></div></div>`;
-    $("#again").onclick = pick;
+    const pool = games.filter(g => (pf === "any" || (pf === "never" ? !g.minutes : g.minutes < 120)) && (!t || (M(g.appid).tags || []).includes(t))
+      && (!hits || (M(g.appid).review || 0) >= 90));
+    if (!pool.length) { $("#pickbox").innerHTML = `<div class="empty">Под эти фильтры ничего нет. Убери жанр, «хиты» или выбери «Любая».</div>`; return; }
+    // weight by reviews: 90%+ games land on the wheel far more often
+    const weighted = shuffle(pool.map(g => ({g, k: Math.random() * ((M(g.appid).review || 60) / 100) ** 3}))).sort((a, b) => b.k - a.k);
+    wheelSet = weighted.slice(0, 12).map(x => x.g);
+    const n = wheelSet.length, step = 360 / n;
+    $("#pickbox").innerHTML = `<div class="spin"><div class="wheel-box"><div class="wheel" id="wheel">${wheelSet.map((g, i) =>
+      `<i style="transform:rotate(${i * step}deg) translateY(-140%) rotate(${-i * step}deg);background-image:url('${header(g.appid, M(g.appid))}')" title="${esc(g.name)}"></i>`).join("")}</div>
+      <button class="wheel-hub" id="spinbtn" aria-label="Крутить колесо">Крутить</button></div><div id="result"><p class="sub">В пуле ${pool.length} ${plural(pool.length, "игра", "игры", "игр")}, на колесе ${n}. Жми «Крутить».</p></div></div>`;
+    turn = 0; $("#spinbtn").onclick = spin;
   };
-  $("#ptag").onchange = pick; toggleGroup($("#pf"), f => { pf = f; pick(); }); pick();
+  const showResult = g => {
+    const m = M(g.appid);
+    $("#result").innerHTML = `<div class="pick" style="grid-template-columns:1fr"><img src="${header(g.appid, m)}" alt="" ${imgErr}><div>
+      <h3>${esc(g.name)}</h3><p class="sub" style="margin:0">${g.minutes ? `Наиграно ${hrs(g.minutes)} ч, последний раз ${ago(g.last_played)}.` : "Ни минуты на счётчике."}${m.review ? ` Отзывы в Steam: ${m.review}% положительных.` : ""}</p>
+      <div class="tags">${(m.tags || []).slice(0, 6).map(x => `<span class="tagc">${esc(x)}</span>`).join("")}</div>
+      <div class="acts"><a class="btn primary" href="steam://run/${g.appid}">Запустить в Steam</a><a class="btn" href="${store(g.appid)}" target="_blank" rel="noopener">Страница</a><button class="btn" id="again">Новое колесо</button></div></div></div>`;
+    $("#again").onclick = buildWheel;
+  };
+  const spin = () => {
+    const n = wheelSet.length, k = Math.random() * n | 0, step = 360 / n;
+    // rotate so that segment k ends up under the pointer at the top
+    turn += 360 * 5 + ((360 - k * step - (turn % 360)) % 360 + 360) % 360;
+    const w = $("#wheel"); $("#spinbtn").disabled = true;
+    const done = () => { $("#spinbtn").disabled = false; showResult(wheelSet[k]); };
+    if (reduceMotion) { w.style.transition = "none"; w.style.transform = `rotate(${turn}deg)`; done(); return; }
+    w.addEventListener("transitionend", done, {once: true}); w.style.transform = `rotate(${turn}deg)`;
+  };
+  $("#ptag").onchange = buildWheel; toggleGroup($("#pf"), f => { pf = f; buildWheel(); });
+  $("#hits").onclick = e => { hits = !hits; e.target.setAttribute("aria-pressed", hits); buildWheel(); };
+  buildWheel();
+
+  // what to buy first: tag affinity from your hours x discount x reviews
+  const aff = {}; let affTotal = 0;
+  games.forEach(g => (M(g.appid).tags || []).slice(0, 5).forEach((t, i) => { if (SKIP.has(t)) return; const w = g.minutes / (i + 1); aff[t] = (aff[t] || 0) + w; affTotal += w; }));
+  const bestFor = t => games.filter(g => (M(g.appid).tags || []).includes(t)).sort((a, b) => b.minutes - a.minutes)[0];
+  const scored = wi.filter(i => i.price && i.price.final).map(i => {
+    const ts = (i.tags || []).filter(t => !SKIP.has(t)), match = ts.reduce((s, t) => s + (aff[t] || 0), 0) / (affTotal || 1);
+    const topTag = [...ts].sort((a, b) => (aff[b] || 0) - (aff[a] || 0))[0];
+    return {i, topTag, score: match * (1 + (i.price.discount || 0) / 100) * ((i.review || 70) / 100)};
+  }).sort((a, b) => b.score - a.score).slice(0, 6);
+  $("#buybox").innerHTML = games.length ? scored.map(({i, topTag}) => {
+    const like = topTag && bestFor(topTag);
+    return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>
+      <span class="body"><span class="name">${esc(i.name)}</span>
+      <span class="why">${topTag ? `${esc(topTag.toLowerCase())}${like ? `, как ${esc(like.name)}` : ""}` : ""}${i.price.discount ? `, −${i.price.discount}%` : ""}</span>
+      <span class="meta">${"$" + (i.price.final / 100).toFixed(2)}${i.review ? `, отзывы ${i.review}%` : ""}</span></span></a>`;
+  }).join("") : `<div class="empty">Нужна библиотека, чтобы понять твои вкусы.</div>`;
 
   // footer + nav highlight
   const errs = (status.errors || []).filter(e => !e.includes("no STEAM_API_KEY"));

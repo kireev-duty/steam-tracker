@@ -72,6 +72,10 @@ def save(name, obj):
     p.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"), sort_keys=True), "utf-8")
 
 
+def weekly_day(today):
+    return dt.date.fromisoformat(today).weekday() == 0 or os.environ.get("FULL_REFRESH") == "1"
+
+
 def play_day(now):
     # cron runs ~03:00 MSK, so play counted in this run belongs to the previous evening
     return (now.astimezone(MSK) - dt.timedelta(hours=6)).date().isoformat()
@@ -151,10 +155,11 @@ def tag_names():
     return TAG_NAMES
 
 
-def store_items(appids, prices=False):
-    """Batch IStoreBrowseService/GetItems: names, tags, capsules and (optionally) prices."""
+def store_items(appids, prices=True):
+    """Batch IStoreBrowseService/GetItems: names, tags, capsules, reviews, release, prices."""
     out = {}
-    req_data = {"include_assets": True, "include_tag_count": 8, "include_basic_info": False}
+    req_data = {"include_assets": True, "include_tag_count": 8, "include_basic_info": False,
+                "include_reviews": True, "include_release": True}
     if prices:
         req_data["include_all_purchase_options"] = True
     ids = list(appids)
@@ -179,14 +184,25 @@ def asset_url(item, field):
     return "https://shared.fastly.steamstatic.com/store_item_assets/" + path
 
 
+COOP = {9, 38, 39, 48}  # Co-op, Online, Split Screen, LAN (IStoreBrowseService/GetStoreCategories)
+MULTI = {1, 9, 20, 27, 36, 37, 38, 39, 47, 48, 49}
+
+
 def meta_from_item(item):
     names = tag_names()
+    players = set((item.get("categories") or {}).get("supported_player_categoryids", []))
+    review = (item.get("reviews") or {}).get("summary_filtered") or {}
+    price = price_from_item(item)
     return {
         "tags": [names.get(t["tagid"], str(t["tagid"])) for t in item.get("tags", [])][:8],
         "capsule": asset_url(item, "main_capsule"),
-        "portrait": asset_url(item, "library_capsule"),
         "is_free": bool(item.get("is_free")),
         "released": (item.get("release") or {}).get("steam_release_date"),
+        "price": price["original"] if price else None,
+        "review": review.get("percent_positive"),
+        "reviews": review.get("review_count"),
+        "coop": bool(players & COOP),
+        "multi": bool(players & MULTI),
     }
 
 
@@ -257,23 +273,30 @@ def fetch_achievements(appid, cache):
     ps = mine.get("playerstats", {})
     if not ps.get("success") or not ps.get("achievements"):
         return None
-    unlocked = [a for a in ps["achievements"] if a.get("achieved")]
-    if not unlocked:
-        return {"got": 0, "total": len(ps["achievements"]), "list": []}
-    icons = {a["api"]: a["icon"] for a in cache.get("list", []) if a.get("icon")}
-    if any(a["apiname"] not in icons for a in unlocked):
-        try:
-            s = api("ISteamUserStats/GetSchemaForGame/v2", appid=appid, l="russian")
-            for a in s.get("game", {}).get("availableGameStats", {}).get("achievements", []):
-                icons[a["name"]] = short_icon(a.get("icon", ""))
-        except Exception:
-            pass
+    all_ach = ps["achievements"]
+    unlocked = [a for a in all_ach if a.get("achieved")]
+    locked = [a for a in all_ach if not a.get("achieved")]
     try:
         g = get(f"{API}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/", {"gameid": appid})
         pct = {a["name"]: round(float(a["percent"]), 2) for a in g["achievementpercentages"]["achievements"]}
     except Exception:
         pct = {}
-    # only unlocked ones are stored: the page never shows locked achievements and this keeps the file small
+    # hunting list: everything left when it's 1-3, otherwise the 3 most common locked ones
+    locked.sort(key=lambda a: -(pct.get(a["apiname"]) or 0))
+    todo = locked if len(locked) <= 3 else locked[:3]
+    need = unlocked + todo
+    cached = cache.get("list", []) + cache.get("todo", [])
+    icons = {a["api"]: a["icon"] for a in cached if a.get("icon")}
+    descs = {a["api"]: a.get("desc", "") for a in cached}
+    if any(a["apiname"] not in icons for a in need):
+        try:
+            s = api("ISteamUserStats/GetSchemaForGame/v2", appid=appid, l="russian")
+            for a in s.get("game", {}).get("availableGameStats", {}).get("achievements", []):
+                icons[a["name"]] = short_icon(a.get("icon", ""))
+                descs.setdefault(a["name"], a.get("description", ""))
+        except Exception:
+            pass
+    # unlocked ones without descriptions keep the file small; locked ones need the "how"
     items = [{
         "api": a["apiname"],
         "name": a.get("name") or a["apiname"],
@@ -281,13 +304,52 @@ def fetch_achievements(appid, cache):
         "icon": icons.get(a["apiname"], ""),
         "pct": pct.get(a["apiname"]),
     } for a in unlocked]
-    return {"got": len(items), "total": len(ps["achievements"]), "list": items}
+    left = [{
+        "api": a["apiname"],
+        "name": a.get("name") or a["apiname"],
+        "desc": a.get("description") or descs.get(a["apiname"], ""),
+        "icon": icons.get(a["apiname"], ""),
+        "pct": pct.get(a["apiname"]),
+    } for a in todo]
+    return {"got": len(items), "total": len(all_ach), "list": items, "todo": left}
 
 
 def short_icon(url):
     # .../steamcommunity/public/images/apps/<appid>/<hash>.jpg -> <appid>/<hash>.jpg
     i = url.find("/images/apps/")
     return url[i + len("/images/apps/"):] if i >= 0 else url
+
+
+# ---------- friends (key) ----------
+
+def fetch_friends(my_appids, limit=150):
+    """Friends with public libraries and the games we share. Only shared appids are kept:
+    the page is public, so other people's libraries and playtime stay out of it."""
+    r = api("ISteamUser/GetFriendList/v1", steamid=STEAM_ID, relationship="friend")
+    friends = r.get("friendslist", {}).get("friends", [])[:limit]
+    since = {f["steamid"]: f.get("friend_since", 0) for f in friends}
+    people = []
+    ids = list(since)
+    for i in range(0, len(ids), 100):
+        s = api("ISteamUser/GetPlayerSummaries/v2", steamids=",".join(ids[i:i + 100]))
+        people += s.get("response", {}).get("players", [])
+    out = []
+    for p in people:
+        if p.get("communityvisibilitystate") != 3:
+            continue
+        try:
+            g = api("IPlayerService/GetOwnedGames/v1", steamid=p["steamid"], include_played_free_games=1)
+        except Exception:
+            continue
+        games = g.get("response", {}).get("games") or []
+        common = sorted({x["appid"] for x in games} & my_appids)
+        if common:
+            out.append({"name": p.get("personaname", ""), "avatar": p.get("avatarmedium", ""),
+                        "url": p.get("profileurl", ""), "since": since.get(p["steamid"], 0),
+                        "common": common})
+        time.sleep(0.3)
+    out.sort(key=lambda f: -len(f["common"]))
+    return out
 
 
 # ---------- screenshots (key, best effort) ----------
@@ -362,6 +424,7 @@ def run():
                 "priority": i.get("priority", 0),
                 "capsule": asset_url(it, "main_capsule"),
                 "tags": meta_from_item(it)["tags"] if it else [],
+                "review": meta_from_item(it)["review"] if it else None,
                 "price": price,
                 "low": low,
                 "is_low": bool(price and low is not None and price["final"] <= low and len(h) > 1),
@@ -384,13 +447,15 @@ def run():
         save("daily.json", daily)
 
         meta = load("meta.json", {})
-        missing = [g["appid"] for g in lib["games"] if str(g["appid"]) not in meta]
+        # prices and reviews drift, so refresh everything weekly (and once after the format grew)
+        full = weekly_day(today) or any("review" not in m for m in meta.values())
+        missing = [g["appid"] for g in lib["games"] if full or str(g["appid"]) not in meta]
         if missing:
             log(f"  store meta for {len(missing)} games")
             for appid, it in store_items(missing).items():
                 meta[str(appid)] = meta_from_item(it)
             for a in missing:
-                meta.setdefault(str(a), {"tags": []})
+                meta.setdefault(str(a), {"tags": [], "review": None})
             save("meta.json", meta)
         save("library.json", lib)
         status["changed"] = [int(k) for k in daily_delta(prev or {}, snap)] if prev else []
@@ -402,9 +467,10 @@ def run():
         lib = load("library.json", {"games": []})
         ach = load("achievements.json", {})
         changed = set(status.get("changed", []))
-        weekly = dt.date.fromisoformat(today).weekday() == 0
+        weekly = weekly_day(today)
         todo = [g for g in lib["games"] if g["minutes"] > 0 and (
-            str(g["appid"]) not in ach or g["appid"] in changed or weekly)]
+            str(g["appid"]) not in ach or g["appid"] in changed or weekly
+            or (ach[str(g["appid"])].get("total") and "todo" not in ach[str(g["appid"])]))]
         todo = [g for g in todo if ach.get(str(g["appid"]), {}).get("none") is not True or weekly]
         log(f"  {len(todo)} games to check")
         failed = []
@@ -424,6 +490,14 @@ def run():
             log(f"  skipped {len(failed)}: {', '.join(failed[:10])}")
             status["ach_skipped"] = failed
 
+    def do_friends():
+        if not KEY:
+            raise RuntimeError("no STEAM_API_KEY, friends skipped")
+        if not weekly_day(today) and (DATA / "friends.json").exists():
+            return
+        mine = {g["appid"] for g in load("library.json", {"games": []})["games"]}
+        save("friends.json", {"updated": today, "friends": fetch_friends(mine)})
+
     def do_screens():
         if not KEY:
             raise RuntimeError("no STEAM_API_KEY, steam screenshots skipped")
@@ -433,6 +507,7 @@ def run():
     step("wishlist", do_wishlist)
     step("library", do_library)
     step("achievements", do_achievements)
+    step("friends", do_friends)
     step("screenshots", do_screens)
     save("status.json", status)
     log(f"done, {len(status['errors'])} errors")
