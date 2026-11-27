@@ -261,7 +261,7 @@ const ago = t => { if (!t) return "ни разу"; const d = Math.floor((Date.no
   if (d < 365) { const m = Math.floor(d / 30); return `${m} ${plural(m, "месяц", "месяца", "месяцев")} назад`; }
   const y = Math.floor(d / 365); return `${y} ${plural(y, "год", "года", "лет")} назад`; };
 const store = id => `https://store.steampowered.com/app/${id}/`;
-const achIcon = i => !i ? "" : i.startsWith("http") ? i : "https://cdn.fastly.steamstatic.com/steamcommunity/public/images/apps/" + i;
+const achIcon = i => !i ? "" : i.startsWith("http") ? i : "https://shared.fastly.steamstatic.com/community_assets/images/apps/" + i;
 const imgErr = `onerror="this.onerror=null;this.style.visibility='hidden'"`;
 
 async function load(name, def) {
