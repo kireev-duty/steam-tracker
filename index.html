@@ -406,7 +406,7 @@ function squarify(items, x, y, w, h, out = []) {
   // achievements
   if (!achVals.length) $("#achbox").innerHTML = games.length ? `<div class="empty">Ачивки собираются после первого среза библиотеки.</div>` : noLib;
   else {
-    const all = Object.entries(ach).flatMap(([id, a]) => (a.list || []).filter(x => x.got).map(x => ({...x, appid: id})));
+    const all = Object.entries(ach).flatMap(([id, a]) => (a.list || []).filter(x => x.got !== false).map(x => ({...x, appid: id})));
     const got = all.length, totalA = achVals.reduce((s, a) => s + a.total, 0);
     $("#ach-sub").textContent = `${got.toLocaleString("ru")} из ${totalA.toLocaleString("ru")} в ${achVals.length} играх, ${perfect} ${plural(perfect, "игра пройдена", "игры пройдены", "игр пройдено")} на 100%.`;
     const card = x => `<div class="ach"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 1 ? x.pct.toFixed(1) : Math.round(x.pct)}%</span>` : ""}</div>`;
