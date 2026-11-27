@@ -398,12 +398,22 @@ def run():
             str(g["appid"]) not in ach or g["appid"] in changed or weekly)]
         todo = [g for g in todo if ach.get(str(g["appid"]), {}).get("none") is not True or weekly]
         log(f"  {len(todo)} games to check")
-        for g in todo:
+        failed = []
+        for n, g in enumerate(todo, 1):
             key = str(g["appid"])
-            res = fetch_achievements(g["appid"], ach.get(key, {}))
+            try:
+                res = fetch_achievements(g["appid"], ach.get(key, {}))
+            except Exception:  # Steam hiccup on one game: keep old data, retry next run
+                failed.append(g["name"])
+                continue
             ach[key] = res if res else {"none": True}
+            if n % 25 == 0:
+                save("achievements.json", ach)
             time.sleep(0.3)
         save("achievements.json", ach)
+        if failed:
+            log(f"  skipped {len(failed)}: {', '.join(failed[:10])}")
+            status["ach_skipped"] = failed
 
     def do_screens():
         if not KEY:

@@ -51,7 +51,8 @@ collect.DATA = tmp
 collect.KEY = "test"
 collect.TAG_NAMES.update({19: "Экшен"})
 owned = [{"appid": 10, "name": "Game A", "playtime_forever": 120, "rtime_last_played": 1},
-         {"appid": 20, "name": "Game B", "playtime_forever": 0}]
+         {"appid": 20, "name": "Game B", "playtime_forever": 5},
+         {"appid": 40, "name": "Game C", "playtime_forever": 0}]
 
 
 def fake_get(url, params=None, as_json=True, retries=3):
@@ -68,6 +69,8 @@ def fake_get(url, params=None, as_json=True, retries=3):
                                              for a in ids]}}
     if "GetOwnedGames" in url:
         return {"response": {"games": owned}}
+    if "GetPlayerAchievements" in url and params.get("appid") == 20:
+        raise RuntimeError("steam 500")
     if "GetPlayerAchievements" in url:
         return {"playerstats": {"success": True, "achievements": [
             {"apiname": "A1", "achieved": 1, "unlocktime": 9, "name": "First"},
@@ -90,7 +93,8 @@ check("library sorted", lib["games"][0]["appid"] == 10)
 ach = json.loads((tmp / "achievements.json").read_text("utf-8"))
 check("achievements counted", ach["10"]["got"] == 1 and ach["10"]["total"] == 2)
 check("rare pct", ach["10"]["list"][0]["pct"] == 3.5 and ach["10"]["list"][0]["icon"] == "i.jpg")
-check("game without playtime skipped", "20" not in ach)
+check("game without playtime skipped", "40" not in ach)
+check("broken game skipped, rest saved", "20" not in ach and s["ach_skipped"] == ["Game B"])
 w = json.loads((tmp / "wishlist.json").read_text("utf-8"))
 check("wishlist price", w["items"][0]["price"]["final"] == 999 and w["history"]["30"][0][1] == 999)
 meta = json.loads((tmp / "meta.json").read_text("utf-8"))
