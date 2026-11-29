@@ -1,6 +1,6 @@
 # steam-tracker
 
-A personal Steam library tracker that updates itself once a day and renders a single-page dashboard on GitHub Pages.
+A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages, split into tabs: Overview, Library, Achievements, Wishlist, What to play, Friends, Year.
 
 - **Shelf** — a treemap of the most played games, sized by hours
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
@@ -15,7 +15,7 @@ A personal Steam library tracker that updates itself once a day and renders a si
 - **Friends** — friends with public libraries, shared games and co-op games to play together (only shared appids are stored)
 - **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`, also the link preview)
 - **Refund window** — new games still inside Steam's refund rule (14 days, under 2 hours), with days left
-- **Statuses and journal** — playing / next / done / paused / dropped, a rating and a note per game, kept in `data/notes.json`
+- **Statuses and journal** — playing / next / done / paused / dropped, a rating and a note per game, kept in `notes.json`
 - **While you were away** — official announcements and patches posted since you last launched a game
 - **Release radar** — wishlist games coming out within 90 days, plus "released" and "delayed" flags caught night by night
 - **Multiplayer pulse** — current player counts for your multiplayer games, a sparkline and the change over a month
@@ -23,7 +23,7 @@ A personal Steam library tracker that updates itself once a day and renders a si
 
 ## How it works
 
-`collect.py` runs in GitHub Actions every day at 00:00 UTC, pulls data from the Steam Web API and the public profile, and commits JSON files to `data/`. `index.html` reads those files; there is no build step and no server.
+`collect.py` runs in GitHub Actions every day at 00:00 UTC and pulls data from the Steam Web API and the public profile into `data/`. That folder is a checkout of the `data` branch, which always holds a single commit (amended and force-pushed each night), so `main` keeps only code. The same workflow then deploys `index.html`, `notes.json`, `data/` and `screens/` to Pages. A push to `main` only redeploys. There is no build step and no server.
 
 | Data | Source | Needs API key |
 | --- | --- | --- |
@@ -49,14 +49,15 @@ Playtime history starts on the first run: Steam only reports lifetime totals, so
    ```
    gh secret set STEAM_API_KEY
    ```
-4. Enable GitHub Pages: *Settings → Pages → Deploy from branch → main / root*.
-5. Run the workflow once: *Actions → collect → Run workflow*.
+4. Create the `data` branch once: `git switch --orphan data && git commit --allow-empty -m data && git push -u origin data && git switch main`.
+5. Enable GitHub Pages: *Settings → Pages → Source → GitHub Actions*.
+6. Run the workflow once: *Actions → collect → Run workflow*.
 
 To track another account, set `STEAM_ID` and `STEAM_VANITY` env variables in the workflow. Price region is `STEAM_COUNTRY` (default `US`).
 
 ## Game statuses
 
-Edit `data/notes.json` by hand and push; the collector never touches it:
+Edit `notes.json` in the repo root and push; the collector only reads it, and the push redeploys the page:
 
 ```json
 {
@@ -70,7 +71,7 @@ Edit `data/notes.json` by hand and push; the collector never touches it:
 
 ## Local screenshots
 
-Steam keeps screenshots in `Steam/userdata/<account>/760/remote/<appid>/screenshots`. This copies new ones into `screens/` as compressed WebP and updates `data/screens_local.json`:
+Steam keeps screenshots in `Steam/userdata/<account>/760/remote/<appid>/screenshots`. This copies new ones into `screens/` as compressed WebP and updates `screens/local.json`:
 
 ```
 pip install -r requirements.txt
@@ -79,11 +80,12 @@ python add_screens.py --appid 730     # one game
 python add_screens.py --from D:\pics --appid 730
 ```
 
-Then commit and push `screens/` and `data/`.
+Then commit and push `screens/`.
 
 ## Run locally
 
 ```
+git worktree add data data            # or: git clone -b data <repo> data
 python collect.py                     # works without a key, partially
 python -m http.server 8000            # open http://localhost:8000
 python tests/check_collect.py         # offline tests

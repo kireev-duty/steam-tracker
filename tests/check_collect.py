@@ -48,6 +48,7 @@ check("play day is previous evening", collect.play_day(night) == "2026-11-27")
 # full run with a fake network and a key
 tmp = Path(tempfile.mkdtemp())
 collect.DATA = tmp
+collect.NOTES = tmp / "notes.json"
 collect.KEY = "test"
 collect.TAG_NAMES.update({19: "Экшен"})
 owned = [{"appid": 10, "name": "Game A", "playtime_forever": 120, "rtime_last_played": 1},
@@ -167,6 +168,11 @@ collect.run()
 daily = json.loads((tmp / "daily.json").read_text("utf-8"))
 w2 = json.loads((tmp / "wishlist.json").read_text("utf-8"))["items"][0]["release"]
 check("release shift caught between runs", w2["date"] == 3000 and w2["moved"]["from"] == 2000)
+for i in range(10):
+    (snap_dir / f"1999-01-{i + 10}.json").write_text("{}", "utf-8")
+collect.prune_snapshots()
+left = sorted(x.stem for x in snap_dir.glob("*.json"))
+check("snapshots trimmed to the last 7", len(left) == 7 and left[-1] > "2000")
 check("daily delta recorded", sum(v.get("10", 0) for v in daily.values()) == 60)
 
 shutil.rmtree(tmp)

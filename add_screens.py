@@ -1,9 +1,9 @@
-"""Copy new local Steam screenshots into screens/ (compressed) and update data/screens_local.json.
+"""Copy new local Steam screenshots into screens/ (compressed) and update screens/local.json.
 
 python add_screens.py                  # auto-find Steam, take everything new
 python add_screens.py --appid 730      # only one game
 python add_screens.py --from D:\\pics --appid 730   # any folder of images for a game
-Then commit screens/ and data/screens_local.json (or just push, the dashboard picks them up).
+Then commit and push screens/, the dashboard picks them up.
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "screens"
-MANIFEST = ROOT / "data" / "screens_local.json"
+MANIFEST = OUT / "local.json"
 STEAM_ID = int(os.environ.get("STEAM_ID", "76561198168227104"))
 ACCOUNT_ID = STEAM_ID - 76561197960265728
 EXT = {".jpg", ".jpeg", ".png", ".webp"}
@@ -90,7 +90,7 @@ def main():
                 im.save(dst.with_name(f.stem + ".thumb.webp"), "WEBP", quality=75)
             manifest.append({
                 "src": rel, "thumb": rel.replace(".webp", ".thumb.webp"), "appid": appid,
-                "game": titles.get(appid, ""), "time": int(f.stat().st_mtime), "source": "local",
+                "game": titles.get(appid, ""), "time": int(f.stat().st_mtime),
             })
             added += 1
     MANIFEST.parent.mkdir(exist_ok=True)

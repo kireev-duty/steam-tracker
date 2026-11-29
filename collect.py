@@ -22,7 +22,8 @@ COUNTRY = os.environ.get("STEAM_COUNTRY", "US")
 KEY = os.environ.get("STEAM_API_KEY", "").strip()
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "data"
+DATA = ROOT / "data"  # checkout of the "data" branch, see the workflow
+NOTES = ROOT / "notes.json"  # edited by hand, lives in main
 API = "https://api.steampowered.com"
 COMMUNITY = f"https://steamcommunity.com/id/{VANITY}"
 MSK = dt.timezone(dt.timedelta(hours=3))
@@ -278,10 +279,19 @@ def daily_delta(prev_snap, snap):
     return delta
 
 
+SNAP_KEEP = 7
+
+
 def latest_snapshot(before):
     snaps = sorted((DATA / "snapshots").glob("*.json"))
     snaps = [p for p in snaps if p.stem < before]
     return json.loads(snaps[-1].read_text("utf-8")) if snaps else None
+
+
+def prune_snapshots(keep=SNAP_KEEP):
+    # only the latest one is needed for the delta, history lives in daily.json
+    for p in sorted((DATA / "snapshots").glob("*.json"))[:-keep]:
+        p.unlink()
 
 
 # ---------- achievements (key) ----------
@@ -455,13 +465,10 @@ def fetch_screenshots():
             if not show_all and f.get("visibility") != 0:
                 continue
             shots.append({
-                "id": f.get("publishedfileid"),
                 "appid": f.get("consumer_appid") or f.get("creator_appid"),
                 "src": f.get("file_url") or f.get("preview_url", ""),
                 "thumb": f.get("preview_url", ""),
-                "title": f.get("title", ""),
                 "time": f.get("time_created", 0),
-                "source": "steam",
             })
         if len(files) < 100:
             break
@@ -501,6 +508,7 @@ def run():
         out = []
         for i in items:
             it = info.get(i["appid"], {})
+            m = meta_from_item(it) if it else {}
             price = price_from_item(it)
             h = hist.setdefault(str(i["appid"]), [])
             if price and (not h or h[-1][1] != price["final"]):
@@ -512,8 +520,8 @@ def run():
                 "added": i.get("date_added", 0),
                 "priority": i.get("priority", 0),
                 "capsule": asset_url(it, "main_capsule"),
-                "tags": meta_from_item(it)["tags"] if it else [],
-                "review": meta_from_item(it)["review"] if it else None,
+                "tags": m.get("tags", []),
+                "review": m.get("review"),
                 "price": price,
                 "low": low,
                 "is_low": bool(price and low is not None and price["final"] <= low and len(h) > 1),
@@ -534,6 +542,7 @@ def run():
             if d:
                 daily[day] = {k: daily.get(day, {}).get(k, 0) + v for k, v in d.items()}
         save(f"snapshots/{today}.json", snap)
+        prune_snapshots()
         save("daily.json", daily)
 
         meta = load("meta.json", {})
@@ -591,7 +600,7 @@ def run():
 
     def do_news():
         games = load("library.json", {"games": []})["games"]
-        targets = news_targets(games, load("notes.json", {}))
+        targets = news_targets(games, json.loads(NOTES.read_text("utf-8")) if NOTES.exists() else {})
         news, failed = fetch_news(targets)
         save("news.json", {"updated": today, "games": news})
         log(f"  {len(targets)} games, {len(news)} with news, {failed} failed")
