@@ -251,14 +251,13 @@ footer code{color:var(--paper)}
   <img id="ava" alt="" src="">
   <span class="who" id="who">bratosabra</span>
   <nav aria-label="Разделы">
-    <a href="#shelf">Полка</a><a href="#activity">Активность</a><a href="#library">Библиотека</a>
-    <a href="#achievements">Ачивки</a><a href="#badges">Значки</a><a href="#screens">Скриншоты</a>
-    <a href="#friends">Друзья</a><a href="#online">Онлайн</a><a href="#wrapped">Итоги</a><a href="#wishlist">Вишлист</a><a href="#pick">Что сыграть</a>
+    <a href="#home">Обзор</a><a href="#library">Библиотека</a><a href="#ach">Ачивки</a><a href="#wishlist">Вишлист</a>
+    <a href="#pick">Что сыграть</a><a href="#friends">Друзья</a><a href="#year">Итоги</a>
   </nav>
 </div></header>
 
 <main class="wrap">
-  <section class="hero" id="shelf">
+  <section class="hero" id="shelf" data-tab="home">
     <div class="hero-head">
       <h1 id="title">Полка игр<small id="since">загружаю…</small></h1>
       <div class="level" id="level"></div>
@@ -269,7 +268,7 @@ footer code{color:var(--paper)}
     <div id="refund"></div>
   </section>
 
-  <section id="activity">
+  <section id="activity" data-tab="home">
     <h2>Когда играл</h2>
     <p class="sub" id="act-sub">Каждый квадрат — день, чем ярче, тем дольше. Считается из ежедневных срезов библиотеки.</p>
     <div id="nowbox"></div>
@@ -287,7 +286,7 @@ footer code{color:var(--paper)}
     <div class="recs" id="recs"></div>
   </section>
 
-  <section id="library">
+  <section id="library" data-tab="library">
     <h2>Библиотека</h2>
     <p class="sub" id="lib-sub"></p>
     <div class="controls">
@@ -310,33 +309,40 @@ footer code{color:var(--paper)}
     <button class="btn more" id="libmore" hidden>Показать ещё</button>
   </section>
 
-  <section id="achievements">
+  <section id="achievements" data-tab="ach">
     <h2>Ачивки</h2>
     <p class="sub" id="ach-sub"></p>
     <div id="achbox"></div>
   </section>
 
-  <section id="badges">
+  <section id="badges" data-tab="ach">
     <h2>Значки</h2>
     <p class="sub" id="badge-sub"></p>
     <div class="badges" id="badgebox"></div>
     <button class="btn more" id="badgemore" hidden>Показать все</button>
   </section>
 
-  <section id="screens">
+  <section id="wrapped" data-tab="year">
+    <h2>Итоги года</h2>
+    <p class="sub">Ачивки известны за всю историю аккаунта, а часы трекер считает только с первого дня работы.</p>
+    <div class="controls"><select id="year" aria-label="Год"></select></div>
+    <div id="wrapbox"></div>
+  </section>
+
+  <section id="screens" data-tab="year">
     <h2>Скриншоты</h2>
     <p class="sub">Публичные из профиля Steam и свои, добавленные скриптом <code>add_screens.py</code>.</p>
     <div class="controls"><select id="shotgame" aria-label="Игра"><option value="">Все игры</option></select></div>
     <div id="shotbox"></div>
   </section>
 
-  <section id="friends">
+  <section id="friends" data-tab="friends">
     <h2>Друзья</h2>
     <p class="sub" id="fr-sub">Друзья с открытым профилем и игры, которые есть и у тебя, и у них.</p>
     <div id="frbox"></div>
   </section>
 
-  <section id="online">
+  <section id="online" data-tab="friends">
     <h2>Пульс мультиплеера</h2>
     <p class="sub" id="on-sub">Сколько людей играет в твои сетевые игры. Замер раз в сутки около 03:00 МСК, это не дневной пик.</p>
     <div class="controls">
@@ -350,14 +356,7 @@ footer code{color:var(--paper)}
     <button class="btn more" id="onmore" hidden>Показать ещё</button>
   </section>
 
-  <section id="wrapped">
-    <h2>Итоги года</h2>
-    <p class="sub">Ачивки известны за всю историю аккаунта, а часы трекер считает только с первого дня работы.</p>
-    <div class="controls"><select id="year" aria-label="Год"></select></div>
-    <div id="wrapbox"></div>
-  </section>
-
-  <section id="wishlist" class="wl">
+  <section id="wishlist" data-tab="wishlist" class="wl">
     <h2>Вишлист</h2>
     <p class="sub" id="wl-sub"></p>
     <div class="controls">
@@ -373,7 +372,7 @@ footer code{color:var(--paper)}
     <button class="btn more" id="wlmore" hidden>Показать ещё</button>
   </section>
 
-  <section id="pick">
+  <section id="pick" data-tab="pick">
     <h2>Что сыграть</h2>
     <p class="sub">Колесо из 12 игр, которые ты купил, но почти не трогал. Игры с хорошими отзывами попадают на колесо чаще.</p>
     <div class="controls">
@@ -428,7 +427,7 @@ const achIcon = i => !i ? "" : i.startsWith("http") ? i : "https://shared.fastly
 const imgErr = `onerror="this.onerror=null;this.style.visibility='hidden'"`;
 
 async function load(name, def) {
-  try { const r = await fetch(`data/${name}?v=${Date.now() / 6e5 | 0}`); return r.ok ? await r.json() : def; }
+  try { const r = await fetch(`${name.includes("/") ? name : "data/" + name}?v=${Date.now() / 6e5 | 0}`); return r.ok ? await r.json() : def; }
   catch { return def; }
 }
 
@@ -489,13 +488,13 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online, notes, news] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
-    load("screens_local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []}), load("online.json", {}),
-    load("notes.json", {}), load("news.json", {games: {}})]);
+    load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []}), load("online.json", {}),
+    load("./notes.json", {}), load("news.json", {games: {}})]);
 
   const games = lib?.games || [];
   const byId = Object.fromEntries(games.map(g => [g.appid, g]));
   const M = id => meta[id] || {};
-  // statuses live in data/notes.json, edited by hand
+  // statuses live in notes.json, edited by hand
   const N = id => notes[id] || {};
   const STATUS = {playing: "Играю", next: "Следующая", done: "Пройдена", paused: "Отложена", dropped: "Брошена"};
   const stChip = id => STATUS[N(id).status] ? `<span class="st ${N(id).status}">${STATUS[N(id).status]}</span>` : "";
@@ -657,7 +656,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
         <span class="body"><span class="name">${stChip(g.appid)}${esc(g.name)}</span>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}
         <span class="meta">${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "не запускал"}${p != null ? `, ачивки ${a.got}/${a.total}` : ""}${perHour(g) < Infinity ? `, ${perHour(g) < 1 ? "<1¢" : "$" + (perHour(g) / 100).toFixed(2)} за час` : M(g.appid).is_free ? ", бесплатная" : ""}${M(g.appid).review ? `, отзывы ${M(g.appid).review}%` : ""}</span></span></a>`;
-    }).join("") || `<p class="sub">${["playing", "next", "done"].includes(lf) ? "Пока никто не отмечен. Статусы ставятся в файле data/notes.json, как — в README." : "Ничего не нашлось."}</p>`;
+    }).join("") || `<p class="sub">${["playing", "next", "done"].includes(lf) ? "Пока никто не отмечен. Статусы ставятся в файле notes.json, как — в README." : "Ничего не нашлось."}</p>`;
     $("#libmore").hidden = list.length <= n;
   });
   $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
@@ -953,10 +952,20 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // footer + nav highlight
   const errs = (status.errors || []).filter(e => !e.includes("no STEAM_API_KEY"));
   $("#foot").innerHTML = `Обновлено ${status.updated ? new Date(status.updated).toLocaleString("ru") : "—"}. Данные: Steam Web API и публичный профиль, раз в день через GitHub Actions.${errs.length ? `<br>Последний сбор с ошибками: ${errs.map(esc).join("; ")}` : ""}`;
+  // tabs: #tab or the id of any section inside it (old links keep working)
   const links = [...document.querySelectorAll(".top nav a")];
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.hash === "#" + e.target.id)); }),
-    {rootMargin: "-40% 0px -55% 0px"});
-  document.querySelectorAll("main section").forEach(s => io.observe(s));
+  const secs = [...document.querySelectorAll("main section[data-tab]")];
+  const show = () => {
+    const h = location.hash.slice(1), hit = secs.find(x => x.id === h);
+    const tab = hit ? hit.dataset.tab : secs.some(x => x.dataset.tab === h) ? h : "home";
+    secs.forEach(x => x.hidden = x.dataset.tab !== tab);
+    links.forEach(a => a.classList.toggle("on", a.hash === "#" + tab));
+    if (tab === "home") dispatchEvent(new Event("resize"));  // treemap needs a visible box
+    if (hit && hit.dataset.tab !== h) hit.scrollIntoView(); else scrollTo(0, 0);
+  };
+  history.scrollRestoration = "manual";
+  addEventListener("hashchange", show);
+  show();
 })();
 </script>
 </body>
