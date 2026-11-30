@@ -4,7 +4,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 
 - **Overview** — total hours, a few headline numbers and the most played games
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
-- **Library** — search, sort and filter (never launched, under 2 hours, by status), achievement progress per game; the status is set right in the row
+- **Library** — search, sort and filter (never launched, under 2 hours), achievement progress per game
 - **Achievements** — rarest unlocked (global %), latest unlocks, games close to 100%
 - **Tier list** — S/A/B/C/D rows you fill yourself: tap a game and pick S–D, or drag covers with a mouse
 - **Badges** — every earned badge with level, XP and unlock date
@@ -14,7 +14,6 @@ A personal Steam library tracker that updates itself once a day and renders a da
 - **Genres, streaks and records** (Year tab) — hours split across ~30 genres (Steam tags mapped in `genres.json`, earlier tags weigh more) with a title for the lead one, play streaks, first achievement, busiest days
 - **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`, also the link preview)
 - **Refund window** — new games still inside Steam's refund rule (14 days, under 2 hours), with days left
-- **Statuses and journal** — playing / next / done / paused / dropped, a rating and a note per game, kept in `notes.json` and edited from the page
 - **Release radar** — wishlist games coming out within 90 days, plus "released" and "delayed" flags caught night by night
 - **What to add** (Wishlist tab) — recently wishlisted games, proven hits in your top genres you don't own (90%+, 5000+ reviews) and good ones from the last two years you missed, each with the game of yours it resembles; plus "buy first" picks from the wishlist
 
@@ -50,21 +49,21 @@ Playtime history starts on the first run: Steam only reports lifetime totals, so
 
 To track another account, set `STEAM_ID` and `STEAM_VANITY` env variables in the workflow. Price region is `STEAM_COUNTRY` (default `US`).
 
-## Game statuses
+## Editing the tier list
 
-Press **Войти** in the page header and paste a fine-grained GitHub token (Repository access: only `steam-tracker`; Permissions: Contents read and write). It stays in that browser's local storage. After that, every row in Library gets a status picker and the Tier list becomes editable; changes are batched for a couple of seconds and committed to `notes.json` in `main`, which redeploys the page. Without the token the page is read-only for everyone.
+Press **Войти** in the page header and paste a fine-grained GitHub token (Repository access: only `steam-tracker`; Permissions: Contents read and write). It stays in that browser's local storage. After that the Tier list becomes editable; changes are batched for a couple of seconds and committed to `notes.json` in `main`, which redeploys the page. Without the token the page is read-only for everyone.
 
 The file can still be edited by hand:
 
 ```json
 {
-  "730":    {"status": "playing", "note": "premier with friends"},
-  "1245620": {"status": "done", "done": "2026-11-20", "rating": 9, "note": "best boss fights"},
-  "292030": {"status": "next"}
+  "292030": {"tier": "S", "tier_pos": 0},
+  "1245620": {"tier": "S", "tier_pos": 1},
+  "730": {"tier": "B", "tier_pos": 0}
 }
 ```
 
-`status` is one of `playing`, `next`, `done`, `paused`, `dropped`. A `done` date is optional and only set by hand; games that have one show up in that year's review. `tier` is `S`..`D` with `tier_pos` for the order inside a row, and putting a game into a tier marks it `done`.
+`tier` is `S`..`D`, `tier_pos` is the order inside a row.
 
 ## Local screenshots
 

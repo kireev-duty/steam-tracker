@@ -169,14 +169,6 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .refund ul{margin:0;padding-left:1.1em}
 .refund li{margin:2px 0}
 .refund small{color:var(--dim)}
-/* statuses, news, release radar */
-.st{display:inline-block;font-size:.72rem;font-weight:500;border-radius:999px;padding:.05em .6em;margin-right:6px;vertical-align:1px;background:var(--shelf2);color:var(--dim)}
-.st.playing{background:rgba(94,200,184,.16);color:var(--teal)}.st.next{background:rgba(255,179,71,.14);color:var(--amber)}
-.st.done{background:rgba(236,230,214,.12);color:var(--paper)}.st.dropped{color:var(--rose)}
-.nowp{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:0 0 34px}
-.nowp a{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;background:var(--shelf);border-radius:var(--r);padding:10px;text-decoration:none}
-.nowp img{width:120px;height:56px;object-fit:cover;border-radius:var(--r-small)}
-.nowp small{display:block;color:var(--dim);font-size:.82rem}
 .soon{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .soon li a{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;text-decoration:none;font-size:.88rem}
 .soon img{width:52px;height:24px;object-fit:cover;border-radius:999px}
@@ -195,9 +187,6 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--shelf2);border:1px solid var(--line);border-radius:999px;padding:.5em 1.2em;font-size:.9rem;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 #toast.bad{border-color:var(--rose);color:var(--rose)}
 .libl li{display:flex;align-items:center;gap:10px}
-.stsel{font-size:.8rem;padding:.25em .5em;background:var(--shelf2);border-radius:999px;color:var(--dim);max-width:7.5em;flex:none}
-.ed{display:flex;flex-direction:column;gap:4px;align-items:stretch;flex:none}
-.stsel.playing{color:var(--teal)}.stsel.next{color:var(--amber)}.stsel.done{color:var(--paper)}.stsel.dropped{color:var(--rose)}
 /* tier list */
 .tiers{display:grid;gap:6px}
 .tier{display:grid;grid-template-columns:64px minmax(0,1fr);background:var(--shelf);border-radius:var(--r);overflow:hidden}
@@ -224,7 +213,7 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 #poolwrap .controls{margin-top:30px}#poolwrap h3{margin:0 8px 0 0}
 @media (max-width:560px){.ti,.ghost-ti{width:86px;height:40px}.tz{min-height:52px}.tier{grid-template-columns:42px minmax(0,1fr)}.tier>b{font-size:1.15rem}}
 .list .n.teal{color:var(--teal)}
-@media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.stsel{max-width:6.6em;font-size:.74rem;padding:.2em .3em}.libl .n{font-size:.85rem}}
+@media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.libl .n{font-size:.85rem}}
 .list a.sg{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none}
 .list a.sg:hover b{color:var(--amber)}
 footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
@@ -239,7 +228,7 @@ footer code{color:var(--paper)}
     <a href="#home">Обзор</a><a href="#library">Библиотека</a><a href="#ach">Ачивки</a><a href="#wishlist">Вишлист</a>
     <a href="#tiers">Тир-лист</a><a href="#year">Итоги</a>
   </nav>
-  <button class="btn login" id="login" title="Вход, чтобы менять статусы и тир-лист">Войти</button>
+  <button class="btn login" id="login" title="Вход, чтобы расставлять тир-лист">Войти</button>
 </div></header>
 
 <main class="wrap">
@@ -262,7 +251,6 @@ footer code{color:var(--paper)}
   <section id="activity" data-tab="home">
     <h2>Когда играл</h2>
     <p class="sub" id="act-sub">Квадрат — день, ярче — дольше.</p>
-    <div id="nowbox"></div>
     <div id="act"></div>
   </section>
 
@@ -280,9 +268,6 @@ footer code{color:var(--paper)}
         <button class="btn" aria-pressed="true" data-f="all">Все</button>
         <button class="btn" aria-pressed="false" data-f="never">Не запускал</button>
         <button class="btn" aria-pressed="false" data-f="few">Меньше 2 ч</button>
-        <button class="btn" aria-pressed="false" data-f="playing">Играю</button>
-        <button class="btn" aria-pressed="false" data-f="next">В планах</button>
-        <button class="btn" aria-pressed="false" data-f="done">Пройдены</button>
               </span>
     </div>
     <ul class="list libl" id="lib"></ul>
@@ -371,7 +356,7 @@ footer code{color:var(--paper)}
 <dialog id="lb"><img alt=""><p></p></dialog>
 <dialog id="auth"><form method="dialog" id="authf">
   <h3>Вход для правок</h3>
-  <p class="sub" style="margin-bottom:10px">Статусы и тир-лист хранятся в <code>notes.json</code> репозитория. Сайт сохраняет их коммитом от твоего имени, поэтому нужен токен GitHub. Он остаётся только в этом браузере.</p>
+  <p class="sub" style="margin-bottom:10px">Тир-лист хранится в <code>notes.json</code> репозитория. Сайт сохраняет его коммитом от твоего имени, поэтому нужен токен GitHub. Он остаётся только в этом браузере.</p>
   <ol>
     <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">новый fine-grained токен</a>.</li>
     <li>Repository access: <b>Only select repositories → steam-tracker</b>.</li>
@@ -465,15 +450,10 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const games = lib?.games || [];
   const byId = Object.fromEntries(games.map(g => [g.appid, g]));
   const M = id => meta[id] || {};
-  // statuses live in notes.json, edited by hand
+  // tier list positions live in notes.json, edited from the page
   const N = id => notes[id] || {};
-  const STATUS = {playing: "Играю", next: "Следующая", done: "Пройдена", paused: "Отложена", dropped: "Брошена"};
-  const stChip = id => STATUS[N(id).status] ? `<span class="st ${N(id).status}">${STATUS[N(id).status]}</span>` : "";
   let EDIT = false;
   const redraws = [], redrawAll = () => redraws.forEach(f => f());
-  const stSel = id => `<select class="stsel ${N(id).status || ""}" data-id="${id}" aria-label="Статус">${[["", "—"], ...Object.entries(STATUS)].map(([v, t]) =>
-    `<option value="${v}"${(N(id).status || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
-  const edCtl = id => `<span class="ed" data-id="${id}">${stSel(id)}</span>`;
 
   // saving: edits pile up for a moment, then go out as one commit
   const pending = new Set(); let saveT, saving = false;
@@ -535,7 +515,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     try { replaceNotes((await ghNotes()).notes); setEdit(true); }
     catch (e) {
       if (String(e.message).includes("токен")) { token = ""; localStorage.removeItem("st-token"); toast("Токен больше не работает, войди заново.", true); }
-      else { setEdit(true); toast("Не достал свежие статусы с GitHub, показываю последнюю выкладку.", true); }
+      else { setEdit(true); toast("Не достал свежий тир-лист с GitHub, показываю последнюю выкладку.", true); }
     }
   }
   const noLib = `<div class="empty"><b>Библиотеки пока нет.</b> Её отдаёт только Steam Web API: добавь ключ в секрет <code>STEAM_API_KEY</code> репозитория и запусти workflow «collect». Если ключ уже есть — открой в Steam «Приватность → Игровая информация: открытая».</div>`;
@@ -594,14 +574,6 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
       ${mk.length < 3 ? "" : `<div class="months">${mk.map(k => `<div style="height:${Math.max(3, months[k] / mm * 100)}%" title="${hrs(months[k])} ч"><span>${new Date(k + "-15").toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>`}`;
     $("#act-sub").textContent = `За время наблюдения: ${hrs(Object.values(perDay).reduce((a, b) => a + b, 0))} ч в ${days.length} ${plural(days.length, "день", "дня", "дней")}. Квадрат — день, ярче — дольше.`;
   }
-  const nowCard = g => `<a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
-    <span>${stChip(g.appid)}<b>${esc(g.name)}</b><small>${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "ещё не запускал"}${N(g.appid).note ? ` · ${esc(N(g.appid).note)}` : ""}</small></span></a>`;
-  const drawNow = () => {
-    const nowList = games.filter(g => N(g.appid).status === "playing").sort((a, b) => b.last_played - a.last_played).slice(0, 3);
-    const nextList = games.filter(g => N(g.appid).status === "next").slice(0, 3);
-    $("#nowbox").innerHTML = nowList.length || nextList.length ? `<div class="nowp">${[...nowList, ...nextList].map(nowCard).join("")}</div>` : "";
-  };
-  drawNow(); redraws.push(drawNow);
   const row = (g, n, s) => `<li><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><small>${s}</small></span><span class="n">${n}</span></li>`;
   // refund window: Steam refunds within 14 days of purchase and under 2 hours played
   // (store.steampowered.com/steam_refunds). first_seen is the day the tracker first saw the game,
@@ -667,7 +639,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const libPager = pager($("#libmore"), 40, n => {
     if (!games.length) { $("#lib").innerHTML = noLib; return; }
     const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
-    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : lf === "few" ? g.minutes < 120 : N(g.appid).status === lf)));
+    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : g.minutes < 120)));
     const sorts = {hours: (a, b) => b.minutes - a.minutes, recent: (a, b) => b.last_played - a.last_played,
       name: (a, b) => a.name.localeCompare(b.name), ach: (a, b) => achPct(b.appid) - achPct(a.appid),
       new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || ""),
@@ -677,24 +649,16 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
       const a = ach[g.appid], p = a && a.total ? a.got / a.total : null;
       const meta = [g.minutes ? ago(g.last_played) : "не запускал", p != null ? `ачивки ${a.got}/${a.total}` : "", M(g.appid).review ? `отзывы ${M(g.appid).review}%` : ""].filter(Boolean).join(" · ");
       return `<li><a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
-        <span class="t"><b>${EDIT ? "" : stChip(g.appid)}${esc(g.name)}</b><small>${meta}</small>
+        <span class="t"><b>${esc(g.name)}</b><small>${meta}</small>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}</span>
-        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a>${EDIT ? edCtl(g.appid) : ""}</li>`;
-    }).join("") || `<li class="sub">${["playing", "next", "done"].includes(lf) ? (EDIT ? "Пока никто не отмечен. Статус ставится справа в строке игры." : "Пока никто не отмечен. Войди, чтобы ставить статусы.") : "Ничего не нашлось."}</li>`;
+        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a></li>`;
+    }).join("") || `<li class="sub">Ничего не нашлось.</li>`;
     $("#libmore").hidden = list.length <= n;
   });
   $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
   $("#q").oninput = $("#sort").onchange = () => libPager.reset();
   toggleGroup($("#libf"), f => { lf = f; libPager.reset(); });
   libPager.reset(); redraws.push(libPager.redraw);
-  $("#lib").addEventListener("change", e => {
-    const ed = e.target.closest(".ed"); if (!ed) return;
-    const id = ed.dataset.id;
-    const v = e.target.value;
-    setNote(id, {status: v || null});
-    e.target.className = `stsel ${v}`;
-    drawNow(); drawYear();
-  });
 
   // achievements
   if (!achVals.length) $("#achbox").innerHTML = games.length ? `<div class="empty">Ачивки собираются после первого среза библиотеки.</div>` : noLib;
@@ -758,15 +722,13 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     const hTotal = Object.values(hGame).reduce((a, b) => a + b, 0);
     const yearGames = Object.keys({...perGame, ...hGame}).map(id => ({appid: id, minutes: hGame[id] || perGame[id] * 30}));
     const yd = dnaOf(yearGames, M);
-    const doneY = games.filter(g => N(g.appid).status === "done" && String(N(g.appid).done || "").startsWith(y)).sort((a, b) => N(b.appid).done.localeCompare(N(a.appid).done));
     $("#wrapbox").innerHTML = `<div class="wrapped"><div>
         <div class="big">${ua.length.toLocaleString("ru")}</div><p class="sub">${plural(ua.length, "ачивка", "ачивки", "ачивок")} за ${y} год${hTotal ? `, ${hrs(hTotal)} ч в играх с начала трекинга` : ""}</p>
         <div class="months" style="height:110px;margin:0 0 30px">${months.map((n, i) => `<div style="height:${Math.max(2, n / mm * 100)}%" title="${n}"><span>${new Date(y, i, 15).toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>
         ${yd.length ? `<p class="sub" style="margin-top:34px">Жанр года: <b style="color:var(--paper)">${esc(yd[0][0])}</b>. Титул: ${esc(TITLES[yd[0][0]] || "универсал")}</p>` : ""}
       </div><div>
         ${topH.length ? `<h3>Больше всего играл</h3><ul class="list">${topH.map(([id, m]) => row(byId[id] || {appid: id, name: id}, `${hrs(m)} ч`, "")).join("")}</ul>` : ""}
-        ${doneY.length ? `<h3 style="margin:${topH.length ? "20px" : "0"} 0 6px">Пройдено за год</h3><ul class="list">${doneY.map(g => row(g, N(g.appid).rating ? `${N(g.appid).rating}/10` : "", esc(N(g.appid).note || new Date(N(g.appid).done).toLocaleDateString("ru", {day: "numeric", month: "long"})))).join("")}</ul>` : ""}
-        <h3 ${topH.length || doneY.length ? 'style="margin-top:20px"' : ""}>Больше всего ачивок</h3><ul class="list">${topA.map(([id, n]) => row(byId[id] || {appid: id, name: id}, n, "")).join("") || `<li class="sub">В этом году ачивок не было.</li>`}</ul>
+        <h3 ${topH.length ? 'style="margin-top:20px"' : ""}>Больше всего ачивок</h3><ul class="list">${topA.map(([id, n]) => row(byId[id] || {appid: id, name: id}, n, "")).join("") || `<li class="sub">В этом году ачивок не было.</li>`}</ul>
       </div></div>
       <h3 style="margin-top:36px">Карточка полки</h3><p class="sub">Обновляется каждый день. Её же видно, когда кидаешь ссылку на страницу в чат.</p>
       <img class="card-img" src="data/card.png?v=${Date.now() / 864e5 | 0}" alt="Карточка: часы, игры, ачивки, топ-3 игры и жанры" loading="lazy" ${imgErr} style="max-width:640px">
@@ -786,7 +748,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     TIERS.forEach(t => by[t].sort((a, b) => (N(a.appid).tier_pos ?? 1e9) - (N(b.appid).tier_pos ?? 1e9)));
     const placed = TIERS.reduce((s, t) => s + by[t].length, 0);
     $("#tierbox").innerHTML = TIERS.map(t => `<div class="tier" data-t="${t}"><b>${t}</b><div class="tz" data-tier="${t}">${by[t].map(tierImg).join("")}</div></div>`).join("");
-    $("#tier-sub").textContent = EDIT ? "Нажми на игру и выбери ряд. Мышкой можно и перетаскивать. Игры в рядах считаются пройденными. Сохраняется само."
+    $("#tier-sub").textContent = EDIT ? "Нажми на игру и выбери ряд. Мышкой можно и перетаскивать. Сохраняется само."
       : placed ? `${placed} ${plural(placed, "игра расставлена", "игры расставлены", "игр расставлено")}.` : "Пока пусто. Войди, чтобы расставить игры.";
     const q = $("#tq").value.trim().toLowerCase();
     const pool = games.filter(g => !TIERS.includes(N(g.appid).tier) && (q ? g.name.toLowerCase().includes(q) : g.minutes > 0));
@@ -797,12 +759,10 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   // positions inside a row are saved for every game in it; the pool clears the tier
   const saveZone = z => [...z.querySelectorAll(".ti")].forEach((im, i) => {
     const id = im.dataset.id, t = z.dataset.tier, cur = N(id);
-    // a game in the tier list counts as finished
-    if (t && (cur.tier !== t || cur.tier_pos !== i || cur.status !== "done")) setNote(id, {tier: t, tier_pos: i, status: "done"});
+    if (t && (cur.tier !== t || cur.tier_pos !== i)) setNote(id, {tier: t, tier_pos: i});
     else if (!t && cur.tier) setNote(id, {tier: null, tier_pos: null});
   });
-  // statuses may have changed, so the library and overview follow
-  const placed = (z, from) => { saveZone(z); if (from !== z) saveZone(from); libPager.redraw(); drawNow(); drawYear(); };
+  const placed = (z, from) => { saveZone(z); if (from !== z) saveZone(from); };
   const zoneOf = el => el?.closest(".tz") || el?.closest(".tier")?.querySelector(".tz");
   const tiersEl = $("#tiers");
   tiersEl.addEventListener("pointerdown", e => {
