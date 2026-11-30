@@ -276,6 +276,7 @@ footer code{color:var(--paper)}
         <button class="btn" aria-pressed="false" data-f="playing">Играю</button>
         <button class="btn" aria-pressed="false" data-f="next">В планах</button>
         <button class="btn" aria-pressed="false" data-f="done">Пройдены</button>
+        <button class="btn" aria-pressed="false" data-f="nodate" hidden>Без даты <span id="nodaten"></span></button>
       </span>
     </div>
     <ul class="list libl" id="lib"></ul>
@@ -662,7 +663,12 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const libPager = pager($("#libmore"), 40, n => {
     if (!games.length) { $("#lib").innerHTML = noLib; return; }
     const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
-    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : lf === "few" ? g.minutes < 120 : N(g.appid).status === lf)));
+    // finished but the date is still blank: the list for filling dates in one go
+    const noDate = g => N(g.appid).status === "done" && !N(g.appid).done;
+    const nd = games.filter(noDate).length;
+    $("#nodaten").textContent = nd || ""; $('[data-f="nodate"]').hidden = !EDIT;
+    if (!EDIT && lf === "nodate") { lf = "all"; $("#libf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === "all")); }
+    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : lf === "few" ? g.minutes < 120 : lf === "nodate" ? noDate(g) : N(g.appid).status === lf)));
     const sorts = {hours: (a, b) => b.minutes - a.minutes, recent: (a, b) => b.last_played - a.last_played,
       name: (a, b) => a.name.localeCompare(b.name), ach: (a, b) => achPct(b.appid) - achPct(a.appid),
       new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || ""),
@@ -675,7 +681,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
         <span class="t"><b>${EDIT ? "" : stChip(g.appid)}${esc(g.name)}</b><small>${meta}</small>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}</span>
         <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a>${EDIT ? edCtl(g.appid) : ""}</li>`;
-    }).join("") || `<li class="sub">${["playing", "next", "done"].includes(lf) ? (EDIT ? "Пока никто не отмечен. Статус ставится справа в строке игры." : "Пока никто не отмечен. Войди, чтобы ставить статусы.") : "Ничего не нашлось."}</li>`;
+    }).join("") || `<li class="sub">${lf === "nodate" ? "У всех пройденных игр стоит дата." : ["playing", "next", "done"].includes(lf) ? (EDIT ? "Пока никто не отмечен. Статус ставится справа в строке игры." : "Пока никто не отмечен. Войди, чтобы ставить статусы.") : "Ничего не нашлось."}</li>`;
     $("#libmore").hidden = list.length <= n;
   });
   $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
@@ -685,7 +691,12 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   $("#lib").addEventListener("change", e => {
     const ed = e.target.closest(".ed"); if (!ed) return;
     const id = ed.dataset.id;
-    if (e.target.matches(".stdate")) { setNote(id, {done: e.target.value || null}); drawYear(); return; }
+    // the row stays in place so the list doesn't jump while dates are typed in
+    if (e.target.matches(".stdate")) {
+      setNote(id, {done: e.target.value || null}); drawYear();
+      $("#nodaten").textContent = games.filter(g => N(g.appid).status === "done" && !N(g.appid).done).length || "";
+      return;
+    }
     const v = e.target.value;
     setNote(id, {status: v || null, done: v === "done" ? N(id).done || null : null});
     ed.innerHTML = edInner(id);
