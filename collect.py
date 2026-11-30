@@ -21,9 +21,12 @@ STEAM_ID = os.environ.get("STEAM_ID", "76561198168227104")
 VANITY = os.environ.get("STEAM_VANITY", "bratosabra")
 COUNTRY = os.environ.get("STEAM_COUNTRY", "US")
 KEY = os.environ.get("STEAM_API_KEY", "").strip()
+ONLY = os.environ.get("ONLY", "").strip()  # "recs": manual run from the page, suggestions only
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"  # checkout of the "data" branch, see the workflow
+NOTES = ROOT / "notes.json"  # tier list and "not interested" marks, edited from the page
+FRIENDS = ROOT / "friends.json"  # profiles to compare libraries with, edited from the page
 API = "https://api.steampowered.com"
 COMMUNITY = f"https://steamcommunity.com/id/{VANITY}"
 MSK = dt.timezone(dt.timedelta(hours=3))
@@ -361,7 +364,8 @@ def fetch_achievements(appid):
 # ---------- wishlist suggestions (no key) ----------
 
 REC_POOL = 300   # most popular games per genre to look through
-REC_KEEP = 12
+REC_KEEP = 90    # per list; the page shows 12 at a time and rerolls the rest
+REC_PAGES = 3    # manual runs dig one page deeper each time, then start over
 MISSED_DAYS = 730
 
 
@@ -393,8 +397,8 @@ def top_genres(games, meta, by_tag, n=5):
     return [(x, best[x][1]) for x in ranked]
 
 
-def query_tag(tagid, count=REC_POOL):
-    body = {"query": {"start": 0, "count": count, "sort": 12,
+def query_tag(tagid, start=0, count=REC_POOL):
+    body = {"query": {"start": start, "count": count, "sort": 12,
                       "filters": {"released_only": True, "type_filters": {"include_games": True},
                                   "tagids_must_match": [{"tagids": [tagid]}]}},
             "context": {"language": "russian", "country_code": COUNTRY},
@@ -407,11 +411,13 @@ def query_tag(tagid, count=REC_POOL):
 def rec_of(it, genre, like):
     rv = (it.get("reviews") or {}).get("summary_filtered") or {}
     names = tag_names()
+    players = set((it.get("categories") or {}).get("supported_player_categoryids", []))
     return {"appid": it["appid"], "name": it.get("name", str(it["appid"])),
             "capsule": asset_url(it, "main_capsule"), "review": rv.get("percent_positive"),
             "reviews": rv.get("review_count"), "released": (it.get("release") or {}).get("steam_release_date"),
             "price": price_from_item(it),
-            "tags": [names.get(t["tagid"], str(t["tagid"])) for t in it.get("tags", [])][:4],
+            "tags": [names.get(t["tagid"], str(t["tagid"])) for t in it.get("tags", [])][:8],
+            "coop": bool(players & COOP),
             "genre": genre, "like": {"appid": like["appid"], "name": like["name"]}}
 
 
@@ -440,6 +446,41 @@ def pick_recs(cands, skip, now_ts, keep=REC_KEEP):
         used[kind][genre] = used[kind].get(genre, 0) + 1
         out[kind].append(rec_of(it, genre, like))
         seen.add(a)
+    return out
+
+
+# ---------- friends: shared games (key) ----------
+
+def friend_id(q):
+    """SteamID64, a profile link or a custom URL name -> SteamID64."""
+    q = q.strip().rstrip("/")
+    m = re.search(r"(?:profiles/)?(7656\d{13})$", q)
+    if m:
+        return m.group(1)
+    vanity = re.sub(r"^.*/id/", "", q)
+    r = api("ISteamUser/ResolveVanityURL/v1", vanityurl=vanity).get("response", {})
+    if r.get("success") != 1:
+        raise RuntimeError(f"no such profile: {vanity}")
+    return r["steamid"]
+
+
+def fetch_friends(entries):
+    """Each friend's public library. Games only show up if their 'Game details' privacy is Public."""
+    out = []
+    for q in entries:
+        try:
+            sid = friend_id(q)
+        except Exception as e:
+            out.append({"q": q, "error": str(e)})
+            continue
+        who = (api("ISteamUser/GetPlayerSummaries/v2", steamids=sid).get("response", {}).get("players") or [{}])[0]
+        r = api("IPlayerService/GetOwnedGames/v1", steamid=sid, include_appinfo=1, include_played_free_games=1)
+        games = r.get("response", {}).get("games")
+        out.append({"q": q, "steamid": sid, "name": who.get("personaname", sid), "avatar": who.get("avatarfull", ""),
+                    "private": games is None,
+                    "games": sorted(([g["appid"], g.get("playtime_forever", 0), g.get("name", "")] for g in games or []),
+                                    key=lambda x: -x[1])})
+        time.sleep(0.3)
     return out
 
 
@@ -596,8 +637,11 @@ def run():
             status["ach_skipped"] = failed
 
     def do_recs():
-        if not weekly_day(today) and (DATA / "recs.json").exists():
+        prev = load("recs.json", None)
+        if not ONLY and not weekly_day(today) and prev:
             return
+        # weekly run starts from the top; each manual one goes a page deeper for new names
+        page = (prev.get("page", 0) + 1) % REC_PAGES if ONLY and prev else 0
         games = load("library.json", {"games": []})["games"]
         if not games:
             raise RuntimeError("no library yet, suggestions skipped")
@@ -609,26 +653,44 @@ def run():
             tid = next((ids[t] for t in tags_of[genre] if t in ids), None)
             if tid is None:
                 continue
-            cands += [(it, genre, like) for it in query_tag(tid)]
+            cands += [(it, genre, like) for it in query_tag(tid, page * REC_POOL)]
             time.sleep(0.5)
         skip = {g["appid"] for g in games} | {i["appid"] for i in load("wishlist.json", {"items": []})["items"]}
+        notes = json.loads(NOTES.read_text("utf-8")) if NOTES.exists() else {}
+        skip |= {int(k) for k, v in notes.items() if v.get("nope")}
         recs = pick_recs(cands, skip, now.timestamp())
-        save("recs.json", {"updated": today, **recs})
+        save("recs.json", {"updated": today, "at": now.isoformat(timespec="seconds"), "page": page, **recs})
         log(f"  {len(recs['add'])} to add, {len(recs['missed'])} missed")
+
+    def do_friends():
+        entries = json.loads(FRIENDS.read_text("utf-8")) if FRIENDS.exists() else []
+        if not entries:
+            save("friends.json", {"at": now.isoformat(timespec="seconds"), "friends": []})
+            return
+        if not KEY:
+            raise RuntimeError("no STEAM_API_KEY, friends skipped")
+        fr = fetch_friends(entries)
+        save("friends.json", {"at": now.isoformat(timespec="seconds"), "friends": fr})
+        log(f"  {len(fr)} friends, {sum(1 for f in fr if f.get('private') or f.get('error'))} hidden")
 
     def do_screens():
         if not KEY:
             raise RuntimeError("no STEAM_API_KEY, steam screenshots skipped")
         save("screenshots.json", fetch_screenshots())
 
+    if ONLY in ("recs", "friends"):
+        step(ONLY, do_recs if ONLY == "recs" else do_friends)
+        log(f"done, {len(status['errors'])} errors")
+        return status
     step("profile+badges", do_profile)
     step("wishlist", do_wishlist)
     step("library", do_library)
     step("achievements", do_achievements)
     step("suggestions", do_recs)
+    step("friends", do_friends)
     step("screenshots", do_screens)
-    # files of removed sections: friends, multiplayer pulse, news
-    for old in ("friends.json", "online.json", "news.json"):
+    # files of removed sections: multiplayer pulse, news
+    for old in ("online.json", "news.json"):
         (DATA / old).unlink(missing_ok=True)
     save("status.json", status)
     log(f"done, {len(status['errors'])} errors")

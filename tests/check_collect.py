@@ -65,6 +65,14 @@ def STORE_HIT(appid, pct, cnt, released, tag=19):
 
 
 def fake_get(url, params=None, as_json=True, retries=3):
+    if "ResolveVanityURL" in url:
+        return {"response": {"success": 1, "steamid": "76561190000000002"} if params["vanityurl"] == "pal" else {"success": 42}}
+    if "GetPlayerSummaries" in url:
+        return {"response": {"players": [{"personaname": "Pal " + params["steamids"][-1], "avatarfull": "a.jpg"}]}}
+    if "GetOwnedGames" in url and params.get("steamid") == "76561190000000002":
+        return {"response": {"games": [{"appid": 10, "playtime_forever": 5, "name": "Game A"}, {"appid": 77, "playtime_forever": 900, "name": "His"}]}}
+    if "GetOwnedGames" in url and params.get("steamid") == "76561190000000003":
+        return {"response": {}}
     if url.endswith("/?xml=1"):
         return (FIX / "profile.xml").read_text("utf-8")
     if url.endswith("/badges/"):
@@ -114,6 +122,9 @@ def fake_get(url, params=None, as_json=True, retries=3):
 
 collect.get = fake_get
 collect.time.sleep = lambda s: None
+collect.NOTES = tmp / "notes.json"
+collect.FRIENDS = tmp / "friends-list.json"
+collect.FRIENDS.write_text(json.dumps(["https://steamcommunity.com/id/pal/", "76561190000000003", "nobody"]), "utf-8")
 s = collect.run()
 check("run without errors", s["errors"] == [])
 lib = json.loads((tmp / "library.json").read_text("utf-8"))
@@ -138,6 +149,11 @@ meta = json.loads((tmp / "meta.json").read_text("utf-8"))
 check("meta tags", meta["10"]["tags"] == ["Экшен"])
 check("meta price/review/coop", meta["10"]["price"] == 999 and meta["10"]["review"] == 93 and meta["10"]["coop"] and not meta["20"]["coop"])
 
+fr = json.loads((tmp / "friends.json").read_text("utf-8"))["friends"]
+check("friends: link resolved, games sorted by hours", fr[0]["steamid"] == "76561190000000002" and fr[0]["name"] == "Pal 2" and fr[0]["games"][0] == [77, 900, "His"])
+check("friends: hidden library, unknown name", fr[1]["private"] and fr[1]["games"] == [] and "error" in fr[2])
+check("friend id from a profiles link", collect.friend_id("https://steamcommunity.com/profiles/76561190000000009/") == "76561190000000009")
+
 rc = json.loads((tmp / "recs.json").read_text("utf-8"))
 check("suggestions skip owned games", [r["appid"] for r in rc["add"]] == [50] and rc["add"][0]["like"]["appid"] == 10 and rc["add"][0]["genre"] == "Экшен")
 
@@ -155,6 +171,32 @@ cands = [(STORE_HIT(101, 96, 20000, now_ts - 3000 * day), "A", like),
 pk = collect.pick_recs(cands, {106}, now_ts, keep=2)
 check("suggestions: add list, one per genre with keep=2", [r["appid"] for r in pk["add"]] == [105, 101])
 check("suggestions: recent good game goes to missed", [r["appid"] for r in pk["missed"]] == [104])
+pool = collect.pick_recs(cands, {106}, now_ts)
+check("suggestions: big pool keeps every good one", [r["appid"] for r in pool["add"]] == [105, 107, 101] and "coop" in pool["add"][0])
+
+# manual run from the page: suggestions only, one page deeper, "not interested" skipped
+QUERIES = []
+real_get = collect.get
+def recs_get(url, params=None, as_json=True, retries=3):
+    if "IStoreQueryService/Query" in url:
+        QUERIES.append(json.loads(params["input_json"])["query"]["start"])
+    return real_get(url, params, as_json, retries)
+collect.get = recs_get
+collect.NOTES = tmp / "notes.json"
+lib_before = (tmp / "library.json").read_text("utf-8")
+collect.ONLY = "recs"
+try:
+    collect.NOTES.write_text(json.dumps({"50": {"nope": 1}}), "utf-8")
+    s2 = collect.run()
+    rc2 = json.loads((tmp / "recs.json").read_text("utf-8"))
+    check("only recs: no errors, page 1, start 300", s2["errors"] == [] and rc2["page"] == 1 and set(QUERIES) == {300})
+    check("only recs: not interested skipped", rc2["add"] == [])
+    check("only recs: other files untouched", (tmp / "library.json").read_text("utf-8") == lib_before)
+    collect.run(); collect.run()
+    check("only recs: pages wrap around", json.loads((tmp / "recs.json").read_text("utf-8"))["page"] == 0)
+finally:
+    collect.ONLY = ""
+    collect.get = real_get
 check("wishlist release stored", w["items"][0]["release"]["soon"] and w["items"][0]["release"]["date"] == 2000 and "moved" not in w["items"][0]["release"])
 r1 = {"date": 100, "soon": True, "show": "date_full", "text": ""}
 moved = collect.release_change(r1, {**r1, "date": 200}, "2026-12-01")

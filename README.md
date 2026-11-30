@@ -4,7 +4,9 @@ A personal Steam library tracker that updates itself once a day and renders a da
 
 - **Overview** — total hours, a few headline numbers and the most played games
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
-- **Library** — search, sort and filter (never launched, under 2 hours), achievement progress per game
+- **Library** — search, sort and filters (never launched, under 2 hours, genre, achievements in progress / 100% / none, tier, co-op; remembered between visits), achievement progress per game
+- **What to play tonight** (Library tab) — a random game from the shelf under the current filters, leaning toward barely played, well reviewed and your genres; one click starts it in Steam
+- **Friends** (Library tab) — add a friend by profile link or SteamID: games you both own with co-op or multiplayer, what they play most that you don't have, and your favourites they don't own. Only public libraries show up
 - **Achievements** — every game with achievements, searchable and filterable (in progress, 100%, none yet, with DLC sets). A game opens its full list: unlocked and locked with how to get them, hidden ones behind a spoiler, global %, unlock dates, split into the base game and DLC where the developer uses Steam achievement sets. Below: rarest unlocked, latest unlocks, games close to 100%
 - **Tier list** — S/A/B/C/D rows you fill yourself: tap a game and pick S–D, or drag covers with a mouse
 - **Badges** — every earned badge with level, XP and unlock date
@@ -15,7 +17,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 - **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`, also the link preview)
 - **Refund window** — new games still inside Steam's refund rule (14 days, under 2 hours), with days left
 - **Release radar** — wishlist games coming out within 90 days, plus "released" and "delayed" flags caught night by night
-- **What to add** (Wishlist tab) — recently wishlisted games, proven hits in your top genres you don't own (90%+, 5000+ reviews) and good ones from the last two years you missed, each with the game of yours it resembles; plus "buy first" picks from the wishlist
+- **What to add** (Wishlist tab) — recently wishlisted games, proven hits in your top genres you don't own (90%+, 5000+ reviews) and good ones from the last two years you missed, each with the game of yours it resembles; plus "buy first" picks from the wishlist. The collector keeps ~90 per list, the page shows 12 and **Обновить** walks through the rest; filters by genre, price, year, rating and co-op. Logged in, you can hide a game for good and rebuild the pool from Steam (one page deeper each time)
 
 ## How it works
 
@@ -30,7 +32,8 @@ A personal Steam library tracker that updates itself once a day and renders a da
 | Profile, level, badges | public profile XML and badges page | no |
 | Wishlist and prices | `IWishlistService/GetWishlist`, `IStoreBrowseService/GetItems` | no |
 | Tags, art, prices, reviews, co-op | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
-| Suggestions (weekly) | `IStoreQueryService/Query` by the tags of your top five genres | no |
+| Suggestions (weekly or on demand) | `IStoreQueryService/Query` by the tags of your top five genres | no |
+| Friends' libraries | `ISteamUser/ResolveVanityURL`, `ISteamUser/GetPlayerSummaries`, `IPlayerService/GetOwnedGames` | yes |
 
 Achievements live in two places: `data/achievements.json` (counts, unlocked list, next three to hunt) for the dashboard, and `data/ach/<appid>.json` with the full list, loaded when a game is opened. DLC achievements show up separately only if the developer set up achievement sets in Steamworks; otherwise Steam keeps them in one list and there is no way to tell them apart.
 
@@ -54,7 +57,7 @@ To track another account, set `STEAM_ID` and `STEAM_VANITY` env variables in the
 
 ## Editing the tier list
 
-Press **Войти** in the page header and paste a fine-grained GitHub token (Repository access: only `steam-tracker`; Permissions: Contents read and write). It stays in that browser's local storage. After that the Tier list becomes editable; changes are batched for a couple of seconds and committed to `notes.json` in `main`, which redeploys the page. Without the token the page is read-only for everyone.
+Press **Войти** in the page header and paste a fine-grained GitHub token (Repository access: only `steam-tracker`; Permissions: Contents read and write, plus Actions read and write for the "rebuild" button and friends — they start the workflow with `only: recs` or `only: friends`). It stays in that browser's local storage. After that the Tier list becomes editable; changes are batched for a couple of seconds and committed to `notes.json` in `main`, which redeploys the page. Without the token the page is read-only for everyone.
 
 The file can still be edited by hand:
 
@@ -66,7 +69,9 @@ The file can still be edited by hand:
 }
 ```
 
-`tier` is `S`..`D`, `tier_pos` is the order inside a row.
+`tier` is `S`..`D`, `tier_pos` is the order inside a row, `nope: 1` hides a game from suggestions.
+
+Friends live in `friends.json` as a plain list of profile links, SteamIDs or custom URL names; the page edits it the same way.
 
 ## Local screenshots
 

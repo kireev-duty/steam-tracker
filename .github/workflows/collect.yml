@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "0 0 * * *"   # 03:00 MSK
   workflow_dispatch:
+    inputs:
+      only:
+        description: "all = full collect; recs, friends = only that part (buttons on the page)"
+        type: choice
+        options: [all, recs, friends]
+        default: all
   push:
     branches: [main]      # code or notes.json changed: redeploy, no collecting
 
@@ -41,9 +47,10 @@ jobs:
         if: github.event_name != 'push'
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          ONLY: ${{ inputs.only != 'all' && inputs.only || '' }}
         run: python collect.py
       - name: Share card
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && (inputs.only || 'all') == 'all'
         run: python card.py || echo "card skipped"
       - name: Save data
         if: github.event_name != 'push'

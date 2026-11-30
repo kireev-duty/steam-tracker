@@ -39,6 +39,7 @@ button,select,input{font:inherit;color:inherit}
 .btn[aria-pressed=true]{background:var(--amber);color:var(--ink);border-color:var(--amber)}
 .btn.primary{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:700}
 input[type=search],select{background:var(--shelf);border:1px solid var(--line);border-radius:999px;padding:.45em 1em}
+[hidden]{display:none!important}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
 .empty{border:1px dashed var(--line);border-radius:var(--r);padding:26px;color:var(--dim);max-width:70ch}
 .empty b{color:var(--paper)}
@@ -137,7 +138,12 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .disc{background:var(--teal);color:var(--ink);font-weight:700;border-radius:var(--r-small);padding:0 .4em;font-size:.85rem}
 .low{color:var(--amber);font-size:.8rem}
 
-/* pick */
+/* what to play */
+.roll{display:flex;gap:18px;align-items:center;background:var(--shelf);border:1px solid var(--amber);border-radius:var(--r);padding:14px;margin-bottom:22px;max-width:900px}
+.roll img{width:240px;aspect-ratio:460/215;object-fit:cover;border-radius:var(--r-small);flex:none;background:var(--shelf2)}
+.roll h3{margin-bottom:4px}.roll .sub{margin-bottom:10px}.roll .controls{margin:0}
+a.btn{text-decoration:none;display:inline-block}
+@media (max-width:560px){.roll{flex-direction:column;align-items:stretch}.roll img{width:100%}}
 @media (max-width:760px){.top .who{display:none}}
 
 /* dna + records */
@@ -216,6 +222,14 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 @media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.libl .n{font-size:.85rem}}
 .list a.sg{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none}
 .list a.sg:hover b{color:var(--amber)}
+.fr{display:inline-flex;gap:4px;align-items:center}
+.fr .btn{display:inline-flex;gap:8px;align-items:center;padding-left:.35em}
+.fr img{width:24px;height:24px;border-radius:50%}
+.fr3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1000px){.fr3{grid-template-columns:minmax(0,1fr)}}
+.ownonly{display:none}.edit .ownonly{display:inline-block}
+.nope{background:none;border:1px solid var(--line);border-radius:999px;width:30px;height:30px;flex:none;color:var(--dim);cursor:pointer;display:none}
+.edit .nope{display:block}.nope:hover{color:var(--rose);border-color:var(--rose)}
 /* achievement browser */
 .libl button.row{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:9px 0;flex:1;min-width:0;cursor:pointer}
 .libl button.row:hover b{color:var(--amber)}
@@ -313,10 +327,34 @@ footer code{color:var(--paper)}
         <button class="btn" aria-pressed="true" data-f="all">Все</button>
         <button class="btn" aria-pressed="false" data-f="never">Не запускал</button>
         <button class="btn" aria-pressed="false" data-f="few">Меньше 2 ч</button>
-              </span>
+      </span>
     </div>
+    <div class="controls">
+      <select id="lgenre" aria-label="Жанр"><option value="">Все жанры</option></select>
+      <select id="lach" aria-label="Ачивки">
+        <option value="">Ачивки: любые</option><option value="go">В процессе</option><option value="done">100%</option><option value="none">Без ачивок</option>
+      </select>
+      <select id="ltier" aria-label="Тир">
+        <option value="">Тир: любой</option><option>S</option><option>A</option><option>B</option><option>C</option><option>D</option><option value="-">Без тира</option>
+      </select>
+      <button class="btn" aria-pressed="false" id="lcoop">Кооп</button>
+      <button class="btn" id="lreset" hidden>Сбросить</button>
+      <button class="btn primary" id="roll" title="Случайная игра с полки под текущие фильтры: чаще недоигранные, с хорошими отзывами, в твоих жанрах">Во что поиграть?</button>
+    </div>
+    <div id="rollbox"></div>
     <ul class="list libl" id="lib"></ul>
     <button class="btn more" id="libmore" hidden>Показать ещё</button>
+  </section>
+
+  <section id="friends" data-tab="library">
+    <h2>С друзьями</h2>
+    <p class="sub" id="fr-sub"></p>
+    <div class="controls" id="frpick"></div>
+    <div class="controls" id="fradd" hidden>
+      <input type="search" id="frq" placeholder="steamcommunity.com/id/… или SteamID" aria-label="Профиль друга" style="flex:1;max-width:420px">
+      <button class="btn primary" id="frgo">Добавить</button>
+    </div>
+    <div id="frbox"></div>
   </section>
 
   <section id="achievements" data-tab="ach">
@@ -395,6 +433,18 @@ footer code{color:var(--paper)}
   <section id="suggest" data-tab="wishlist">
     <h2>Что добавить</h2>
     <p class="sub" id="sg-sub">Хиты в твоих любимых жанрах, которых нет ни в библиотеке, ни в вишлисте. Подборка обновляется раз в неделю.</p>
+    <div class="controls" id="sgctl" hidden>
+      <button class="btn primary" id="sgnext" title="Показать другие игры из подборки">Обновить</button>
+      <select id="sggenre" aria-label="Жанр"><option value="">Все жанры</option></select>
+      <select id="sgprice" aria-label="Цена">
+        <option value="">Любая цена</option><option value="free">Бесплатно</option><option value="1000">До $10</option>
+        <option value="2000">До $20</option><option value="sale">Со скидкой</option>
+      </select>
+      <select id="sgyear" aria-label="Год выхода"><option value="">Любой год</option><option value="2">Последние 2 года</option><option value="5">Последние 5 лет</option></select>
+      <select id="sgrev" aria-label="Отзывы"><option value="">Отзывы 90%+</option><option value="95">95%+</option><option value="97">97%+</option></select>
+      <button class="btn" aria-pressed="false" id="sgcoop">Кооп</button>
+      <button class="btn ownonly" id="sgfetch" title="Запустить сбор подборки в GitHub Actions: следующая страница популярных игр твоих жанров">Пересобрать из Steam</button>
+    </div>
     <div class="wrapped" id="sgbox"></div>
   </section>
 
@@ -416,6 +466,7 @@ footer code{color:var(--paper)}
     <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">новый fine-grained токен</a>.</li>
     <li>Repository access: <b>Only select repositories → steam-tracker</b>.</li>
     <li>Permissions → Repository → <b>Contents: Read and write</b>. Срок — какой удобно.</li>
+    <li>Для кнопок «Пересобрать» и друзей добавь там же <b>Actions: Read and write</b> (можно и позже, в настройках того же токена).</li>
   </ol>
   <input type="password" id="tok" placeholder="github_pat_…" autocomplete="off" aria-label="Токен GitHub">
   <p class="err" id="autherr"></p>
@@ -500,6 +551,54 @@ async function ghNotes() {
   const j = await r.json();
   return {sha: j.sha, notes: JSON.parse(b64dec(j.content))};
 }
+// manual collector run: workflow_dispatch, wait for it, then read the fresh file from the data branch
+// (the Pages copy lags behind by the deploy and the CDN cache)
+const ACT = `https://api.github.com/repos/${REPO}/actions`;
+async function ghData(file) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${file}?ref=data`, {headers: ghHead(), cache: "no-store"});
+  if (!r.ok) throw new Error(`GitHub ${r.status}`);
+  return JSON.parse(b64dec((await r.json()).content));
+}
+async function runCollect(only, file, before, say) {
+  const t0 = new Date(Date.now() - 60e3).toISOString().slice(0, 19) + "Z";
+  say("Запускаю…");
+  const r = await fetch(`${ACT}/workflows/collect.yml/dispatches`, {method: "POST", headers: ghHead(), body: JSON.stringify({ref: "main", inputs: {only}})});
+  if (r.status === 403 || r.status === 404) throw new Error("Токену нужно право Actions: Read and write (настройки токена на GitHub).");
+  if (!r.ok) throw new Error(`Не запустилось: GitHub ${r.status}`);
+  let id = r.status === 200 ? (await r.json().catch(() => ({}))).workflow_run_id : null;
+  const started = Date.now();
+  for (;;) {
+    await new Promise(ok => setTimeout(ok, 10e3));
+    if (Date.now() - started > 20 * 60e3) throw new Error("Сбор идёт дольше 20 минут, загляни в Actions.");
+    if (!id) {  // an older API answers 204 without the run id: take the newest manual run since the click
+      const l = await fetch(`${ACT}/runs?event=workflow_dispatch&per_page=1&created=${encodeURIComponent(">=" + t0)}`, {headers: ghHead(), cache: "no-store"}).then(x => x.json());
+      id = l.workflow_runs?.[0]?.id; say("Жду очередь…"); continue;
+    }
+    const run = await fetch(`${ACT}/runs/${id}`, {headers: ghHead(), cache: "no-store"}).then(x => x.json());
+    const min = Math.round((Date.now() - started) / 60e3);
+    say(run.status === "in_progress" ? `Собираю… ${min} мин` : run.status === "completed" ? "Готово" : "В очереди…");
+    if (run.status !== "completed") continue;
+    if (run.conclusion !== "success") throw new Error(`Сбор не удался (${run.conclusion}), подробности в Actions.`);
+    const fresh = await ghData(file);
+    if (before && (fresh.at || fresh.updated) === before) throw new Error("Сбор прошёл, но файл не изменился: проверь лог в Actions.");
+    return fresh;
+  }
+}
+// read-modify-write of a JSON file in main; retried when someone committed in between
+async function ghEditJson(file, change, message) {
+  const url = `https://api.github.com/repos/${REPO}/contents/${file}`;
+  for (let attempt = 0; ; attempt++) {
+    const g = await fetch(`${url}?ref=main`, {headers: ghHead(), cache: "no-store"});
+    if (!g.ok && g.status !== 404) throw new Error(`GitHub ${g.status}`);
+    const cur = g.ok ? await g.json() : null;
+    const next = change(cur ? JSON.parse(b64dec(cur.content)) : null);
+    const body = {branch: "main", message, content: b64enc(JSON.stringify(next, null, 2) + "\n"), ...(cur ? {sha: cur.sha} : {})};
+    const r = await fetch(url, {method: "PUT", headers: ghHead(), body: JSON.stringify(body)});
+    if (r.ok) return next;
+    if ((r.status === 409 || r.status === 422) && attempt < 2) continue;
+    throw new Error(r.status === 403 || r.status === 404 ? "у токена нет записи в репо" : `GitHub ${r.status}`);
+  }
+}
 // one game per line, like the hand-written file
 const notesText = n => "{\n" + Object.keys(n).sort((a, b) => a - b).map(k => `  "${k}": ${JSON.stringify(n[k])}`).join(",\n") + "\n}\n";
 let toastT;
@@ -510,10 +609,10 @@ const pctOf = (got, total) => { const p = Math.floor(got / total * 100); return 
 const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : Math.round(p);
 
 (async () => {
-  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, notes, gj, sugg] = await Promise.all([
+  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, notes, gj, sugg, frData] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
-    load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("./notes.json", {}), load("./genres.json", {genres: {}}), load("recs.json", {add: [], missed: []})]);
+    load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("./notes.json", {}), load("./genres.json", {genres: {}}), load("recs.json", {add: [], missed: []}), load("friends.json", {friends: []})]);
   Object.entries(gj.genres || {}).forEach(([g, d]) => { TITLES[g] = d.title; d.tags.forEach(t => GENRE[t] = g); });
 
   const games = lib?.games || [];
@@ -521,6 +620,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const M = id => meta[id] || {};
   // tier list positions live in notes.json, edited from the page
   const N = id => notes[id] || {};
+  const TIERS = ["S", "A", "B", "C", "D"];
   let EDIT = false;
   const redraws = [], redrawAll = () => redraws.forEach(f => f());
 
@@ -704,11 +804,22 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
 
   // library
   const achPct = id => { const a = ach[id]; return a && a.total ? a.got / a.total : -1; };
-  let lf = "all";
+  // filters survive a reload
+  const LF0 = {f: "all", g: "", a: "", t: "", coop: false};
+  const LF = {...LF0, ...JSON.parse(localStorage.getItem("lib-f") || "{}")};
+  const inGenre = (id, g) => genresOf(M(id)).some(([x, w]) => x === g && w >= 0.2);
+  const libOk = g => {
+    const a = ach[g.appid], t = N(g.appid).tier;
+    return (LF.f === "all" || (LF.f === "never" ? !g.minutes : g.minutes < 120))
+      && (!LF.g || inGenre(g.appid, LF.g)) && (!LF.coop || M(g.appid).coop)
+      && (!LF.a || (LF.a === "none" ? !(a && a.total) : a && a.total && (LF.a === "done" ? a.got === a.total : a.got > 0 && a.got < a.total)))
+      && (!LF.t || (LF.t === "-" ? !TIERS.includes(t) : t === LF.t));
+  };
+  const libFiltered = () => games.filter(libOk);
   const libPager = pager($("#libmore"), 40, n => {
     if (!games.length) { $("#lib").innerHTML = noLib; return; }
     const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
-    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : g.minutes < 120)));
+    let list = libFiltered().filter(g => !q || g.name.toLowerCase().includes(q));
     const sorts = {hours: (a, b) => b.minutes - a.minutes, recent: (a, b) => b.last_played - a.last_played,
       name: (a, b) => a.name.localeCompare(b.name), ach: (a, b) => achPct(b.appid) - achPct(a.appid),
       new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || ""),
@@ -724,11 +835,125 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
         ${p != null ? `<button class="abtn${p === 1 ? " full" : ""}" data-ach="${g.appid}" title="Ачивки: ${a.got} из ${a.total}">${pctOf(a.got, a.total)}</button>` : ""}</li>`;
     }).join("") || `<li class="sub">Ничего не нашлось.</li>`;
     $("#libmore").hidden = list.length <= n;
+    const busy = JSON.stringify(LF) !== JSON.stringify(LF0) || q;
+    $("#lreset").hidden = !busy;
+    $("#lib-sub").textContent = `${busy ? `Найдено ${list.length} из ${games.length}` : `${games.length} ${plural(games.length, "игра", "игры", "игр")}`}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.`;
   });
-  $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
+  // genres that actually have games, biggest first
+  const gCount = {}; games.forEach(g => genresOf(M(g.appid)).forEach(([x, w]) => { if (w >= 0.2) gCount[x] = (gCount[x] || 0) + 1; }));
+  $("#lgenre").insertAdjacentHTML("beforeend", Object.entries(gCount).sort((a, b) => b[1] - a[1])
+    .map(([x, c]) => `<option value="${esc(x)}">${esc(x)} (${c})</option>`).join(""));
+  const libSync = () => {
+    $("#libf").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === LF.f));
+    $("#lgenre").value = LF.g; $("#lach").value = LF.a; $("#ltier").value = LF.t; $("#lcoop").setAttribute("aria-pressed", LF.coop);
+  };
+  const libSet = patch => { Object.assign(LF, patch); localStorage.setItem("lib-f", JSON.stringify(LF)); libPager.reset(); };
   $("#q").oninput = $("#sort").onchange = () => libPager.reset();
-  toggleGroup($("#libf"), f => { lf = f; libPager.reset(); });
-  libPager.reset(); redraws.push(libPager.redraw);
+  toggleGroup($("#libf"), f => libSet({f}));
+  $("#lgenre").onchange = e => libSet({g: e.target.value});
+  $("#lach").onchange = e => libSet({a: e.target.value});
+  $("#ltier").onchange = e => libSet({t: e.target.value});
+  $("#lcoop").onclick = () => { libSet({coop: !LF.coop}); libSync(); };
+  $("#lreset").onclick = () => { $("#q").value = ""; libSet({...LF0}); libSync(); };
+  if (games.length && !$("#lgenre").querySelector(`option[value="${CSS.escape(LF.g)}"]`)) LF.g = "";
+  libSync(); libPager.reset(); redraws.push(libPager.redraw);
+
+  // what to play tonight: a random game from the shelf (current filters apply), weighted toward
+  // barely played, well reviewed and the genres you spend your hours on
+  const dnaShare = Object.fromEntries(dnaOf(games, M).map(([g, , p]) => [g, p]));
+  const rollW = g => {
+    const m = M(g.appid), fit = genresOf(m).reduce((s, [x, w]) => s + w * (dnaShare[x] || 0), 0);
+    const fresh = !g.minutes ? 1.6 : g.minutes < 120 ? 1.3 : 1;
+    return Math.pow((m.review || 70) / 100, 3) * (0.3 + fit * 4) * fresh;
+  };
+  const rolled = [];
+  function roll() {
+    const nowT = Date.now() / 1000;
+    let pool = libFiltered().filter(g => N(g.appid).tier !== "D" && !(g.last_played && nowT - g.last_played < 7 * 86400));
+    const back = pool.filter(g => g.minutes < 120 || (ach[g.appid]?.total && ach[g.appid].got < ach[g.appid].total));
+    if (back.length >= 3) pool = back;
+    if (pool.length > rolled.length + 1) pool = pool.filter(g => !rolled.includes(g.appid));
+    if (!pool.length) { $("#rollbox").innerHTML = `<p class="sub">Под эти фильтры нечего предложить.</p>`; return; }
+    let x = Math.random() * pool.reduce((s, g) => s + rollW(g), 0), g = pool[0];
+    for (const c of pool) { x -= rollW(c); if (x <= 0) { g = c; break; } }
+    rolled.push(g.appid);
+    const m = M(g.appid), a = ach[g.appid], top = genresOf(m)[0]?.[0];
+    const why = [g.minutes ? `наиграно ${hrs(g.minutes)} ч, последний раз ${ago(g.last_played)}` : "ни разу не запускал",
+      m.review ? `отзывы ${m.review}%` : "", top ? `${top.toLowerCase()}${dnaShare[top] ? `: ${Math.round(dnaShare[top] * 100)}% твоих часов` : ""}` : "",
+      a?.total ? `ачивки ${pctOf(a.got, a.total)}` : "", m.coop ? "есть кооп" : "", m.released ? `${new Date(m.released * 1000).getFullYear()} год` : ""].filter(Boolean);
+    $("#rollbox").innerHTML = `<div class="roll"><img src="${header(g.appid, m)}" alt="" ${imgErr}>
+      <div><h3>${esc(g.name)}</h3><p class="sub">${why.map(esc).join(" · ")}</p>
+      <div class="controls"><a class="btn primary" href="steam://run/${g.appid}">Запустить</a>
+      <button class="btn" id="reroll">Другую</button><a class="btn" href="${store(g.appid)}" target="_blank" rel="noopener">В магазине</a>
+      ${a?.total ? `<button class="btn" data-ach="${g.appid}">Ачивки</button>` : ""}</div></div></div>`;
+    $("#reroll").onclick = roll;
+  }
+  $("#roll").onclick = roll;
+
+  // friends: shared libraries. The list sits in friends.json of main, the games come from the collector
+  const myWl = new Set(wl.items.map(i => i.appid));
+  let frSel = localStorage.getItem("fr-sel") || "";
+  const frRow = (id, name, right, sub) => `<li><a class="sg" href="${store(id)}" target="_blank" rel="noopener">
+    <img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(name)}</b><small>${sub}</small></span>
+    <span class="n">${right}</span></a></li>`;
+  function drawFriends() {
+    const list = frData.friends || [];
+    $("#fradd").hidden = !EDIT;
+    $("#fr-sub").textContent = list.length
+      ? `Общие игры, во что поиграть вместе и что посоветовать друг другу. Видны только открытые профили (Steam → Приватность → Игровая информация: открытая).${frData.at ? ` Обновлено ${new Date(frData.at).toLocaleDateString("ru", {day: "numeric", month: "long"})}.` : ""}`
+      : EDIT ? "Добавь друга по ссылке на профиль или SteamID: сравню библиотеки." : "Друзей пока нет: войди и добавь по ссылке на профиль.";
+    if (!list.some(f => f.steamid === frSel)) frSel = list.find(f => f.games?.length)?.steamid || list[0]?.steamid || "";
+    $("#frpick").innerHTML = list.map(f => `<span class="fr${f.steamid === frSel ? " on" : ""}">
+      <button class="btn" data-fr="${esc(f.steamid || "")}" aria-pressed="${f.steamid === frSel}"${f.steamid ? "" : " disabled"}>
+      ${f.avatar ? `<img src="${esc(f.avatar)}" alt="">` : ""}${esc(f.name || f.q)}</button>
+      <button class="nope" data-frdel="${esc(f.q)}" title="Убрать из списка" aria-label="Убрать ${esc(f.name || f.q)}">✕</button></span>`).join("");
+    const f = list.find(x => x.steamid === frSel);
+    if (!f) { $("#frbox").innerHTML = ""; return; }
+    if (f.error || f.private || !f.games?.length) {
+      $("#frbox").innerHTML = `<div class="empty">${f.error ? `Не нашёл профиль «${esc(f.q)}».` : `<b>${esc(f.name)}</b> скрывает игры: в Steam нужно открыть «Приватность → Игровая информация».`}</div>`;
+      return;
+    }
+    const his = new Map(f.games.map(([id, m, n]) => [id, {m, n}]));
+    const both = games.filter(g => his.has(g.appid));
+    const together = both.filter(g => M(g.appid).coop || M(g.appid).multi)
+      .sort((a, b) => (b.minutes + his.get(b.appid).m) - (a.minutes + his.get(a.appid).m)).slice(0, 12);
+    const hisOnly = f.games.filter(([id, m]) => !byId[id] && m > 0).slice(0, 12);
+    const tell = games.filter(g => !his.has(g.appid) && g.minutes >= 120).sort((a, b) => b.minutes - a.minutes).slice(0, 12);
+    const h = m => m ? hrs(m) + " ч" : "не играл";
+    $("#frbox").innerHTML = `<p class="value">Общих игр <b>${both.length}</b>: у тебя ${games.length}, у друга ${f.games.length}.
+      Оба играли в ${both.filter(g => g.minutes && his.get(g.appid).m).length}.</p>
+      <div class="wrapped fr3">
+      <div><h3>Во что вместе</h3><p class="sub" style="margin-bottom:8px">Общие игры с кооперативом или мультиплеером.</p>
+        <ul class="list">${together.map(g => frRow(g.appid, g.name, "", `ты ${h(g.minutes)} · друг ${h(his.get(g.appid).m)}`)).join("") || `<li class="sub">Общих кооп-игр нет.</li>`}</ul></div>
+      <div><h3>Есть у друга</h3><p class="sub" style="margin-bottom:8px">Во что друг играет больше всего, а у тебя нет.</p>
+        <ul class="list">${hisOnly.map(([id, m, n]) => frRow(id, n || id, h(m), myWl.has(id) ? "уже в твоём вишлисте" : "")).join("") || `<li class="sub">Пусто.</li>`}</ul></div>
+      <div><h3>Посоветуй другу</h3><p class="sub" style="margin-bottom:8px">Твои самые наигранные игры, которых у друга нет.</p>
+        <ul class="list">${tell.map(g => frRow(g.appid, g.name, h(g.minutes), M(g.appid).coop ? "есть кооп" : "")).join("") || `<li class="sub">Пусто.</li>`}</ul></div>
+      </div>`;
+  }
+  $("#frpick").addEventListener("click", async e => {
+    const sel = e.target.closest("[data-fr]"), del = e.target.closest("[data-frdel]");
+    if (sel) { frSel = sel.dataset.fr; localStorage.setItem("fr-sel", frSel); drawFriends(); }
+    if (del && EDIT && confirm("Убрать друга из списка?")) await frEdit(l => l.filter(x => x !== del.dataset.frdel), "remove");
+  });
+  async function frEdit(change, what) {
+    const btn = $("#frgo"); btn.disabled = true;
+    try {
+      await ghEditJson("friends.json", l => change(Array.isArray(l) ? l : []), `friends: ${what}`);
+      Object.assign(frData, await runCollect("friends", "friends.json", frData.at, t => btn.textContent = t));
+      drawFriends(); toast("Друзья обновлены");
+    } catch (err) { toast(err.message, true); }
+    btn.textContent = "Добавить"; btn.disabled = false;
+  }
+  const frAdd = () => {
+    const q = $("#frq").value.trim(); if (!q) return;
+    if (!/^(https?:\/\/steamcommunity\.com\/(id|profiles)\/[^/\s]+\/?|7656\d{13}|[\w-]{2,32})$/.test(q)) { toast("Нужна ссылка на профиль Steam, SteamID или имя из ссылки.", true); return; }
+    $("#frq").value = "";
+    frEdit(l => l.includes(q) ? l : [...l, q], "add");
+  };
+  $("#frgo").onclick = frAdd;
+  $("#frq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); frAdd(); } };
+  drawFriends(); redraws.push(drawFriends);
 
   // achievements
   if (!achVals.length) $("#achbox").innerHTML = games.length ? `<div class="empty">Ачивки собираются после первого среза библиотеки.</div>` : noLib;
@@ -916,7 +1141,6 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   $("#year").onchange = drawYear; drawYear(); redraws.push(drawYear);
 
   // tier list: rows S..D, the pool of played games below; tap a game to pick its row, or drag it with a mouse
-  const TIERS = ["S", "A", "B", "C", "D"];
   let poolN = 60, sel = null, drag = null, noClick = false;
   const pick = $("#tpick"); document.body.append(pick);
   const tierImg = g => `<img class="ti" data-id="${g.appid}" src="${header(g.appid, M(g.appid))}" alt="${esc(g.name)}" title="${esc(g.name)}${g.minutes ? `, ${hrs(g.minutes)} ч` : ""}" draggable="false" ${imgErr}>`;
@@ -1031,15 +1255,60 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   // suggestions from the weekly collector; skip what got bought or wishlisted since
   const inWl = new Set(wi.map(i => i.appid));
   const notMine = l => (l || []).filter(r => !byId[r.appid] && !inWl.has(r.appid));
+  const yearS = 365.25 * 86400;
   const sgRow = r => `<li><a class="sg" href="${store(r.appid)}" target="_blank" rel="noopener">
     <img src="${r.capsule ? esc(r.capsule) : header(r.appid)}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(r.name)}</b>
-    <small>${esc((r.genre || "").toLowerCase())}, как ${esc(r.like?.name || "")}</small>
-    <small>${[priceTxt(r.price), r.reviews ? `${r.reviews.toLocaleString("ru")} обзоров` : "", r.released ? new Date(r.released * 1000).getFullYear() : ""].filter(Boolean).join(" · ")}</small></span>
-    <span class="n teal">${r.review}%</span></a></li>`;
-  const sgAdd = notMine(sugg.add), sgMiss = notMine(sugg.missed);
-  $("#sgbox").innerHTML = sgAdd.length || sgMiss.length ? `<div><h3>Стоит добавить</h3><p class="sub" style="margin-bottom:8px">Проверенные хиты: 90%+ и тысячи обзоров.</p><ul class="list">${sgAdd.map(sgRow).join("") || `<li class="sub">Пусто.</li>`}</ul></div>
-    <div><h3>Пропустил</h3><p class="sub" style="margin-bottom:8px">Хорошие игры, вышедшие за последние два года.</p><ul class="list">${sgMiss.map(sgRow).join("") || `<li class="sub">Пусто.</li>`}</ul></div>`
-    : `<div class="empty">Подборка появится после ближайшего сбора: она обновляется по понедельникам.</div>`;
+    <small>${esc((r.genre || "").toLowerCase())}, как ${esc(r.like?.name || "")}${r.coop ? " · кооп" : ""}</small>
+    <small>${[r.price?.discount ? `−${r.price.discount}% ${priceTxt(r.price)}` : priceTxt(r.price), r.reviews ? `${r.reviews.toLocaleString("ru")} обзоров` : "", r.released ? new Date(r.released * 1000).getFullYear() : ""].filter(Boolean).join(" · ")}</small></span>
+    <span class="n teal">${r.review}%</span></a><button class="nope" data-nope="${r.appid}" title="Не интересно: убрать из подборки насовсем" aria-label="Не интересно">✕</button></li>`;
+  // the collector keeps a pool of ~90 per list; the page shows 12 and "Обновить" walks through the rest
+  const SG_N = 12, seen = new Set(JSON.parse(localStorage.getItem("sg-seen") || "[]"));
+  const sgF = () => ({g: $("#sggenre").value, p: $("#sgprice").value, y: +$("#sgyear").value, r: +$("#sgrev").value || 90,
+    coop: $("#sgcoop").getAttribute("aria-pressed") === "true"});
+  const sgPrice = (r, p) => !p || (p === "free" ? !r.price?.final : p === "sale" ? r.price?.discount > 0 : r.price && r.price.final <= +p);
+  const sgOk = (r, f) => !N(r.appid).nope && (!f.g || r.genre === f.g) && (r.review || 0) >= f.r && (!f.coop || r.coop)
+    && (!f.y || (r.released && nowS - r.released < f.y * yearS)) && sgPrice(r, f.p);
+  // unseen first; when the filters leave nothing new, go round again
+  const sgPick = list => { const fresh = list.filter(r => !seen.has(r.appid)); return (fresh.length ? fresh : list).slice(0, SG_N); };
+  let shown = {add: [], missed: []};
+  function drawSugg(advance) {
+    const f = sgF(), lists = {add: notMine(sugg.add).filter(r => sgOk(r, f)), missed: notMine(sugg.missed).filter(r => sgOk(r, f))};
+    if (advance) {
+      [...shown.add, ...shown.missed].forEach(r => seen.add(r.appid));
+      ["add", "missed"].forEach(k => { if (lists[k].length && lists[k].every(r => seen.has(r.appid))) lists[k].forEach(r => seen.delete(r.appid)); });
+      localStorage.setItem("sg-seen", JSON.stringify([...seen].slice(-1500)));
+    }
+    shown = {add: sgPick(lists.add), missed: sgPick(lists.missed)};
+    const total = lists.add.length + lists.missed.length;
+    const pool = (sugg.add?.length || 0) + (sugg.missed?.length || 0) > 2 * SG_N;
+    $("#sgctl").hidden = !pool && !EDIT;
+    $("#sgnext").disabled = total <= shown.add.length + shown.missed.length;
+    const when = sugg.at || sugg.updated;
+    $("#sg-sub").textContent = `Хиты в твоих любимых жанрах, которых нет ни в библиотеке, ни в вишлисте.${pool ? ` Под фильтры ${total} ${plural(total, "игра", "игры", "игр")}, «Обновить» показывает следующие.` : ""}${when ? ` Собрано ${new Date(when).toLocaleDateString("ru", {day: "numeric", month: "long"})}, само обновляется по понедельникам.` : ""}`;
+    $("#sgbox").innerHTML = sugg.add?.length || sugg.missed?.length ? `<div><h3>Стоит добавить</h3><p class="sub" style="margin-bottom:8px">Проверенные хиты: 90%+ и тысячи обзоров.</p><ul class="list">${shown.add.map(sgRow).join("") || `<li class="sub">Под эти фильтры ничего.</li>`}</ul></div>
+      <div><h3>Пропустил</h3><p class="sub" style="margin-bottom:8px">Хорошие игры, вышедшие за последние два года.</p><ul class="list">${shown.missed.map(sgRow).join("") || `<li class="sub">Под эти фильтры ничего.</li>`}</ul></div>`
+      : `<div class="empty">Подборка появится после ближайшего сбора: она обновляется по понедельникам.</div>`;
+  }
+  const sgGenres = [...new Set([...(sugg.add || []), ...(sugg.missed || [])].map(r => r.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  $("#sggenre").insertAdjacentHTML("beforeend", sgGenres.map(g => `<option>${esc(g)}</option>`).join(""));
+  ["#sggenre", "#sgprice", "#sgyear", "#sgrev"].forEach(id => $(id).onchange = () => drawSugg(false));
+  $("#sgcoop").onclick = e => { e.target.setAttribute("aria-pressed", e.target.getAttribute("aria-pressed") !== "true"); drawSugg(false); };
+  $("#sgnext").onclick = () => drawSugg(true);
+  $("#sgbox").addEventListener("click", e => {
+    const b = e.target.closest("[data-nope]"); if (!b || !EDIT) return;
+    setNote(b.dataset.nope, {nope: 1}); drawSugg(false); toast("Убрал из подборки");
+  });
+  $("#sgfetch").onclick = async e => {
+    const btn = e.target; btn.disabled = true;
+    try {
+      const fresh = await runCollect("recs", "recs.json", sugg.at || sugg.updated, t => btn.textContent = t);
+      Object.keys(sugg).forEach(k => delete sugg[k]); Object.assign(sugg, fresh);
+      seen.clear(); localStorage.removeItem("sg-seen");
+      drawSugg(false); toast("Подборка пересобрана");
+    } catch (err) { toast(err.message, true); }
+    btn.textContent = "Пересобрать из Steam"; btn.disabled = false;
+  };
+  drawSugg(false); redraws.push(() => drawSugg(false));
   let wsale = false, wlow = false;
   const wPager = pager($("#wlmore"), 24, n => {
     const s = $("#wlsort").value;
