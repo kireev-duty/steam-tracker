@@ -148,11 +148,23 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 @media (max-width:760px){.pick{grid-template-columns:1fr}.top .who{display:none}.tree{height:70vh}}
 
 /* dna + records */
-.dna{display:flex;height:22px;border-radius:999px;overflow:hidden;margin:10px 0 12px}
-.dna i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--dim);font-size:.9rem}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
-.legend b{color:var(--paper);font-weight:500}
+.fold{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+.fold>summary{cursor:pointer;font:500 1.05rem Unbounded;color:var(--paper);list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"▸";display:inline-block;width:1.2em;color:var(--amber);transition:transform .15s}
+.fold[open]>summary::before{transform:rotate(90deg)}
+.fold>summary small{color:var(--dim);font:400 .85rem Onest;margin-left:8px}
+.fold[open]>summary{margin-bottom:12px}
+.genres{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:7px;max-width:760px}
+.genres li{display:grid;grid-template-columns:minmax(9em,13em) 1fr 4.5em 3.5em;gap:12px;align-items:center;font-size:.92rem}
+.genres .g{color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.genres .b{height:10px;background:var(--shelf2);border-radius:999px;overflow:hidden}
+.genres .b i{display:block;height:100%;background:var(--amber);border-radius:999px}
+.genres li:nth-child(n+4) .b i{background:color-mix(in srgb,var(--amber) 55%,var(--shelf2))}
+.genres .h,.genres .p{color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.more-g{margin-top:10px}.more-g summary{color:var(--dim);cursor:pointer;font-size:.9rem}
+@media (max-width:560px){.genres li{grid-template-columns:10.5em 1fr 3em;gap:8px}.genres .h{display:none}}
+#shotgame{max-width:100%}
 .title-badge{font:700 clamp(1.1rem,2.4vw,1.5rem) Unbounded;color:var(--amber)}
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .rec{background:var(--shelf);border-radius:var(--r);padding:14px 16px}
@@ -181,7 +193,7 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .wrapped{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .wrapped .big{font:900 clamp(2.4rem,6vw,4rem) Unbounded;color:var(--amber);line-height:1}
 .card-img{width:100%;border-radius:var(--r);display:block;margin-bottom:10px}
-@media (max-width:760px){.wrapped{grid-template-columns:1fr}}
+@media (max-width:760px){.wrapped{grid-template-columns:minmax(0,1fr)}}
 /* wheel */
 .spin{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:28px;align-items:center}
 .wheel-box{position:relative;aspect-ratio:1}
@@ -270,20 +282,19 @@ footer code{color:var(--paper)}
 
   <section id="activity" data-tab="home">
     <h2>Когда играл</h2>
-    <p class="sub" id="act-sub">Каждый квадрат — день, чем ярче, тем дольше. Считается из ежедневных срезов библиотеки.</p>
+    <p class="sub" id="act-sub">Квадрат — день, ярче — дольше.</p>
     <div id="nowbox"></div>
     <div id="act"></div>
-    <div class="cols">
-      <div><h3>Последние две недели</h3><ul class="list" id="recent"></ul></div>
-      <div><h3>Давно не запускал</h3><ul class="list" id="forgot"></ul></div>
-    </div>
-    <h3 style="margin-top:40px">Пока тебя не было</h3>
-    <p class="sub">Официальные анонсы и патчи в отмеченных и самых наигранных играх, вышедшие после твоего последнего запуска.</p>
-    <div id="newsbox"></div>
-    <h3 style="margin-top:40px">Жанровая ДНК</h3>
-    <div id="dnabox"></div>
-    <h3 style="margin-top:40px">Серии и рекорды</h3>
-    <div class="recs" id="recs"></div>
+    <details class="fold" id="newsd"><summary>Пока тебя не было <small id="newscount"></small></summary>
+      <p class="sub">Анонсы и патчи в отмеченных и самых наигранных играх после твоего последнего запуска.</p>
+      <div id="newsbox"></div>
+    </details>
+    <details class="fold"><summary>Последние две недели и давно забытые</summary>
+      <div class="cols">
+        <div><h3>Последние две недели</h3><ul class="list" id="recent"></ul></div>
+        <div><h3>Давно не запускал</h3><ul class="list" id="forgot"></ul></div>
+      </div>
+    </details>
   </section>
 
   <section id="library" data-tab="library">
@@ -324,14 +335,21 @@ footer code{color:var(--paper)}
 
   <section id="wrapped" data-tab="year">
     <h2>Итоги года</h2>
-    <p class="sub">Ачивки известны за всю историю аккаунта, а часы трекер считает только с первого дня работы.</p>
+    <p class="sub">Часы считаются с первого дня работы трекера, ачивки — за всю историю.</p>
     <div class="controls"><select id="year" aria-label="Год"></select></div>
     <div id="wrapbox"></div>
   </section>
 
+  <section id="genres" data-tab="year">
+    <h2>Жанры</h2>
+    <div id="dnabox"></div>
+    <h3 style="margin-top:40px">Серии и рекорды</h3>
+    <div class="recs" id="recs"></div>
+  </section>
+
   <section id="screens" data-tab="year">
     <h2>Скриншоты</h2>
-    <p class="sub">Публичные из профиля Steam и свои, добавленные скриптом <code>add_screens.py</code>.</p>
+    <p class="sub">Из профиля Steam и свои через <code>add_screens.py</code>.</p>
     <div class="controls"><select id="shotgame" aria-label="Игра"><option value="">Все игры</option></select></div>
     <div id="shotbox"></div>
   </section>
@@ -344,7 +362,7 @@ footer code{color:var(--paper)}
 
   <section id="online" data-tab="friends">
     <h2>Пульс мультиплеера</h2>
-    <p class="sub" id="on-sub">Сколько людей играет в твои сетевые игры. Замер раз в сутки около 03:00 МСК, это не дневной пик.</p>
+    <p class="sub" id="on-sub">Сколько людей играет в твои сетевые игры.</p>
     <div class="controls">
       <span role="group" aria-label="Какие игры" id="onf">
         <button class="btn" aria-pressed="true" data-f="all">Все сетевые</button>
@@ -372,24 +390,13 @@ footer code{color:var(--paper)}
     <button class="btn more" id="wlmore" hidden>Показать ещё</button>
   </section>
 
-  <section id="pick" data-tab="pick">
-    <h2>Что сыграть</h2>
-    <p class="sub">Колесо из 12 игр, которые ты купил, но почти не трогал. Игры с хорошими отзывами попадают на колесо чаще.</p>
-    <div class="controls">
-      <select id="ptag" aria-label="Жанр"><option value="">Любой жанр</option></select>
-      <span role="group" aria-label="Насколько трогал" id="pf">
-        <button class="btn" aria-pressed="true" data-f="never">Ни разу</button>
-        <button class="btn" aria-pressed="false" data-f="few">До 2 ч</button>
-        <button class="btn" aria-pressed="false" data-f="any">Любая</button>
-      </span>
-      <button class="btn" aria-pressed="false" id="hits">Только хиты 90%+</button>
-    </div>
-    <div id="pickbox"></div>
-    <h3 style="margin-top:40px">Что купить первым</h3>
-    <p class="sub">Игры из вишлиста, похожие на то, во что ты больше всего играешь, с поправкой на скидку и отзывы.</p>
+  <section id="buy" data-tab="wishlist">
+    <h2>Что купить</h2>
+    <h3>Первым делом</h3>
+    <p class="sub">Похожие на то, во что ты больше всего играешь, с учётом скидки и отзывов.</p>
     <div class="grid buy" id="buybox"></div>
     <h3 style="margin-top:40px">Корзина под бюджет</h3>
-    <p class="sub">Лучший набор из вишлиста на заданную сумму: по твоим жанрам, скидкам и отзывам. Цены US, на оформлении итог может отличаться из-за региона и наборов.</p>
+    <p class="sub" title="Цены US, на оформлении итог может отличаться из-за региона и наборов">Лучший набор из вишлиста на заданную сумму.</p>
     <div class="basket">
       <div class="controls" style="margin:0">
         <label>Бюджет, $ <input type="number" id="budget" min="1" max="500" step="1" value="20"></label>
@@ -403,6 +410,21 @@ footer code{color:var(--paper)}
       <div class="chips" id="pins"></div>
       <div id="basketbox"></div>
     </div>
+  </section>
+
+  <section id="pick" data-tab="pick">
+    <h2>Что сыграть</h2>
+    <p class="sub">12 купленных, но почти не тронутых игр. Хиты попадают на колесо чаще.</p>
+    <div class="controls">
+      <select id="ptag" aria-label="Жанр"><option value="">Любой жанр</option></select>
+      <span role="group" aria-label="Насколько трогал" id="pf">
+        <button class="btn" aria-pressed="true" data-f="never">Ни разу</button>
+        <button class="btn" aria-pressed="false" data-f="few">До 2 ч</button>
+        <button class="btn" aria-pressed="false" data-f="any">Любая</button>
+      </span>
+      <button class="btn" aria-pressed="false" id="hits">Только хиты 90%+</button>
+    </div>
+    <div id="pickbox"></div>
   </section>
 </main>
 <footer class="wrap" id="foot"></footer>
@@ -462,34 +484,34 @@ function squarify(items, x, y, w, h, out = []) {
   return squarify(rest.map(r => ({...r})), x, y + rh, w, h - rh, out);
 }
 
-// genre helpers: the first tag that names a genre, not a store feature
+// store features that never count as taste when matching wishlist games
 const SKIP = new Set(["Бесплатная игра", "Для нескольких игроков", "Одиночная игра", "Для одного игрока", "Кооператив", "Инди", "Ранний доступ",
   "Казуальная игра", "Отличный саундтрек", "Атмосфера", "Сюжет", "Классика", "Популярная", "Сетевой кооператив", "Мультиплеер", "PvP", "PvE"]);
-const DNA_COLORS = ["#ffb347", "#5ec8b8", "#ff7a90", "#9d8cff", "#e6d36a", "#7fb4ff", "#5a536e"];
-const TITLES = {"Похожа на Dark Souls": "Умирает красиво", "Открытый мир": "Бродяга открытых миров", "Визуальная новелла": "Читатель новелл",
-  "Шутер от первого лица": "Стрелок от первого лица", "Шутер": "Стрелок", "Выживание": "Выживальщик", "Ролевая игра": "Ролевик со стажем",
-  "Стратегия": "Генерал диванных войск", "Рогалик": "Повелитель рогаликов", "Рогалик-экшен": "Повелитель рогаликов", "Рогалайт": "Повелитель рогаликов",
-  "Гонки": "Гонщик", "Симулятор": "Симуляторщик", "Ужасы": "Не боится темноты", "Хоррор": "Не боится темноты", "Головоломка": "Головоломщик",
-  "Платформер": "Прыгун", "Песочница": "Строитель миров", "Экшен": "Человек действия", "Приключение": "Искатель приключений",
-  "Файтинг": "Мастер комбо", "Стелс": "Тень", "Карточная игра": "Картёжник", "Колода карт": "Картёжник"};
-const mainTag = m => (m.tags || []).find(t => !SKIP.has(t));
-function dnaOf(list, M, top = 6) {
-  const h = {}; list.forEach(g => { const t = mainTag(M(g.appid)); if (t && g.minutes) h[t] = (h[t] || 0) + g.minutes; });
+// genres.json maps Steam tags to genres; filled once it loads
+const GENRE = {}, TITLES = {};
+// a game's genres with weights summing to 1: earlier Steam tags (more votes) weigh more
+function genresOf(m) {
+  const w = {}; (m.tags || []).forEach((t, i) => { const g = GENRE[t]; if (g) w[g] = (w[g] || 0) + 1 / (i + 1); });
+  const s = Object.values(w).reduce((a, b) => a + b, 0);
+  return Object.entries(w).map(([g, v]) => [g, v / s]).sort((a, b) => b[1] - a[1]);
+}
+// playtime split across genres: [genre, minutes, share], biggest first
+function dnaOf(list, M) {
+  const h = {}; list.forEach(g => { if (g.minutes) genresOf(M(g.appid)).forEach(([t, w]) => h[t] = (h[t] || 0) + g.minutes * w); });
   const total = Object.values(h).reduce((a, b) => a + b, 0) || 1;
-  const r = Object.entries(h).sort((a, b) => b[1] - a[1]), parts = r.slice(0, top).map(([t, m]) => [t, m / total]);
-  const rest = 1 - parts.reduce((a, p) => a + p[1], 0); if (rest > 0.005) parts.push(["другое", rest]);
-  return parts;
+  return Object.entries(h).sort((a, b) => b[1] - a[1]).map(([t, m]) => [t, m, m / total]);
 }
 const usd = c => "$" + Math.round(c / 100).toLocaleString("ru");
 const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : Math.round(p);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 (async () => {
-  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online, notes, news] = await Promise.all([
+  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online, notes, news, gj] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
     load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []}), load("online.json", {}),
-    load("./notes.json", {}), load("news.json", {games: {}})]);
+    load("./notes.json", {}), load("news.json", {games: {}}), load("./genres.json", {genres: {}})]);
+  Object.entries(gj.genres || {}).forEach(([g, d]) => { TITLES[g] = d.title; d.tags.forEach(t => GENRE[t] = g); });
 
   const games = lib?.games || [];
   const byId = Object.fromEntries(games.map(g => [g.appid, g]));
@@ -541,7 +563,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("#facts").innerHTML = facts.join("");
   const paid = games.filter(g => M(g.appid).price), value = paid.reduce((s, g) => s + M(g.appid).price, 0);
   const idle = paid.filter(g => !g.minutes).reduce((s, g) => s + M(g.appid).price, 0);
-  if (value) $("#value").innerHTML = `Полка стоит <b>${usd(value)}</b> по сегодняшним ценам Steam без скидок, из них <b>${usd(idle)}</b> лежит в играх, которые ты ни разу не запускал. Это цена магазина, а не сколько ты заплатил: этого Steam не отдаёт.`;
+  if (value) $("#value").innerHTML = `Полка стоит <b>${usd(value)}</b> без скидок, из них <b>${usd(idle)}</b> лежит в играх, которые ты ни разу не запускал. <small title="Steam не отдаёт, сколько ты заплатил на самом деле">По ценам магазина.</small>`;
 
   // activity
   const days = Object.keys(daily).sort();
@@ -560,7 +582,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const months = {}; days.forEach(d => { const k = d.slice(0, 7); months[k] = (months[k] || 0) + perDay[d]; });
     const mk = Object.keys(months).slice(-12), mm = Math.max(...mk.map(k => months[k]));
     $("#act").innerHTML = `<div class="heat-wrap"><div class="heat" role="img" aria-label="Активность за год">${cells.join("")}</div></div>
-      <div class="months">${mk.map(k => `<div style="height:${Math.max(3, months[k] / mm * 100)}%" title="${hrs(months[k])} ч"><span>${new Date(k + "-15").toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>`;
+      ${mk.length < 3 ? "" : `<div class="months">${mk.map(k => `<div style="height:${Math.max(3, months[k] / mm * 100)}%" title="${hrs(months[k])} ч"><span>${new Date(k + "-15").toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>`}`;
     $("#act-sub").textContent = `За время наблюдения: ${hrs(Object.values(perDay).reduce((a, b) => a + b, 0))} ч в ${days.length} ${plural(days.length, "день", "дня", "дней")}. Квадрат — день, ярче — дольше.`;
   }
   const nowCard = g => `<a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
@@ -569,6 +591,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const nextList = games.filter(g => N(g.appid).status === "next").slice(0, 3);
   if (nowList.length || nextList.length) $("#nowbox").innerHTML = `<div class="nowp">${[...nowList, ...nextList].map(nowCard).join("")}</div>`;
   const nl = Object.entries(news.games || {}).filter(([id, n]) => byId[id] && n.items.length).sort((a, b) => b[1].items[0].date - a[1].items[0].date);
+  $("#newscount").textContent = nl.length ? `${nl.length} ${plural(nl.length, "игра", "игры", "игр")} с новостями` : "новостей нет";
   $("#newsbox").innerHTML = nl.length ? `<ul class="news">${nl.slice(0, 8).map(([id, n]) => `<li><header><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><b>${esc(byId[id].name)}</b>
       <span>${n.count >= 10 ? "10+" : n.count} ${plural(n.count, "пост", "поста", "постов")}</span></header>
       ${n.items.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)} <small>· ${date(x.date)}</small></a>`).join("")}</li>`).join("")}</ul>`
@@ -592,13 +615,16 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     `<li><a href="${store(g.appid)}" target="_blank" rel="noopener">${esc(g.name)}</a>: ${left ? `осталось ${left} ${plural(left, "день", "дня", "дней")}` : "последний день"}, наиграно ${g.minutes} мин из 120</li>`).join("")}</ul>
     <small>Правило Steam: 14 дней с покупки и меньше 2 часов игры. Дату покупки трекер видит с точностью до суток, поэтому срок посчитан с запасом. Вернуть: <a href="https://help.steampowered.com/" target="_blank" rel="noopener">help.steampowered.com</a>, <a href="https://store.steampowered.com/steam_refunds/" target="_blank" rel="noopener">правила</a>.</small></div>`;
 
-  // genre DNA
+  // genre DNA: hours split across each game's genres
   const parts = dnaOf(games, M);
   if (parts.length) {
-    const lead = parts[0][0];
-    $("#dnabox").innerHTML = `<div class="title-badge">${esc(TITLES[lead] || "Универсал")}</div>
-      <div class="dna" role="img" aria-label="Доли жанров по часам">${parts.map(([t, p], i) => `<i style="width:${p * 100}%;background:${DNA_COLORS[Math.min(i, 6)]}" title="${esc(t)} ${Math.round(p * 100)}%"></i>`).join("")}</div>
-      <div class="legend">${parts.map(([t, p], i) => `<span style="--c:${DNA_COLORS[Math.min(i, 6)]}"><b>${esc(t)}</b> ${Math.round(p * 100)}%</span>`).join("")}</div>`;
+    const mx = parts[0][1];
+    const bar = ([t, m, p]) => `<li><span class="g">${esc(t)}</span><span class="b"><i style="width:${Math.max(1, m / mx * 100)}%"></i></span><span class="h">${hrs(m)} ч</span><span class="p">${pctTxt(p * 100)}%</span></li>`;
+    const top = parts.slice(0, 12), rest = parts.slice(12);
+    $("#dnabox").innerHTML = `<div class="title-badge">${esc(TITLES[parts[0][0]] || "Универсал")}</div>
+      <p class="sub">${parts.length} ${plural(parts.length, "жанр", "жанра", "жанров")}. Часы игры делятся между её жанрами, первые теги Steam весят больше.</p>
+      <ul class="genres">${top.map(bar).join("")}</ul>
+      ${rest.length ? `<details class="more-g"><summary>Ещё ${rest.length} ${plural(rest.length, "жанр", "жанра", "жанров")}</summary><ul class="genres">${rest.map(bar).join("")}</ul></details>` : ""}`;
   } else $("#dnabox").innerHTML = `<div class="empty">Жанры появятся вместе с библиотекой.</div>`;
 
   // streaks and records
@@ -725,7 +751,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fl = fr.friends || [];
   if (!fl.length) $("#frbox").innerHTML = `<div class="empty">${games.length ? "Друзья появятся после ближайшего сбора. Видны только друзья с открытой информацией об играх." : noLib}</div>`;
   else {
-    $("#fr-sub").textContent = `${fl.length} ${plural(fl.length, "друг", "друга", "друзей")} с открытой библиотекой и общими играми. Показываются только общие игры, без чужих часов.`;
+    $("#fr-sub").textContent = `${fl.length} ${plural(fl.length, "друг", "друга", "друзей")} с открытой библиотекой и общими играми.`;
     const who = {}; fl.forEach(f => f.common.forEach(id => (who[id] = who[id] || []).push(f)));
     const coop = Object.entries(who).filter(([id]) => M(id).coop && byId[id]).sort((a, b) => b[1].length - a[1].length).slice(0, 12);
     $("#frbox").innerHTML = `<div class="friends">${fl.slice(0, 40).map(f => `<a class="friend" href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.avatar)}" alt="" loading="lazy">${esc(f.name)}<small>${f.common.length} ${plural(f.common.length, "общая", "общих", "общих")}</small></a>`).join("")}</div>
@@ -763,7 +789,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
   if (onIds.length) {
     const days = new Set(Object.values(online).flat().map(x => x[0])).size;
-    $("#on-sub").textContent = `${onIds.length} ${plural(onIds.length, "сетевая игра", "сетевые игры", "сетевых игр")}, ${days} ${plural(days, "замер", "замера", "замеров")}. Замер раз в сутки около 03:00 МСК, это не дневной пик. Рост и падение считаются к замеру месяц назад, когда он накопится.`;
+    $("#on-sub").textContent = `${onIds.length} ${plural(onIds.length, "сетевая игра", "сетевые игры", "сетевых игр")}, ${days} ${plural(days, "замер", "замера", "замеров")}. Замер раз в сутки ночью, рост — к замеру месяц назад.`;
   }
   $("#onsort").onchange = () => onPager.reset();
   toggleGroup($("#onf"), f => { onf = f; onPager.reset(); });
@@ -784,12 +810,12 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const topH = Object.entries(hGame).sort((a, b) => b[1] - a[1]).slice(0, 5);
     const hTotal = Object.values(hGame).reduce((a, b) => a + b, 0);
     const yearGames = Object.keys({...perGame, ...hGame}).map(id => ({appid: id, minutes: hGame[id] || perGame[id] * 30}));
-    const yd = dnaOf(yearGames, M, 4);
+    const yd = dnaOf(yearGames, M);
     const doneY = games.filter(g => N(g.appid).status === "done" && String(N(g.appid).done || "").startsWith(y)).sort((a, b) => N(b.appid).done.localeCompare(N(a.appid).done));
     $("#wrapbox").innerHTML = `<div class="wrapped"><div>
         <div class="big">${ua.length.toLocaleString("ru")}</div><p class="sub">${plural(ua.length, "ачивка", "ачивки", "ачивок")} за ${y} год${hTotal ? `, ${hrs(hTotal)} ч в играх с начала трекинга` : ""}</p>
         <div class="months" style="height:110px;margin:0 0 30px">${months.map((n, i) => `<div style="height:${Math.max(2, n / mm * 100)}%" title="${n}"><span>${new Date(y, i, 15).toLocaleDateString("ru", {month: "short"})}</span></div>`).join("")}</div>
-        ${yd.length && yd[0][0] !== "другое" ? `<p class="sub" style="margin-top:34px">Жанр года: <b style="color:var(--paper)">${esc(yd[0][0])}</b>. Титул: ${esc(TITLES[yd[0][0]] || "универсал")}</p>` : ""}
+        ${yd.length ? `<p class="sub" style="margin-top:34px">Жанр года: <b style="color:var(--paper)">${esc(yd[0][0])}</b>. Титул: ${esc(TITLES[yd[0][0]] || "универсал")}</p>` : ""}
       </div><div>
         ${topH.length ? `<h3>Больше всего играл</h3><ul class="list">${topH.map(([id, m]) => row(byId[id] || {appid: id, name: id}, `${hrs(m)} ч`, "")).join("")}</ul>` : ""}
         ${doneY.length ? `<h3 style="margin:${topH.length ? "20px" : "0"} 0 6px">Пройдено за год</h3><ul class="list">${doneY.map(g => row(g, N(g.appid).rating ? `${N(g.appid).rating}/10` : "", esc(N(g.appid).note || new Date(N(g.appid).done).toLocaleDateString("ru", {day: "numeric", month: "long"})))).join("")}</ul>` : ""}
@@ -804,7 +830,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // wishlist
   const wi = wl.items;
   const fmt = c => "$" + (c / 100).toFixed(2);
-  $("#wl-sub").textContent = wi.length ? `${wi.length} ${plural(wi.length, "игра", "игры", "игр")}, цены в регионе ${wl.country || "US"}. Сейчас со скидкой ${onSale}. Историю цен трекер копит сам с ${Object.values(wl.history || {}).flat().map(h => h[0]).sort()[0] ? new Date(Object.values(wl.history).flat().map(h => h[0]).sort()[0]).toLocaleDateString("ru") : "сегодня"}.` : "";
+  $("#wl-sub").textContent = wi.length ? `${wi.length} ${plural(wi.length, "игра", "игры", "игр")}, цены в регионе ${wl.country || "US"}. Со скидкой ${onSale}, история цен с ${Object.values(wl.history || {}).flat().map(h => h[0]).sort()[0] ? new Date(Object.values(wl.history).flat().map(h => h[0]).sort()[0]).toLocaleDateString("ru") : "сегодня"}.` : "";
   // release radar: wishlist games coming within 90 days, plus fresh releases
   const relTxt = r => {
     if (!r.date) return r.text || "дата не объявлена";
@@ -820,7 +846,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fresh = wl.items.filter(i => i.release?.out && (todayD - new Date(i.release.out)) / 864e5 <= 30);
   const unreleased = wl.items.filter(i => i.release?.soon).length;
   const chip = (i, t) => `<li><a href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>${esc(i.name)} <b>${t}</b></a></li>`;
-  if (unreleased || fresh.length) $("#soonbox").innerHTML = `<h3>Скоро выходит</h3><p class="sub">${unreleased} ${plural(unreleased, "игра", "игры", "игр")} из вишлиста ещё не вышли. Ближайшие 90 дней — ниже. Переносы и выход трекер ловит сам, сверяя даты каждую ночь.</p>
+  if (unreleased || fresh.length) $("#soonbox").innerHTML = `<h3>Скоро выходит</h3><p class="sub">${unreleased} ${plural(unreleased, "игра", "игры", "игр")} из вишлиста ещё не вышли, ниже ближайшие 90 дней.</p>
     ${soon.length || fresh.length ? `<ul class="soon">${fresh.map(i => chip(i, "вышла!")).join("")}${soon.map(i => chip(i, relTxt(i.release))).join("")}</ul>` : `<p class="sub">В ближайшие 90 дней ничего не выходит.</p>`}`;
   let wsale = false, wlow = false;
   const wPager = pager($("#wlmore"), 24, n => {
@@ -846,14 +872,15 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!wi.length) $("#wlbox").innerHTML = `<div class="empty">Вишлист пуст или скрыт настройками приватности.</div>`; else wPager.reset();
 
   // what to play: wheel of 12 candidates, well reviewed ones first
-  const tags = {}; games.forEach(g => (M(g.appid).tags || []).forEach(t => tags[t] = (tags[t] || 0) + 1));
-  $("#ptag").innerHTML += Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([t, c]) => `<option>${esc(t)}</option>`).join("");
+  const gOf = id => genresOf(M(id)).map(x => x[0]);
+  const tags = {}; games.forEach(g => gOf(g.appid).forEach(t => tags[t] = (tags[t] || 0) + 1));
+  $("#ptag").innerHTML += Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([t, c]) => `<option value="${esc(t)}">${esc(t)} (${c})</option>`).join("");
   let pf = "never", hits = false, turn = 0, wheelSet = [];
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const buildWheel = () => {
     if (!games.length) { $("#pickbox").innerHTML = noLib; return; }
     const t = $("#ptag").value;
-    const pool = games.filter(g => !["done", "dropped"].includes(N(g.appid).status) && (pf === "any" || (pf === "never" ? !g.minutes : g.minutes < 120)) && (!t || (M(g.appid).tags || []).includes(t))
+    const pool = games.filter(g => !["done", "dropped"].includes(N(g.appid).status) && (pf === "any" || (pf === "never" ? !g.minutes : g.minutes < 120)) && (!t || gOf(g.appid).includes(t))
       && (!hits || (M(g.appid).review || 0) >= 90));
     if (!pool.length) { $("#pickbox").innerHTML = `<div class="empty">Под эти фильтры ничего нет. Убери жанр, «хиты» или выбери «Любая».</div>`; return; }
     // weight by reviews: 90%+ games land on the wheel far more often

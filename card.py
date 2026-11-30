@@ -12,10 +12,8 @@ W, H = 1200, 630
 INK, SHELF, PAPER, DIM, AMBER, TEAL = "#1d1a2b", "#272338", "#ece6d6", "#a59fb6", "#ffb347", "#5ec8b8"
 DNA_COLORS = ["#ffb347", "#5ec8b8", "#ff7a90", "#9d8cff", "#e6d36a", "#7fb4ff", "#5a536e"]
 
-# tags that describe a store page, not a genre
-SKIP = {"Бесплатная игра", "Для нескольких игроков", "Одиночная игра", "Для одного игрока", "Кооператив", "Инди",
-        "Ранний доступ", "Казуальная игра", "Отличный саундтрек", "Атмосфера", "Сюжет",
-        "Классика", "Популярная", "Сетевой кооператив", "Мультиплеер", "PvP", "PvE"}
+# Steam tag -> genre, shared with the page
+GENRE = {t: g for g, d in json.loads((ROOT / "genres.json").read_text(encoding="utf-8"))["genres"].items() for t in d["tags"]}
 
 
 def font(name, size, weight):
@@ -24,19 +22,22 @@ def font(name, size, weight):
     return f
 
 
-def main_tag(meta):
-    for t in meta.get("tags") or []:
-        if t not in SKIP:
-            return t
-    return None
+def genres_of(meta):
+    """Genres of one game, weights sum to 1; earlier Steam tags weigh more."""
+    w = {}
+    for i, t in enumerate(meta.get("tags") or []):
+        if t in GENRE:
+            w[GENRE[t]] = w.get(GENRE[t], 0) + 1 / (i + 1)
+    s = sum(w.values())
+    return {g: v / s for g, v in w.items()}
 
 
 def dna(games, meta, top=6):
     hours = {}
     for g in games:
-        t = main_tag(meta.get(str(g["appid"]), {}))
-        if t and g["minutes"]:
-            hours[t] = hours.get(t, 0) + g["minutes"]
+        if g["minutes"]:
+            for t, w in genres_of(meta.get(str(g["appid"]), {})).items():
+                hours[t] = hours.get(t, 0) + g["minutes"] * w
     total = sum(hours.values()) or 1
     ranked = sorted(hours.items(), key=lambda x: -x[1])
     parts = [(t, m / total) for t, m in ranked[:top]]

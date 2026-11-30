@@ -175,6 +175,15 @@ left = sorted(x.stem for x in snap_dir.glob("*.json"))
 check("snapshots trimmed to the last 7", len(left) == 7 and left[-1] > "2000")
 check("daily delta recorded", sum(v.get("10", 0) for v in daily.values()) == 60)
 
+# genres: weights sum to 1, earlier tags weigh more, no genre tags -> nothing
+import card
+gw = card.genres_of({"tags": ["Для одного игрока", "Шутер", "Ролевая игра", "Шутер от первого лица"]})
+check("genre weights sum to 1", abs(sum(gw.values()) - 1) < 1e-9)
+check("synonym tags merge, first tag leads", set(gw) == {"Шутер", "Ролевая игра"} and gw["Шутер"] > gw["Ролевая игра"])
+check("no genre tags, no genres", card.genres_of({"tags": ["Инди"]}) == {} and card.genres_of({}) == {})
+dn = card.dna([{"appid": 1, "minutes": 600}, {"appid": 2, "minutes": 0}], {"1": {"tags": ["Гонки", "Спорт"]}})
+check("dna shares sum to 1", abs(sum(p for _, p in dn) - 1) < 1e-9 and dn[0][0] == "Гонки")
+
 shutil.rmtree(tmp)
 print("\nall good" if not fails else f"\n{fails} failed")
 sys.exit(1 if fails else 0)

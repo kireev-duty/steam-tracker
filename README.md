@@ -10,7 +10,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 - **Screenshots** — public profile screenshots plus local ones added with `add_screens.py`
 - **Wishlist** — current US prices and discounts, price history and "best price seen" flags
 - **Library value** — what the shelf costs at today's US prices, and how much of it was never launched
-- **Genre DNA, streaks and records** — hours by genre with a title for the lead one, play streaks, first achievement, busiest days
+- **Genres, streaks and records** (Year tab) — hours split across ~30 genres (Steam tags mapped in `genres.json`, earlier tags weigh more) with a title for the lead one, play streaks, first achievement, busiest days
 - **Hunt for 100%** — games one to three achievements away from perfect, plus the most common ones still locked
 - **Friends** — friends with public libraries, shared games and co-op games to play together (only shared appids are stored)
 - **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`, also the link preview)
@@ -19,7 +19,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 - **While you were away** — official announcements and patches posted since you last launched a game
 - **Release radar** — wishlist games coming out within 90 days, plus "released" and "delayed" flags caught night by night
 - **Multiplayer pulse** — current player counts for your multiplayer games, a sparkline and the change over a month
-- **What to play** — a spin wheel of 12 backlog games, well reviewed ones first, plus "buy first" picks from the wishlist matched to your genres and a budget basket that fits the best set into $10–100 (pin the games you want for sure)
+- **What to play** — a spin wheel of 12 backlog games, well reviewed ones first,; "buy first" picks matched to your genres and a budget basket that fits the best set into $10–100 (pin the games you want for sure) live under Wishlist
 
 ## How it works
 
