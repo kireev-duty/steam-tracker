@@ -75,6 +75,12 @@ input[type=search],select{background:var(--shelf);border:1px solid var(--line);b
 .months{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:26px}
 .months div{flex:1;min-width:14px;background:var(--amber);border-radius:4px 4px 0 0;position:relative}
 .months div span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:.7rem;color:var(--dim);white-space:nowrap}
+.rh{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px 40px;margin-bottom:34px}
+.rh h3{margin-bottom:0}
+.rh .months{height:120px;margin-bottom:28px}
+.months.dense{gap:3px}.months.dense div{min-width:5px;border-radius:3px 3px 0 0}
+.months.teal div{background:var(--teal)}
+@media (max-width:700px){.rh{grid-template-columns:minmax(0,1fr)}}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:36px}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -155,6 +161,7 @@ a.btn{text-decoration:none;display:inline-block}
 .genres li:nth-child(n+4) .b i{background:color-mix(in srgb,var(--amber) 55%,var(--shelf2))}
 .genres .h,.genres .p{color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
 .more-g{margin-top:10px}.more-g summary{color:var(--dim);cursor:pointer;font-size:.9rem}
+.genres.flat li .b i{background:var(--amber)}
 @media (max-width:560px){.genres li{grid-template-columns:10.5em 1fr 3em;gap:8px}.genres .h{display:none}}
 #shotgame{max-width:100%}
 .title-badge{font:700 clamp(1.1rem,2.4vw,1.5rem) Unbounded;color:var(--amber)}
@@ -311,6 +318,12 @@ footer code{color:var(--paper)}
     <h2>Когда играл</h2>
     <p class="sub" id="act-sub">Квадрат — день, ярче — дольше.</p>
     <div id="act"></div>
+  </section>
+
+  <section id="rhythm" data-tab="home">
+    <h2>Ритм</h2>
+    <p class="sub" id="rh-sub"></p>
+    <div id="rhbox"></div>
   </section>
 
   <section id="library" data-tab="library">
@@ -799,6 +812,52 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   if (!playDays.length && games.length) recs.unshift(["скоро", "серии по дням считаются из ежедневных срезов, первые появятся после ночного сбора"]);
   $("#recs").innerHTML = recs.map(([b, t]) => `<div class="rec"><b>${b}</b><span>${t}</span></div>`).join("") || `<div class="empty">Рекорды появятся с данными.</div>`;
 
+  // rhythm: when you play, read from achievement unlock times (local clock). Unlocks count as play-hours,
+  // one per game per clock hour, so fifty achievements popping in the same minute count once
+  const bars = (vals, label, tip) => { const mx = Math.max(1, ...vals);
+    return vals.map((v, i) => `<div style="height:${Math.max(2, v / mx * 100)}%" title="${tip(v, i)}">${label(i) ? `<span>${label(i)}</span>` : ""}</div>`).join(""); };
+  if (!unlocks.length) {
+    $("#rh-sub").textContent = "";
+    $("#rhbox").innerHTML = `<div class="empty">Ритм посчитается по датам ачивок, когда они появятся.</div>`;
+  } else {
+    const seen = new Set(), hours = Array(24).fill(0), wdays = Array(7).fill(0), byY = {}, firstOf = {};
+    unlocks.forEach(x => {
+      const d = new Date(x.time * 1000), y = d.getFullYear();
+      (byY[y] ||= {a: 0, g: 0}).a++;
+      if (!firstOf[x.appid] || x.time < firstOf[x.appid]) firstOf[x.appid] = x.time;
+      const k = `${x.appid} ${y}-${d.getMonth()}-${d.getDate()} ${d.getHours()}`;
+      if (seen.has(k)) return;
+      seen.add(k); hours[d.getHours()]++; wdays[(d.getDay() + 6) % 7]++;
+    });
+    Object.values(firstOf).forEach(t => byY[new Date(t * 1000).getFullYear()].g++);
+    const ys = Object.keys(byY).map(Number), yr = [];
+    for (let y = Math.min(...ys); y <= Math.max(...ys); y++) yr.push([y, byY[y] || {a: 0, g: 0}]);
+    const ph = seen.size, share = (a, b) => hours.slice(a, b).reduce((s, v) => s + v, 0) / ph;
+    const slots = [["Жаворонок", share(5, 12), "утром"], ["Дневной игрок", share(12, 18), "днём"], ["Вечерний игрок", share(18, 24), "вечером"]];
+    const night = share(0, 5);
+    const [who, whoShare, when] = night >= 0.15 ? ["Сова", night, "после полуночи"] : slots.reduce((a, b) => b[1] > a[1] ? b : a);
+    const peak = hours.indexOf(Math.max(...hours)), favD = wdays.indexOf(Math.max(...wdays));
+    const WD = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"], WDF = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"];
+    const [gy, {g: gv}] = yr.reduce((a, b) => b[1].g > a[1].g ? b : a);
+    const weekend = (wdays[5] + wdays[6]) / ph;
+    const hTip = (v, i) => `${i}:00–${i + 1}:00 — ${v} ${plural(v, "игровой час", "игровых часа", "игровых часов")}`;
+    $("#rh-sub").textContent = `По времени открытия ачивок с ${yr[0][0]} года: ${ph.toLocaleString("ru")} ${plural(ph, "игровой час", "игровых часа", "игровых часов")} (час, в который открылась хотя бы одна ачивка в игре). Время местное.`;
+    $("#rhbox").innerHTML = `<div class="title-badge">${who}</div>
+      <p class="sub">${Math.round(whoShare * 100)}% игровых часов ${when}, ${Math.round(weekend * 100)}% — на выходных.</p>
+      <div class="rh">
+        <div><h3>Время суток</h3><div class="months dense" role="img" aria-label="Игровые часы по времени суток">${bars(hours, i => i % 6 ? "" : `${i}:00`, hTip)}</div></div>
+        <div><h3>Дни недели</h3><div class="months" role="img" aria-label="Игровые часы по дням недели">${bars(wdays, i => WD[i], (v, i) => `${WDF[i]}: ${v}`)}</div></div>
+        <div><h3>Ачивки по годам</h3><div class="months" role="img" aria-label="Ачивки по годам">${bars(yr.map(y => y[1].a), i => `'${String(yr[i][0]).slice(2)}`, (v, i) => `${yr[i][0]}: ${v} ${plural(v, "ачивка", "ачивки", "ачивок")}`)}</div></div>
+        <div><h3>Новые игры по годам</h3><div class="months teal" role="img" aria-label="Новые игры по годам">${bars(yr.map(y => y[1].g), i => `'${String(yr[i][0]).slice(2)}`, (v, i) => `${yr[i][0]}: ${v} ${plural(v, "новая игра", "новые игры", "новых игр")}`)}</div></div>
+      </div>
+      <div class="recs">${[
+        [`${peak}:00–${peak + 1}:00`, "самый игровой час"],
+        [WDF[favD], `любимый день: ${Math.round(wdays[favD] / ph * 100)}% игровых часов`],
+        [`${gv} ${plural(gv, "игра", "игры", "игр")}`, `начато в ${gy}: больше, чем в любой другой год`],
+        [Object.keys(firstOf).length, `${plural(Object.keys(firstOf).length, "игра", "игры", "игр")} с хотя бы одной ачивкой`],
+      ].map(([b, t]) => `<div class="rec"><b>${b}</b><span>${t}</span></div>`).join("")}</div>`;
+  }
+
   // library
   const achPct = id => { const a = ach[id]; return a && a.total ? a.got / a.total : -1; };
   // filters survive a reload
@@ -965,7 +1024,38 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     const fresh = all.filter(x => x.time).sort((a, b) => b.time - a.time).slice(0, 12);
     const progress = Object.entries(ach).filter(([, a]) => a.total && a.got && a.got < a.total)
       .sort((a, b) => b[1].got / b[1].total - a[1].got / a[1].total).slice(0, 8);
-    $("#achbox").innerHTML = `<h3>Самые редкие</h3><div class="rare">${rare.map(card).join("")}</div>
+    // deeper numbers: completion, rarity spread, the hardest 100%s, completion by genre
+    const begun = Object.entries(ach).filter(([, a]) => a.total && a.got);
+    const avg = begun.length ? begun.reduce((s, [, a]) => s + a.got / a.total, 0) / begun.length : 0;
+    const pcts = all.filter(x => x.pct != null).map(x => x.pct).sort((a, b) => a - b);
+    const med = pcts.length ? pcts[pcts.length >> 1] : null;
+    const gli = (t, w, mid, right) => `<li><span class="g">${t}</span><span class="b"><i style="width:${Math.max(1, w)}%"></i></span><span class="h">${mid}</span><span class="p">${right}</span></li>`;
+    const bk = [["реже 1%", 0, 1], ["1–5%", 1, 5], ["5–20%", 5, 20], ["20–50%", 20, 50], ["50% и чаще", 50, 101]]
+      .map(([t, lo, hi]) => [t, pcts.filter(p => p >= lo && p < hi).length]);
+    const bmx = Math.max(1, ...bk.map(b => b[1]));
+    const hard = Object.entries(ach).filter(([id, a]) => a.total && a.got === a.total && byId[id] && a.list?.some(x => x.pct != null))
+      .map(([id, a]) => [id, a, Math.min(...a.list.filter(x => x.pct != null).map(x => x.pct))]).sort((a, b) => a[2] - b[2]).slice(0, 6);
+    const gc = {};
+    begun.forEach(([id, a]) => genresOf(M(id)).forEach(([g, w]) => { if (w < 0.2) return;
+      const c = gc[g] ||= {got: 0, total: 0, n: 0}; c.got += a.got; c.total += a.total; c.n++; }));
+    const gl = Object.entries(gc).filter(([, c]) => c.n >= 3).sort((a, b) => b[1].got / b[1].total - a[1].got / a[1].total);
+    const gRow = ([g, c]) => gli(esc(g), c.got / c.total * 100, `${c.n} ${plural(c.n, "игра", "игры", "игр")}`, pctOf(c.got, c.total));
+    const statsHtml = `<div class="recs">${[
+        [got.toLocaleString("ru"), `${plural(got, "ачивка открыта", "ачивки открыто", "ачивок открыто")}`],
+        [`${Math.round(avg * 100)}%`, `в среднем пройдено в ${begun.length} ${plural(begun.length, "начатой игре", "начатых играх", "начатых играх")}`],
+        [perfect, `${plural(perfect, "игра", "игры", "игр")} на 100%`],
+        ...(med != null ? [[`${pctTxt(med)}%`, "медианная редкость открытых: у половины доля игроков ещё меньше"]] : []),
+      ].map(([b, t]) => `<div class="rec"><b>${b}</b><span>${t}</span></div>`).join("")}</div>
+      <div class="cols">
+        <div><h3>Редкость открытых</h3><p class="sub">Сколько игроков Steam тоже получили ачивку.</p>
+          <ul class="genres flat">${bk.map(([t, n]) => gli(t, n / bmx * 100, n.toLocaleString("ru"), `${pctTxt(n / (pcts.length || 1) * 100)}%`)).join("")}</ul></div>
+        ${hard.length ? `<div><h3>Самые трудные 100%</h3><p class="sub">По самой редкой ачивке игры: столько игроков максимум прошли её целиком.</p><ul class="list">${hard.map(([id, a, p]) =>
+          `<li data-ach="${id}"><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(byId[id].name)}</b><small>${a.total} ${plural(a.total, "ачивка", "ачивки", "ачивок")}</small></span><span class="n" title="Самая редкая ачивка есть у ${pctTxt(p)}% игроков">≤${pctTxt(p)}%</span></li>`).join("")}</ul></div>` : ""}
+      </div>
+      ${gl.length ? `<h3 style="margin-top:36px">Прохождение по жанрам</h3><p class="sub">Доля открытых ачивок в начатых играх жанра.</p>
+        <ul class="genres flat">${gl.slice(0, 10).map(gRow).join("")}</ul>
+        ${gl.length > 10 ? `<details class="more-g"><summary>Ещё ${gl.length - 10} ${plural(gl.length - 10, "жанр", "жанра", "жанров")}</summary><ul class="genres flat">${gl.slice(10).map(gRow).join("")}</ul></details>` : ""}` : ""}`;
+    $("#achbox").innerHTML = `${statsHtml}<h3 style="margin-top:44px">Самые редкие</h3><div class="rare">${rare.map(card).join("")}</div>
       <div class="cols"><div><h3>Свежие</h3><div class="rare" style="grid-template-columns:1fr">${fresh.slice(0, 6).map(card).join("")}</div></div>
       <div><h3>Почти добил</h3><ul class="list">${progress.map(([id, a]) => {
         const g = byId[id] || {appid: id, name: id};
