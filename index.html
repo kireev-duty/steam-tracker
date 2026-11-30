@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Полка bratosabra</title>
 <meta name="description" content="Библиотека Steam bratosabra: часы, ачивки, значки, вишлист и что сыграть дальше. Обновляется каждый день.">
@@ -376,7 +377,7 @@ footer code{color:var(--paper)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const CDN = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/";
-const header = (id, m) => (m && m.capsule) || `${CDN}${id}/header.jpg`;
+const header = (id, m) => esc((m && m.capsule) || `${CDN}${id}/header.jpg`);
 const hrs = m => { const h = m / 60; return h >= 100 ? Math.round(h).toLocaleString("ru") : h >= 10 ? h.toFixed(0) : h.toFixed(1).replace(".", ","); };
 const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; return n > 10 && n < 20 ? c : d > 1 && d < 5 ? b : d === 1 ? a : c; };
 const hWord = m => { const h = Math.round(m / 60); return plural(h, "час", "часа", "часов"); };
@@ -386,7 +387,7 @@ const ago = t => { if (!t) return "ни разу"; const d = Math.floor((Date.no
   if (d < 365) { const m = Math.floor(d / 30); return `${m} ${plural(m, "месяц", "месяца", "месяцев")} назад`; }
   const y = Math.floor(d / 365); return `${y} ${plural(y, "год", "года", "лет")} назад`; };
 const store = id => `https://store.steampowered.com/app/${id}/`;
-const achIcon = i => !i ? "" : i.startsWith("http") ? i : "https://shared.fastly.steamstatic.com/community_assets/images/apps/" + i;
+const achIcon = i => esc(!i ? "" : i.startsWith("http") ? i : "https://shared.fastly.steamstatic.com/community_assets/images/apps/" + i);
 const imgErr = `onerror="this.onerror=null;this.style.visibility='hidden'"`;
 
 async function load(name, def) {
@@ -707,8 +708,8 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const bl = badges.badges;
   $("#badge-sub").textContent = bl.length ? `${bl.length} ${plural(bl.length, "значок", "значка", "значков")}${bl.filter(b => b.foil).length ? `, из них металлических ${bl.filter(b => b.foil).length}` : ""}.` : "";
   const bPager = pager($("#badgemore"), 24, n => {
-    $("#badgebox").innerHTML = bl.slice(0, n).map(b => `<a class="badge ${b.foil ? "foil" : ""}" href="${b.link}" target="_blank" rel="noopener">
-      <img src="${b.icon}" alt="" loading="lazy" ${imgErr}><b>${esc(b.name)}</b><small>${esc(b.detail)}${b.unlocked ? `<br>${esc(b.unlocked)}` : ""}</small></a>`).join("") || `<div class="empty">Значков нет или страница значков скрыта.</div>`;
+    $("#badgebox").innerHTML = bl.slice(0, n).map(b => `<a class="badge ${b.foil ? "foil" : ""}" href="${esc(b.link)}" target="_blank" rel="noopener">
+      <img src="${esc(b.icon)}" alt="" loading="lazy" ${imgErr}><b>${esc(b.name)}</b><small>${esc(b.detail)}${b.unlocked ? `<br>${esc(b.unlocked)}` : ""}</small></a>`).join("") || `<div class="empty">Значков нет или страница значков скрыта.</div>`;
     $("#badgemore").hidden = bl.length <= n;
   });
   $("#badgemore").textContent = "Показать ещё"; bPager.reset();
@@ -845,18 +846,18 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     .sort((a, b) => a.release.date - b.release.date);
   const fresh = wl.items.filter(i => i.release?.out && (todayD - new Date(i.release.out)) / 864e5 <= 30);
   const unreleased = wl.items.filter(i => i.release?.soon).length;
-  const chip = (i, t) => `<li><a href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>${esc(i.name)} <b>${t}</b></a></li>`;
+  const chip = (i, t) => `<li><a href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule ? esc(i.capsule) : header(i.appid)}" alt="" loading="lazy" ${imgErr}>${esc(i.name)} <b>${t}</b></a></li>`;
   if (unreleased || fresh.length) $("#soonbox").innerHTML = `<h3>Скоро выходит</h3><p class="sub">${unreleased} ${plural(unreleased, "игра", "игры", "игр")} из вишлиста ещё не вышли, ниже ближайшие 90 дней.</p>
     ${soon.length || fresh.length ? `<ul class="soon">${fresh.map(i => chip(i, "вышла!")).join("")}${soon.map(i => chip(i, relTxt(i.release))).join("")}</ul>` : `<p class="sub">В ближайшие 90 дней ничего не выходит.</p>`}`;
   const added = wi.filter(i => i.added && nowS - i.added < 30 * 86400).sort((a, b) => b.added - a.added).slice(0, 8);
   const priceTxt = p => p ? (p.final ? fmt(p.final) : "бесплатно") : "";
   if (added.length) $("#wladded").innerHTML = `<h3>Недавно добавил</h3><ul class="list" style="margin-bottom:28px;max-width:760px">${added.map(i =>
-    `<li><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(i.name)}</b><small>${ago(i.added)}${i.review ? ` · отзывы ${i.review}%` : ""}</small></span><span class="n">${priceTxt(i.price)}</span></li>`).join("")}</ul>`;
+    `<li><img src="${i.capsule ? esc(i.capsule) : header(i.appid)}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(i.name)}</b><small>${ago(i.added)}${i.review ? ` · отзывы ${i.review}%` : ""}</small></span><span class="n">${priceTxt(i.price)}</span></li>`).join("")}</ul>`;
   // suggestions from the weekly collector; skip what got bought or wishlisted since
   const inWl = new Set(wi.map(i => i.appid));
   const notMine = l => (l || []).filter(r => !byId[r.appid] && !inWl.has(r.appid));
   const sgRow = r => `<li><a class="sg" href="${store(r.appid)}" target="_blank" rel="noopener">
-    <img src="${r.capsule || header(r.appid)}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(r.name)}</b>
+    <img src="${r.capsule ? esc(r.capsule) : header(r.appid)}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(r.name)}</b>
     <small>${esc((r.genre || "").toLowerCase())}, как ${esc(r.like?.name || "")}</small>
     <small>${[priceTxt(r.price), r.reviews ? `${r.reviews.toLocaleString("ru")} обзоров` : "", r.released ? new Date(r.released * 1000).getFullYear() : ""].filter(Boolean).join(" · ")}</small></span>
     <span class="n teal">${r.review}%</span></a></li>`;
@@ -873,7 +874,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     list.sort(sorts[s]);
     $("#wlbox").innerHTML = list.slice(0, n).map(i => {
       const p = i.price;
-      return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>
+      return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule ? esc(i.capsule) : header(i.appid)}" alt="" loading="lazy" ${imgErr}>
       <span class="body"><span class="name">${esc(i.name)}</span>
       <span class="price">${p ? `${p.discount ? `<span class="disc">−${p.discount}%</span><s>${fmt(p.original)}</s>` : ""}<b>${p.final ? fmt(p.final) : "Бесплатно"}</b>` : `<span class="meta">не продаётся</span>`}</span>
       ${i.release?.out ? `<span class="flag">Вышла ${new Date(i.release.out).toLocaleDateString("ru", {day: "numeric", month: "long"})}</span>` : i.release?.moved ? `<span class="flag moved">Перенесли, было: ${relTxt({...i.release, date: i.release.moved.from})}</span>` : i.release?.soon ? `<span class="meta">Выход: ${relTxt(i.release)}</span>` : ""}
@@ -903,7 +904,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     const ts = (i.tags || []).filter(t => !SKIP.has(t)), l = likeOf(ts), like = l && l.o >= 2 ? l.g : null;
     const topTag = [...ts].sort((a, b) => (aff[b] || 0) - (aff[a] || 0))[0];
     const shared = like ? ts.filter(t => (M(like.appid).tags || []).includes(t)).slice(0, 2) : [topTag].filter(Boolean);
-    return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>
+    return `<a class="card" href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule ? esc(i.capsule) : header(i.appid)}" alt="" loading="lazy" ${imgErr}>
       <span class="body"><span class="name">${esc(i.name)}</span>
       <span class="why">${shared.map(t => esc(t.toLowerCase())).join(", ")}${like ? `, как ${esc(like.name)}` : ""}${i.price.discount ? `, −${i.price.discount}%` : ""}</span>
       <span class="meta">${"$" + (i.price.final / 100).toFixed(2)}${i.review ? `, отзывы ${i.review}%` : ""}</span></span></a>`;
