@@ -334,9 +334,6 @@ footer code{color:var(--paper)}
       <select id="lach" aria-label="Ачивки">
         <option value="">Ачивки: любые</option><option value="go">В процессе</option><option value="done">100%</option><option value="none">Без ачивок</option>
       </select>
-      <select id="ltier" aria-label="Тир">
-        <option value="">Тир: любой</option><option>S</option><option>A</option><option>B</option><option>C</option><option>D</option><option value="-">Без тира</option>
-      </select>
       <button class="btn" aria-pressed="false" id="lcoop">Кооп</button>
       <button class="btn" id="lreset" hidden>Сбросить</button>
       <button class="btn primary" id="roll" title="Случайная игра с полки под текущие фильтры: чаще недоигранные, с хорошими отзывами, в твоих жанрах">Во что поиграть?</button>
@@ -805,15 +802,15 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   // library
   const achPct = id => { const a = ach[id]; return a && a.total ? a.got / a.total : -1; };
   // filters survive a reload
-  const LF0 = {f: "all", g: "", a: "", t: "", coop: false};
-  const LF = {...LF0, ...JSON.parse(localStorage.getItem("lib-f") || "{}")};
+  const LF0 = {f: "all", g: "", a: "", coop: false};
+  const {t: _oldTier, ...savedLF} = JSON.parse(localStorage.getItem("lib-f") || "{}");
+  const LF = {...LF0, ...savedLF};
   const inGenre = (id, g) => genresOf(M(id)).some(([x, w]) => x === g && w >= 0.2);
   const libOk = g => {
-    const a = ach[g.appid], t = N(g.appid).tier;
+    const a = ach[g.appid];
     return (LF.f === "all" || (LF.f === "never" ? !g.minutes : g.minutes < 120))
       && (!LF.g || inGenre(g.appid, LF.g)) && (!LF.coop || M(g.appid).coop)
-      && (!LF.a || (LF.a === "none" ? !(a && a.total) : a && a.total && (LF.a === "done" ? a.got === a.total : a.got > 0 && a.got < a.total)))
-      && (!LF.t || (LF.t === "-" ? !TIERS.includes(t) : t === LF.t));
+      && (!LF.a || (LF.a === "none" ? !(a && a.total) : a && a.total && (LF.a === "done" ? a.got === a.total : a.got > 0 && a.got < a.total)));
   };
   const libFiltered = () => games.filter(libOk);
   const libPager = pager($("#libmore"), 40, n => {
@@ -845,14 +842,13 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     .map(([x, c]) => `<option value="${esc(x)}">${esc(x)} (${c})</option>`).join(""));
   const libSync = () => {
     $("#libf").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === LF.f));
-    $("#lgenre").value = LF.g; $("#lach").value = LF.a; $("#ltier").value = LF.t; $("#lcoop").setAttribute("aria-pressed", LF.coop);
+    $("#lgenre").value = LF.g; $("#lach").value = LF.a; $("#lcoop").setAttribute("aria-pressed", LF.coop);
   };
   const libSet = patch => { Object.assign(LF, patch); localStorage.setItem("lib-f", JSON.stringify(LF)); libPager.reset(); };
   $("#q").oninput = $("#sort").onchange = () => libPager.reset();
   toggleGroup($("#libf"), f => libSet({f}));
   $("#lgenre").onchange = e => libSet({g: e.target.value});
   $("#lach").onchange = e => libSet({a: e.target.value});
-  $("#ltier").onchange = e => libSet({t: e.target.value});
   $("#lcoop").onclick = () => { libSet({coop: !LF.coop}); libSync(); };
   $("#lreset").onclick = () => { $("#q").value = ""; libSet({...LF0}); libSync(); };
   if (games.length && !$("#lgenre").querySelector(`option[value="${CSS.escape(LF.g)}"]`)) LF.g = "";

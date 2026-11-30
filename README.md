@@ -4,7 +4,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 
 - **Overview** — total hours, a few headline numbers and the most played games
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
-- **Library** — search, sort and filters (never launched, under 2 hours, genre, achievements in progress / 100% / none, tier, co-op; remembered between visits), achievement progress per game
+- **Library** — search, sort and filters (never launched, under 2 hours, genre, achievements in progress / 100% / none, co-op; remembered between visits), achievement progress per game
 - **What to play tonight** (Library tab) — a random game from the shelf under the current filters, leaning toward barely played, well reviewed and your genres; one click starts it in Steam
 - **Friends** (Library tab) — add a friend by profile link or SteamID: games you both own with co-op or multiplayer, what they play most that you don't have, and your favourites they don't own. Only public libraries show up
 - **Achievements** — every game with achievements, searchable and filterable (in progress, 100%, none yet, with DLC sets). A game opens its full list: unlocked and locked with how to get them, hidden ones behind a spoiler, global %, unlock dates, split into the base game and DLC where the developer uses Steam achievement sets. Below: rarest unlocked, latest unlocks, games close to 100%
