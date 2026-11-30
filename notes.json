@@ -1,5 +1,6 @@
 {
   "240": {"tier":"C","tier_pos":34,"status":"done"},
+  "500": {"tier":"B","tier_pos":70},
   "550": {"tier":"A","tier_pos":9},
   "570": {"tier":"C","tier_pos":0,"status":"dropped"},
   "620": {"tier":"A","tier_pos":14},
@@ -72,6 +73,7 @@
   "265300": {"tier":"D","tier_pos":6},
   "267550": {"tier":"B","tier_pos":54},
   "271590": {"tier":"B","tier_pos":0,"status":"done"},
+  "272470": {"tier":"C","tier_pos":56},
   "274190": {"tier":"B","tier_pos":47},
   "275850": {"tier":"B","tier_pos":41},
   "285500": {"tier":"A","tier_pos":47},
