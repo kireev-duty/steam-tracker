@@ -6,6 +6,7 @@
   "730": {"status":"done","tier":"B","tier_pos":2,"done":"2022-01-30"},
   "8930": {"status":"done","tier":"C","tier_pos":10},
   "10180": {"status":"done","tier":"B","tier_pos":24},
+  "10190": {"tier":"C","tier_pos":35,"status":"done"},
   "20920": {"status":"done","tier":"B","tier_pos":50},
   "35130": {"status":"done","tier":"C","tier_pos":15},
   "35140": {"status":"done","tier":"B","tier_pos":49},
