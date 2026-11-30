@@ -1,6 +1,6 @@
 {
   "570": {"tier":"C","tier_pos":0},
-  "730": {"status":"playing"},
+  "730": {"status":"playing","tier":"A","tier_pos":3},
   "236390": {"tier":"A","tier_pos":1},
   "252950": {"tier":"B","tier_pos":1},
   "271590": {"tier":"B","tier_pos":0},
