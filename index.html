@@ -148,13 +148,6 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 @media (max-width:760px){.pick{grid-template-columns:1fr}.top .who{display:none}.tree{height:70vh}}
 
 /* dna + records */
-.fold{margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
-.fold>summary{cursor:pointer;font:500 1.05rem Unbounded;color:var(--paper);list-style:none}
-.fold>summary::-webkit-details-marker{display:none}
-.fold>summary::before{content:"▸";display:inline-block;width:1.2em;color:var(--amber);transition:transform .15s}
-.fold[open]>summary::before{transform:rotate(90deg)}
-.fold>summary small{color:var(--dim);font:400 .85rem Onest;margin-left:8px}
-.fold[open]>summary{margin-bottom:12px}
 .genres{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:7px;max-width:760px}
 .genres li{display:grid;grid-template-columns:minmax(9em,13em) 1fr 4.5em 3.5em;gap:12px;align-items:center;font-size:.92rem}
 .genres .g{color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -231,14 +224,6 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .nowp a{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;background:var(--shelf);border-radius:var(--r);padding:10px;text-decoration:none}
 .nowp img{width:120px;height:56px;object-fit:cover;border-radius:var(--r-small)}
 .nowp small{display:block;color:var(--dim);font-size:.82rem}
-.news{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.news li{background:var(--shelf);border-radius:var(--r);padding:12px 14px;min-width:0}
-.news header{display:flex;gap:10px;align-items:center;margin-bottom:6px}
-.news header img{width:64px;height:30px;object-fit:cover;border-radius:4px}
-.news header b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.news header span{color:var(--amber);font-size:.8rem;white-space:nowrap}
-.news a{display:block;color:var(--dim);font-size:.88rem;text-decoration:none;padding:2px 0}
-.news a:hover{color:var(--paper)}
 .soon{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .soon li a{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;text-decoration:none;font-size:.88rem}
 .soon img{width:52px;height:24px;object-fit:cover;border-radius:999px}
@@ -285,16 +270,6 @@ footer code{color:var(--paper)}
     <p class="sub" id="act-sub">Квадрат — день, ярче — дольше.</p>
     <div id="nowbox"></div>
     <div id="act"></div>
-    <details class="fold" id="newsd"><summary>Пока тебя не было <small id="newscount"></small></summary>
-      <p class="sub">Анонсы и патчи в отмеченных и самых наигранных играх после твоего последнего запуска.</p>
-      <div id="newsbox"></div>
-    </details>
-    <details class="fold"><summary>Последние две недели и давно забытые</summary>
-      <div class="cols">
-        <div><h3>Последние две недели</h3><ul class="list" id="recent"></ul></div>
-        <div><h3>Давно не запускал</h3><ul class="list" id="forgot"></ul></div>
-      </div>
-    </details>
   </section>
 
   <section id="library" data-tab="library">
@@ -305,7 +280,7 @@ footer code{color:var(--paper)}
       <select id="sort" aria-label="Сортировка">
         <option value="hours">По часам</option><option value="recent">Недавно запускал</option>
         <option value="name">По названию</option><option value="ach">По ачивкам</option><option value="review">По отзывам</option>
-        <option value="hour">Цена часа</option><option value="new">Новые на полке</option>
+        <option value="new">Новые на полке</option>
       </select>
       <span role="group" aria-label="Фильтр" id="libf">
         <button class="btn" aria-pressed="true" data-f="all">Все</button>
@@ -506,11 +481,11 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 (async () => {
-  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online, notes, news, gj] = await Promise.all([
+  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online, notes, gj] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
     load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []}), load("online.json", {}),
-    load("./notes.json", {}), load("news.json", {games: {}}), load("./genres.json", {genres: {}})]);
+    load("./notes.json", {}), load("./genres.json", {genres: {}})]);
   Object.entries(gj.genres || {}).forEach(([g, d]) => { TITLES[g] = d.title; d.tags.forEach(t => GENRE[t] = g); });
 
   const games = lib?.games || [];
@@ -590,17 +565,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const nowList = games.filter(g => N(g.appid).status === "playing").sort((a, b) => b.last_played - a.last_played).slice(0, 3);
   const nextList = games.filter(g => N(g.appid).status === "next").slice(0, 3);
   if (nowList.length || nextList.length) $("#nowbox").innerHTML = `<div class="nowp">${[...nowList, ...nextList].map(nowCard).join("")}</div>`;
-  const nl = Object.entries(news.games || {}).filter(([id, n]) => byId[id] && n.items.length).sort((a, b) => b[1].items[0].date - a[1].items[0].date);
-  $("#newscount").textContent = nl.length ? `${nl.length} ${plural(nl.length, "игра", "игры", "игр")} с новостями` : "новостей нет";
-  $("#newsbox").innerHTML = nl.length ? `<ul class="news">${nl.slice(0, 8).map(([id, n]) => `<li><header><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><b>${esc(byId[id].name)}</b>
-      <span>${n.count >= 10 ? "10+" : n.count} ${plural(n.count, "пост", "поста", "постов")}</span></header>
-      ${n.items.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)} <small>· ${date(x.date)}</small></a>`).join("")}</li>`).join("")}</ul>`
-    : `<div class="empty">${games.length ? "Новостей с последнего запуска нет, или их ещё не собрали: они подтягиваются ночью." : noLib}</div>`;
   const row = (g, n, s) => `<li><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><small>${s}</small></span><span class="n">${n}</span></li>`;
-  const recent = games.filter(g => g.minutes_2w).sort((a, b) => b.minutes_2w - a.minutes_2w).slice(0, 8);
-  $("#recent").innerHTML = recent.length ? recent.map(g => row(g, `${hrs(g.minutes_2w)} ч`, `всего ${hrs(g.minutes)} ч`)).join("") : `<li class="sub">${games.length ? "Две недели без игр." : "Нет данных."}</li>`;
-  const forgot = games.filter(g => g.minutes >= 300 && g.last_played && Date.now() / 1000 - g.last_played > 180 * 86400)
-    .sort((a, b) => b.minutes - a.minutes).slice(0, 8);
   // refund window: Steam refunds within 14 days of purchase and under 2 hours played
   // (store.steampowered.com/steam_refunds). first_seen is the day the tracker first saw the game,
   // so the purchase may be a day earlier: count one day less to stay safe.
@@ -659,12 +624,9 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!playDays.length && games.length) recs.unshift(["скоро", "серии по дням считаются из ежедневных срезов, первые появятся после ночного сбора"]);
   $("#recs").innerHTML = recs.map(([b, t]) => `<div class="rec"><b>${b}</b><span>${t}</span></div>`).join("") || `<div class="empty">Рекорды появятся с данными.</div>`;
 
-  $("#forgot").innerHTML = forgot.length ? forgot.map(g => row(g, `${hrs(g.minutes)} ч`, ago(g.last_played))).join("") : `<li class="sub">Нет данных.</li>`;
-
   // library
   const achPct = id => { const a = ach[id]; return a && a.total ? a.got / a.total : -1; };
   let lf = "all";
-  const perHour = g => g.minutes >= 60 && M(g.appid).price ? M(g.appid).price / (g.minutes / 60) : Infinity;
   const libPager = pager($("#libmore"), 48, n => {
     if (!games.length) { $("#lib").innerHTML = noLib; return; }
     const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
@@ -672,16 +634,14 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const sorts = {hours: (a, b) => b.minutes - a.minutes, recent: (a, b) => b.last_played - a.last_played,
       name: (a, b) => a.name.localeCompare(b.name), ach: (a, b) => achPct(b.appid) - achPct(a.appid),
       new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || ""),
-      review: (a, b) => (M(b.appid).review ?? -1) - (M(a.appid).review ?? -1),
-      hour: (a, b) => perHour(a) - perHour(b)};
-    if (s === "hour") list = list.filter(g => perHour(g) < Infinity);
+      review: (a, b) => (M(b.appid).review ?? -1) - (M(a.appid).review ?? -1)};
     list.sort(sorts[s]);
     $("#lib").innerHTML = list.slice(0, n).map(g => {
       const a = ach[g.appid], p = a && a.total ? a.got / a.total : null;
       return `<a class="card" href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
         <span class="body"><span class="name">${stChip(g.appid)}${esc(g.name)}</span>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}
-        <span class="meta">${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "не запускал"}${p != null ? `, ачивки ${a.got}/${a.total}` : ""}${perHour(g) < Infinity ? `, ${perHour(g) < 1 ? "<1¢" : "$" + (perHour(g) / 100).toFixed(2)} за час` : M(g.appid).is_free ? ", бесплатная" : ""}${M(g.appid).review ? `, отзывы ${M(g.appid).review}%` : ""}</span></span></a>`;
+        <span class="meta">${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "не запускал"}${p != null ? `, ачивки ${a.got}/${a.total}` : ""}${M(g.appid).is_free ? ", бесплатная" : ""}${M(g.appid).review ? `, отзывы ${M(g.appid).review}%` : ""}</span></span></a>`;
     }).join("") || `<p class="sub">${["playing", "next", "done"].includes(lf) ? "Пока никто не отмечен. Статусы ставятся в файле notes.json, как — в README." : "Ничего не нашлось."}</p>`;
     $("#libmore").hidden = list.length <= n;
   });
@@ -710,14 +670,10 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const todoCard = (x, id) => `<div class="ach"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small class="d">${esc(x.desc || "Описание скрыто")}</small>${id ? `<small>${esc(byId[id]?.name || "")}</small>` : ""}</span>${x.pct != null ? `<span class="pct" style="color:var(--teal)" title="Есть у ${x.pct}% игроков">${pctTxt(x.pct)}%</span>` : ""}</div>`;
     const hunt = Object.entries(ach).filter(([, a]) => a.total && a.got && a.total - a.got <= 3 && (a.todo || []).length)
       .sort((a, b) => (a[1].total - a[1].got) - (b[1].total - b[1].got) || b[1].got - a[1].got).slice(0, 9);
-    const evening = Object.entries(ach).flatMap(([id, a]) => (a.todo || []).map(x => ({...x, id}))).filter(x => x.pct != null)
-      .sort((a, b) => b.pct - a.pct).slice(0, 9);
     $("#achbox").insertAdjacentHTML("beforeend", `<h3 style="margin-top:40px">Охота за 100%</h3>
       <p class="sub">Игры, где до полного прохождения осталось одна–три ачивки.</p>
       ${hunt.length ? `<div class="hunt">${hunt.map(([id, a]) => `<div class="h"><header><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><b>${esc(byId[id]?.name || id)}</b><span>осталось ${a.total - a.got}</span></header>${a.todo.map(x => todoCard(x)).join("")}</div>`).join("")}</div>`
-        : `<div class="empty">Список собирается: недостающие ачивки подтягиваются при следующем сборе.</div>`}
-      <h3 style="margin-top:40px">Ачивки на вечер</h3><p class="sub">Самые частые из тех, что у тебя ещё не получены: их есть у большинства игроков.</p>
-      <div class="rare">${evening.map(x => todoCard(x, x.id)).join("")}</div>`);
+        : `<div class="empty">Список собирается: недостающие ачивки подтягиваются при следующем сборе.</div>`}`);
   }
 
   // badges
