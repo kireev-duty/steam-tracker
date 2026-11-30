@@ -137,14 +137,7 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .low{color:var(--amber);font-size:.8rem}
 
 /* pick */
-.pick{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;background:var(--shelf);border-radius:var(--r-big);padding:22px}
-.pick img{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:var(--r)}
-.pick h3{font-size:clamp(1.3rem,2.6vw,1.9rem);margin-bottom:10px}
-.pick .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
-.tagc{border:1px solid var(--line);border-radius:999px;padding:.1em .7em;font-size:.8rem;color:var(--dim)}
-.pick .acts{display:flex;gap:8px;flex-wrap:wrap}
-.pick .acts a{text-decoration:none}
-@media (max-width:760px){.pick{grid-template-columns:1fr}.top .who{display:none}.tree{height:70vh}}
+@media (max-width:760px){.top .who{display:none}}
 
 /* dna + records */
 .genres{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:7px;max-width:760px}
@@ -164,57 +157,17 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .rec span{color:var(--dim);font-size:.88rem}
 .value{color:var(--dim);margin:10px 0 0;max-width:70ch}
 .value b{color:var(--teal);font-family:Unbounded}
-/* hunt */
-.hunt{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-.hunt .h{background:var(--shelf);border-radius:var(--r);overflow:hidden}
-.hunt .h header{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
-.hunt .h header img{width:92px;height:43px;object-fit:cover;border-radius:var(--r-small)}
-.hunt .h header b{flex:1;font-weight:500;line-height:1.2}
-.hunt .h header span{font:700 .9rem Unbounded;color:var(--amber)}
-.hunt .ach{background:none;border-radius:0}
-.ach small.d{display:block}
-/* friends */
-.friends{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
-.friend{display:flex;gap:8px;align-items:center;background:var(--shelf);border-radius:999px;padding:4px 14px 4px 4px;text-decoration:none;font-size:.9rem}
-.friend img{width:32px;height:32px;border-radius:50%}
-.friend small{color:var(--dim)}
-.avs{display:flex;margin-top:4px}
-.avs img{width:24px;height:24px;border-radius:50%;border:2px solid var(--shelf);margin-left:-6px}
-.avs img:first-child{margin-left:0}
 /* wrapped */
 .wrapped{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .wrapped .big{font:900 clamp(2.4rem,6vw,4rem) Unbounded;color:var(--amber);line-height:1}
 .card-img{width:100%;border-radius:var(--r);display:block;margin-bottom:10px}
 @media (max-width:760px){.wrapped{grid-template-columns:minmax(0,1fr)}}
-/* wheel */
-.spin{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:28px;align-items:center}
-.wheel-box{position:relative;aspect-ratio:1}
-.wheel-box::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:12px solid transparent;border-top:20px solid var(--amber);z-index:2}
-.wheel{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:6px solid var(--shelf2);
-  background:repeating-conic-gradient(var(--shelf) 0 30deg,var(--shelf2) 30deg 60deg);transition:transform 4s cubic-bezier(.15,.85,.2,1)}
-.wheel i{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;margin:-9% 0 0 -9%;border-radius:12px;background:center/cover;
-  box-shadow:0 0 0 2px var(--ink)}
-.wheel-hub{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--amber);
-  border:5px solid var(--ink);z-index:1;cursor:pointer;font:900 .72rem Unbounded;color:var(--ink);display:grid;place-items:center}
-@media (max-width:760px){.spin{grid-template-columns:1fr}}
-.buy .card .why{color:var(--paper);font-size:.85rem}
 /* refund */
 .refund{margin-top:18px;border:1px solid var(--amber);border-radius:var(--r);padding:14px 18px;background:rgba(255,179,71,.07)}
 .refund h3{color:var(--amber);margin-bottom:6px}
 .refund ul{margin:0;padding-left:1.1em}
 .refund li{margin:2px 0}
 .refund small{color:var(--dim)}
-/* online */
-.online{list-style:none;margin:0;padding:0}
-.online li{display:grid;grid-template-columns:92px minmax(0,1fr) 120px 92px;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.online img{width:92px;height:43px;object-fit:cover;border-radius:var(--r-small);background:var(--shelf2)}
-.online .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.online .t small{color:var(--dim)}
-.online svg{width:120px;height:32px;display:block}
-.online .n{text-align:right;font:700 .95rem Unbounded;white-space:nowrap}
-.online .n small{display:block;font:500 .78rem Onest;color:var(--dim)}
-.up{color:var(--teal)}.down{color:var(--rose)}
-.ghost{color:var(--rose);font-size:.78rem}
 /* statuses, news, release radar */
 .st{display:inline-block;font-size:.72rem;font-weight:500;border-radius:999px;padding:.05em .6em;margin-right:6px;vertical-align:1px;background:var(--shelf2);color:var(--dim)}
 .st.playing{background:rgba(94,200,184,.16);color:var(--teal)}.st.next{background:rgba(255,179,71,.14);color:var(--amber)}
@@ -228,16 +181,42 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .soon img{width:52px;height:24px;object-fit:cover;border-radius:999px}
 .soon b{color:var(--amber);font-weight:500}
 .flag{font-size:.8rem;color:var(--teal)}.flag.moved{color:var(--rose)}
-@media (max-width:760px){.online li{grid-template-columns:72px minmax(0,1fr) 84px}.online img{width:72px;height:34px}.online svg{display:none}}
-/* basket */
-.basket{background:var(--shelf);border-radius:var(--r-big);padding:20px;margin-top:14px}
-.basket .total{font:700 1.3rem Unbounded;margin:14px 0 4px}
-.basket .total small{font:500 .9rem Onest;color:var(--dim)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{background:var(--shelf2);border:1px solid var(--line);border-radius:999px;padding:.2em .4em .2em .8em;font-size:.85rem;display:inline-flex;gap:6px;align-items:center}
-.chip button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:1rem;line-height:1;padding:0 .3em}
-.basket input[type=number]{width:7em;background:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.45em 1em}
-.basket input[list]{background:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.45em 1em;min-width:16em}
+.buy .card .why{color:var(--paper);font-size:.85rem}
+/* editing */
+.top .login{margin-left:6px;font-size:.85rem;padding:.3em .9em;white-space:nowrap}
+.edit .top .login{border-color:var(--teal);color:var(--teal)}
+#auth{background:var(--shelf);color:var(--paper);border:1px solid var(--line);border-radius:var(--r-big);padding:22px;max-width:min(520px,92vw)}
+#auth h3{font-size:1.2rem;margin-bottom:10px}
+#auth ol{padding-left:1.2em;color:var(--dim);margin:0 0 14px}#auth ol b{color:var(--paper);font-weight:500}
+#auth input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.55em 1em;margin-bottom:12px}
+#auth .err{color:var(--rose);min-height:1.4em;margin:0 0 8px;font-size:.9rem}
+#auth .acts{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--shelf2);border:1px solid var(--line);border-radius:999px;padding:.5em 1.2em;font-size:.9rem;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#toast.bad{border-color:var(--rose);color:var(--rose)}
+.libl li{display:flex;align-items:center;gap:10px}
+.stsel{font-size:.8rem;padding:.25em .5em;background:var(--shelf2);border-radius:999px;color:var(--dim);max-width:7.5em;flex:none}
+.stsel.playing{color:var(--teal)}.stsel.next{color:var(--amber)}.stsel.done{color:var(--paper)}.stsel.dropped{color:var(--rose)}
+/* tier list */
+.tiers{display:grid;gap:6px}
+.tier{display:grid;grid-template-columns:64px minmax(0,1fr);background:var(--shelf);border-radius:var(--r);overflow:hidden}
+.tier>b{display:grid;place-items:center;font:900 1.6rem Unbounded;color:var(--ink)}
+.tier[data-t=S]>b{background:var(--rose)}.tier[data-t=A]>b{background:var(--amber)}.tier[data-t=B]>b{background:var(--paper)}
+.tier[data-t=C]>b{background:var(--teal)}.tier[data-t=D]>b{background:var(--dim)}
+.tz{display:flex;flex-wrap:wrap;gap:6px;padding:6px;align-content:flex-start;min-height:67px}
+.ti{width:118px;height:55px;border-radius:var(--r-small);object-fit:cover;background:var(--shelf2);display:block;user-select:none;-webkit-user-drag:none}
+.edit .ti{cursor:grab}
+.ti.sel{outline:3px solid var(--amber);outline-offset:1px}
+.ti.drag{opacity:.3}
+.ghost-ti{position:fixed;pointer-events:none;z-index:50;width:118px;height:55px;border-radius:var(--r-small);object-fit:cover;box-shadow:0 10px 28px rgba(0,0,0,.55);transform:rotate(-3deg)}
+.placing .tier,.placing #pool{cursor:pointer;box-shadow:inset 0 0 0 1px var(--amber)}
+#poolwrap{display:none}.edit #poolwrap{display:block}
+#pool{background:var(--shelf);border-radius:var(--r)}
+#poolwrap .controls{margin-top:30px}#poolwrap h3{margin:0 8px 0 0}
+@media (max-width:560px){.ti,.ghost-ti{width:86px;height:40px}.tz{min-height:52px}.tier{grid-template-columns:42px minmax(0,1fr)}.tier>b{font-size:1.15rem}}
+.list .n.teal{color:var(--teal)}
+@media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.stsel{max-width:6.6em;font-size:.74rem;padding:.2em .3em}.libl .n{font-size:.85rem}}
+.list a.sg{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none}
+.list a.sg:hover b{color:var(--amber)}
 footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
 footer code{color:var(--paper)}
 </style>
@@ -248,8 +227,9 @@ footer code{color:var(--paper)}
   <span class="who" id="who">bratosabra</span>
   <nav aria-label="Разделы">
     <a href="#home">Обзор</a><a href="#library">Библиотека</a><a href="#ach">Ачивки</a><a href="#wishlist">Вишлист</a>
-    <a href="#pick">Что сыграть</a><a href="#friends">Друзья</a><a href="#year">Итоги</a>
+    <a href="#tiers">Тир-лист</a><a href="#year">Итоги</a>
   </nav>
+  <button class="btn login" id="login" title="Вход, чтобы менять статусы и тир-лист">Войти</button>
 </div></header>
 
 <main class="wrap">
@@ -312,6 +292,17 @@ footer code{color:var(--paper)}
     <button class="btn more" id="badgemore" hidden>Показать все</button>
   </section>
 
+  <section id="tiers" data-tab="tiers">
+    <h2>Тир-лист</h2>
+    <p class="sub" id="tier-sub"></p>
+    <div class="tiers" id="tierbox"></div>
+    <div id="poolwrap">
+      <div class="controls"><h3>Не расставлены</h3><input type="search" id="tq" placeholder="Найти любую игру" aria-label="Поиск игры для тир-листа"></div>
+      <div class="tz" data-tier="" id="pool"></div>
+      <button class="btn more" id="poolmore" hidden>Показать ещё</button>
+    </div>
+  </section>
+
   <section id="wrapped" data-tab="year">
     <h2>Итоги года</h2>
     <p class="sub">Часы считаются с первого дня работы трекера, ачивки — за всю историю.</p>
@@ -333,26 +324,6 @@ footer code{color:var(--paper)}
     <div id="shotbox"></div>
   </section>
 
-  <section id="friends" data-tab="friends">
-    <h2>Друзья</h2>
-    <p class="sub" id="fr-sub">Друзья с открытым профилем и игры, которые есть и у тебя, и у них.</p>
-    <div id="frbox"></div>
-  </section>
-
-  <section id="online" data-tab="friends">
-    <h2>Пульс мультиплеера</h2>
-    <p class="sub" id="on-sub">Сколько людей играет в твои сетевые игры.</p>
-    <div class="controls">
-      <span role="group" aria-label="Какие игры" id="onf">
-        <button class="btn" aria-pressed="true" data-f="all">Все сетевые</button>
-        <button class="btn" aria-pressed="false" data-f="coop">Только кооп</button>
-      </span>
-      <select id="onsort" aria-label="Сортировка"><option value="mine">По моим часам</option><option value="now">По онлайну</option><option value="trend">По росту</option><option value="fall">По падению</option></select>
-    </div>
-    <ul class="online" id="onbox"></ul>
-    <button class="btn more" id="onmore" hidden>Показать ещё</button>
-  </section>
-
   <section id="wishlist" data-tab="wishlist" class="wl">
     <h2>Вишлист</h2>
     <p class="sub" id="wl-sub"></p>
@@ -364,9 +335,16 @@ footer code{color:var(--paper)}
       <button class="btn" aria-pressed="false" id="wlsale">Только со скидкой</button>
       <button class="btn" aria-pressed="false" id="wllow">Лучшая цена</button>
     </div>
+    <div id="wladded"></div>
     <div id="soonbox"></div>
     <div class="grid" id="wlbox"></div>
     <button class="btn more" id="wlmore" hidden>Показать ещё</button>
+  </section>
+
+  <section id="suggest" data-tab="wishlist">
+    <h2>Что добавить</h2>
+    <p class="sub" id="sg-sub">Хиты в твоих любимых жанрах, которых нет ни в библиотеке, ни в вишлисте. Подборка обновляется раз в неделю.</p>
+    <div class="wrapped" id="sgbox"></div>
   </section>
 
   <section id="buy" data-tab="wishlist">
@@ -374,41 +352,25 @@ footer code{color:var(--paper)}
     <h3>Первым делом</h3>
     <p class="sub">Похожие на то, во что ты больше всего играешь, с учётом скидки и отзывов.</p>
     <div class="grid buy" id="buybox"></div>
-    <h3 style="margin-top:40px">Корзина под бюджет</h3>
-    <p class="sub" title="Цены US, на оформлении итог может отличаться из-за региона и наборов">Лучший набор из вишлиста на заданную сумму.</p>
-    <div class="basket">
-      <div class="controls" style="margin:0">
-        <label>Бюджет, $ <input type="number" id="budget" min="1" max="500" step="1" value="20"></label>
-        <span role="group" aria-label="Быстрый бюджет" id="bq">
-          <button class="btn" data-f="10">$10</button><button class="btn" data-f="20">$20</button><button class="btn" data-f="50">$50</button><button class="btn" data-f="100">$100</button>
-        </span>
-      </div>
-      <div class="controls" style="margin:10px 0 0">
-        <input list="wlnames" id="pin" placeholder="Обязательно взять…" aria-label="Обязательно взять игру"><datalist id="wlnames"></datalist>
-      </div>
-      <div class="chips" id="pins"></div>
-      <div id="basketbox"></div>
-    </div>
   </section>
 
-  <section id="pick" data-tab="pick">
-    <h2>Что сыграть</h2>
-    <p class="sub">12 купленных, но почти не тронутых игр. Хиты попадают на колесо чаще.</p>
-    <div class="controls">
-      <select id="ptag" aria-label="Жанр"><option value="">Любой жанр</option></select>
-      <span role="group" aria-label="Насколько трогал" id="pf">
-        <button class="btn" aria-pressed="true" data-f="never">Ни разу</button>
-        <button class="btn" aria-pressed="false" data-f="few">До 2 ч</button>
-        <button class="btn" aria-pressed="false" data-f="any">Любая</button>
-      </span>
-      <button class="btn" aria-pressed="false" id="hits">Только хиты 90%+</button>
-    </div>
-    <div id="pickbox"></div>
-  </section>
 </main>
 <footer class="wrap" id="foot"></footer>
 
 <dialog id="lb"><img alt=""><p></p></dialog>
+<dialog id="auth"><form method="dialog" id="authf">
+  <h3>Вход для правок</h3>
+  <p class="sub" style="margin-bottom:10px">Статусы и тир-лист хранятся в <code>notes.json</code> репозитория. Сайт сохраняет их коммитом от твоего имени, поэтому нужен токен GitHub. Он остаётся только в этом браузере.</p>
+  <ol>
+    <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">новый fine-grained токен</a>.</li>
+    <li>Repository access: <b>Only select repositories → steam-tracker</b>.</li>
+    <li>Permissions → Repository → <b>Contents: Read and write</b>. Срок — какой удобно.</li>
+  </ol>
+  <input type="password" id="tok" placeholder="github_pat_…" autocomplete="off" aria-label="Токен GitHub">
+  <p class="err" id="autherr"></p>
+  <div class="acts"><button class="btn" value="cancel">Отмена</button><button class="btn primary" id="authok" value="ok">Войти</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -441,7 +403,7 @@ function toggleGroup(el, cb) {
 }
 function pager(btn, step, render) {
   let n = step; btn.onclick = () => { n += step; render(n); };
-  return { reset() { n = step; render(n); } };
+  return { reset() { n = step; render(n); }, redraw() { render(n); } };
 }
 
 
@@ -462,16 +424,32 @@ function dnaOf(list, M) {
   const total = Object.values(h).reduce((a, b) => a + b, 0) || 1;
   return Object.entries(h).sort((a, b) => b[1] - a[1]).map(([t, m]) => [t, m, m / total]);
 }
+// editing: the owner's fine-grained GitHub token commits notes.json through the contents API
+const REPO = "kireev-duty/steam-tracker", NOTES_API = `https://api.github.com/repos/${REPO}/contents/notes.json`;
+let token = localStorage.getItem("st-token") || "";
+const ghHead = () => ({Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"});
+const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0)));
+const b64enc = str => { const u = new TextEncoder().encode(str); let r = ""; for (let i = 0; i < u.length; i += 0x8000) r += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(r); };
+async function ghNotes() {
+  const r = await fetch(`${NOTES_API}?ref=main`, {headers: ghHead(), cache: "no-store"});
+  if (!r.ok) throw new Error(r.status === 401 ? "токен не подходит" : `GitHub ${r.status}`);
+  const j = await r.json();
+  return {sha: j.sha, notes: JSON.parse(b64dec(j.content))};
+}
+// one game per line, like the hand-written file
+const notesText = n => "{\n" + Object.keys(n).sort((a, b) => a - b).map(k => `  "${k}": ${JSON.stringify(n[k])}`).join(",\n") + "\n}\n";
+let toastT;
+const toast = (msg, bad) => { const t = $("#toast"); t.textContent = msg; t.className = bad ? "bad" : ""; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, bad ? 7000 : 2200); };
+const isoToday = () => new Date().toLocaleDateString("sv");
 const usd = c => "$" + Math.round(c / 100).toLocaleString("ru");
 const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : Math.round(p);
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 (async () => {
-  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, fr, online, notes, gj] = await Promise.all([
+  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, notes, gj, sugg] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
-    load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("friends.json", {friends: []}), load("online.json", {}),
-    load("./notes.json", {}), load("./genres.json", {genres: {}})]);
+    load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("./notes.json", {}), load("./genres.json", {genres: {}}), load("recs.json", {add: [], missed: []})]);
   Object.entries(gj.genres || {}).forEach(([g, d]) => { TITLES[g] = d.title; d.tags.forEach(t => GENRE[t] = g); });
 
   const games = lib?.games || [];
@@ -481,6 +459,74 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const N = id => notes[id] || {};
   const STATUS = {playing: "Играю", next: "Следующая", done: "Пройдена", paused: "Отложена", dropped: "Брошена"};
   const stChip = id => STATUS[N(id).status] ? `<span class="st ${N(id).status}">${STATUS[N(id).status]}</span>` : "";
+  let EDIT = false;
+  const redraws = [], redrawAll = () => redraws.forEach(f => f());
+  const stSel = id => `<select class="stsel ${N(id).status || ""}" data-id="${id}" aria-label="Статус">${[["", "—"], ...Object.entries(STATUS)].map(([v, t]) =>
+    `<option value="${v}"${(N(id).status || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+
+  // saving: edits pile up for a moment, then go out as one commit
+  const pending = new Set(); let saveT, saving = false;
+  const replaceNotes = fresh => { Object.keys(notes).forEach(k => delete notes[k]); Object.assign(notes, fresh); };
+  const setNote = (id, patch) => {
+    id = String(id);
+    const n = {...notes[id], ...patch}; Object.keys(n).forEach(k => n[k] == null && delete n[k]);
+    if (Object.keys(n).length) notes[id] = n; else delete notes[id];
+    pending.add(id); clearTimeout(saveT); saveT = setTimeout(flush, 2500);
+  };
+  async function flush() {
+    if (saving) { saveT = setTimeout(flush, 1000); return; }
+    if (!pending.size || !token) return;
+    saving = true; const ids = [...pending]; pending.clear();
+    try {
+      for (let attempt = 0; ; attempt++) {
+        const {sha, notes: fresh} = await ghNotes();
+        ids.forEach(id => { if (notes[id]) fresh[id] = notes[id]; else delete fresh[id]; });
+        const r = await fetch(NOTES_API, {method: "PUT", headers: ghHead(), body: JSON.stringify({branch: "main", sha,
+          message: `notes: ${ids.length} ${ids.length === 1 ? "game" : "games"}`, content: b64enc(notesText(fresh))})});
+        if (r.ok) { pending.forEach(id => { if (notes[id]) fresh[id] = notes[id]; else delete fresh[id]; }); replaceNotes(fresh); break; }
+        if ((r.status === 409 || r.status === 422) && attempt < 2) continue;  // someone committed in between
+        throw new Error(r.status === 403 || r.status === 404 ? "у токена нет записи в репо" : `GitHub ${r.status}`);
+      }
+      toast("Сохранено");
+    } catch (e) {
+      ids.forEach(id => pending.add(id));
+      toast(`Не сохранилось: ${e.message}. Повторю при следующей правке.`, true);
+    }
+    saving = false;
+  }
+  addEventListener("beforeunload", e => { if (pending.size || saving) { flush(); e.preventDefault(); } });
+  const setEdit = on => { EDIT = on; document.body.classList.toggle("edit", on); $("#login").textContent = on ? "Выйти" : "Войти"; };
+  $("#login").onclick = () => {
+    if (!EDIT) { $("#autherr").textContent = ""; $("#tok").value = ""; $("#auth").showModal(); return; }
+    if (pending.size && !confirm("Есть несохранённые правки. Всё равно выйти?")) return;
+    token = ""; localStorage.removeItem("st-token"); setEdit(false); redrawAll();
+  };
+  // Enter would hit the first button, which is "Отмена"
+  $("#tok").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#authok").click(); } };
+  $("#authf").addEventListener("submit", async e => {
+    if (e.submitter?.value !== "ok") return;
+    e.preventDefault();
+    const t = $("#tok").value.trim();
+    if (!t) { $("#autherr").textContent = "Вставь токен."; return; }
+    $("#authok").disabled = true; $("#autherr").textContent = "Проверяю…";
+    try {
+      token = t;
+      const r = await fetch(`https://api.github.com/repos/${REPO}`, {headers: ghHead(), cache: "no-store"});
+      if (!r.ok) throw new Error(r.status === 401 ? "GitHub не принял токен." : "Токен не видит репозиторий steam-tracker.");
+      if (!(await r.json()).permissions?.push) throw new Error("У токена нет права записи: нужно Contents: Read and write.");
+      replaceNotes((await ghNotes()).notes);
+      localStorage.setItem("st-token", t); setEdit(true); $("#auth").close(); redrawAll(); toast("Можно править");
+    } catch (err) { token = ""; $("#autherr").textContent = err.message; }
+    $("#authok").disabled = false;
+  });
+  if (token) {
+    // fresh notes straight from the repo: the deployed copy lags behind the last edit
+    try { replaceNotes((await ghNotes()).notes); setEdit(true); }
+    catch (e) {
+      if (String(e.message).includes("токен")) { token = ""; localStorage.removeItem("st-token"); toast("Токен больше не работает, войди заново.", true); }
+      else { setEdit(true); toast("Не достал свежие статусы с GitHub, показываю последнюю выкладку.", true); }
+    }
+  }
   const noLib = `<div class="empty"><b>Библиотеки пока нет.</b> Её отдаёт только Steam Web API: добавь ключ в секрет <code>STEAM_API_KEY</code> репозитория и запусти workflow «collect». Если ключ уже есть — открой в Steam «Приватность → Игровая информация: открытая».</div>`;
 
   // header
@@ -539,9 +585,12 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
   const nowCard = g => `<a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
     <span>${stChip(g.appid)}<b>${esc(g.name)}</b><small>${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "ещё не запускал"}${N(g.appid).note ? ` · ${esc(N(g.appid).note)}` : ""}</small></span></a>`;
-  const nowList = games.filter(g => N(g.appid).status === "playing").sort((a, b) => b.last_played - a.last_played).slice(0, 3);
-  const nextList = games.filter(g => N(g.appid).status === "next").slice(0, 3);
-  if (nowList.length || nextList.length) $("#nowbox").innerHTML = `<div class="nowp">${[...nowList, ...nextList].map(nowCard).join("")}</div>`;
+  const drawNow = () => {
+    const nowList = games.filter(g => N(g.appid).status === "playing").sort((a, b) => b.last_played - a.last_played).slice(0, 3);
+    const nextList = games.filter(g => N(g.appid).status === "next").slice(0, 3);
+    $("#nowbox").innerHTML = nowList.length || nextList.length ? `<div class="nowp">${[...nowList, ...nextList].map(nowCard).join("")}</div>` : "";
+  };
+  drawNow(); redraws.push(drawNow);
   const row = (g, n, s) => `<li><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><small>${s}</small></span><span class="n">${n}</span></li>`;
   // refund window: Steam refunds within 14 days of purchase and under 2 hours played
   // (store.steampowered.com/steam_refunds). first_seen is the day the tracker first saw the game,
@@ -617,16 +666,23 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const a = ach[g.appid], p = a && a.total ? a.got / a.total : null;
       const meta = [g.minutes ? ago(g.last_played) : "не запускал", p != null ? `ачивки ${a.got}/${a.total}` : "", M(g.appid).review ? `отзывы ${M(g.appid).review}%` : ""].filter(Boolean).join(" · ");
       return `<li><a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
-        <span class="t"><b>${stChip(g.appid)}${esc(g.name)}</b><small>${meta}</small>
+        <span class="t"><b>${EDIT ? "" : stChip(g.appid)}${esc(g.name)}</b><small>${meta}</small>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}</span>
-        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a></li>`;
-    }).join("") || `<li class="sub">${["playing", "next", "done"].includes(lf) ? "Пока никто не отмечен. Статусы ставятся в файле notes.json, как — в README." : "Ничего не нашлось."}</li>`;
+        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a>${EDIT ? stSel(g.appid) : ""}</li>`;
+    }).join("") || `<li class="sub">${["playing", "next", "done"].includes(lf) ? (EDIT ? "Пока никто не отмечен. Статус ставится справа в строке игры." : "Пока никто не отмечен. Войди, чтобы ставить статусы.") : "Ничего не нашлось."}</li>`;
     $("#libmore").hidden = list.length <= n;
   });
   $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
   $("#q").oninput = $("#sort").onchange = () => libPager.reset();
   toggleGroup($("#libf"), f => { lf = f; libPager.reset(); });
-  libPager.reset();
+  libPager.reset(); redraws.push(libPager.redraw);
+  $("#lib").addEventListener("change", e => {
+    const sel = e.target.closest(".stsel"); if (!sel) return;
+    const id = sel.dataset.id, v = sel.value;
+    setNote(id, {status: v || null, done: v === "done" ? N(id).done || isoToday() : null});
+    sel.className = `stsel ${v}`;
+    drawNow(); drawYear();
+  });
 
   // achievements
   if (!achVals.length) $("#achbox").innerHTML = games.length ? `<div class="empty">Ачивки собираются после первого среза библиотеки.</div>` : noLib;
@@ -645,13 +701,6 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
         const g = byId[id] || {appid: id, name: id};
         return `<li><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><span class="bar"><i style="width:${a.got / a.total * 100}%"></i></span></span><span class="n">${a.got}/${a.total}</span></li>`;
       }).join("")}</ul></div></div>`;
-    const todoCard = (x, id) => `<div class="ach"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small class="d">${esc(x.desc || "Описание скрыто")}</small>${id ? `<small>${esc(byId[id]?.name || "")}</small>` : ""}</span>${x.pct != null ? `<span class="pct" style="color:var(--teal)" title="Есть у ${x.pct}% игроков">${pctTxt(x.pct)}%</span>` : ""}</div>`;
-    const hunt = Object.entries(ach).filter(([, a]) => a.total && a.got && a.total - a.got <= 3 && (a.todo || []).length)
-      .sort((a, b) => (a[1].total - a[1].got) - (b[1].total - b[1].got) || b[1].got - a[1].got).slice(0, 9);
-    $("#achbox").insertAdjacentHTML("beforeend", `<h3 style="margin-top:40px">Охота за 100%</h3>
-      <p class="sub">Игры, где до полного прохождения осталось одна–три ачивки.</p>
-      ${hunt.length ? `<div class="hunt">${hunt.map(([id, a]) => `<div class="h"><header><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><b>${esc(byId[id]?.name || id)}</b><span>осталось ${a.total - a.got}</span></header>${a.todo.map(x => todoCard(x)).join("")}</div>`).join("")}</div>`
-        : `<div class="empty">Список собирается: недостающие ачивки подтягиваются при следующем сборе.</div>`}`);
   }
 
   // badges
@@ -680,54 +729,6 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("#shotbox").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
     lb.querySelector("img").src = b.dataset.src; lb.querySelector("p").textContent = b.dataset.cap; lb.showModal(); });
   lb.addEventListener("click", () => lb.close());
-
-  // friends
-  const fl = fr.friends || [];
-  if (!fl.length) $("#frbox").innerHTML = `<div class="empty">${games.length ? "Друзья появятся после ближайшего сбора. Видны только друзья с открытой информацией об играх." : noLib}</div>`;
-  else {
-    $("#fr-sub").textContent = `${fl.length} ${plural(fl.length, "друг", "друга", "друзей")} с открытой библиотекой и общими играми.`;
-    const who = {}; fl.forEach(f => f.common.forEach(id => (who[id] = who[id] || []).push(f)));
-    const coop = Object.entries(who).filter(([id]) => M(id).coop && byId[id]).sort((a, b) => b[1].length - a[1].length).slice(0, 12);
-    $("#frbox").innerHTML = `<div class="friends">${fl.slice(0, 40).map(f => `<a class="friend" href="${esc(f.url)}" target="_blank" rel="noopener"><img src="${esc(f.avatar)}" alt="" loading="lazy">${esc(f.name)}<small>${f.common.length} ${plural(f.common.length, "общая", "общих", "общих")}</small></a>`).join("")}</div>
-      <h3>Сыграть вместе</h3><p class="sub">Кооперативные игры, которые есть у тебя и у друзей.</p>
-      <div class="grid">${coop.map(([id, fs]) => `<a class="card" href="${store(id)}" target="_blank" rel="noopener"><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}>
-        <span class="body"><span class="name">${esc(byId[id].name)}</span><span class="avs">${fs.slice(0, 8).map(f => `<img src="${esc(f.avatar)}" alt="${esc(f.name)}" title="${esc(f.name)}">`).join("")}</span>
-        <span class="meta">есть у ${fs.length} ${plural(fs.length, "друга", "друзей", "друзей")}${byId[id].minutes ? `, у тебя ${hrs(byId[id].minutes)} ч` : ", ты ещё не играл"}</span></span></a>`).join("") || `<p class="sub">Общих кооп-игр не нашлось.</p>`}</div>`;
-  }
-
-  // multiplayer pulse
-  const onIds = Object.keys(online).filter(id => byId[id] && online[id].length);
-  const nowOf = id => online[id].at(-1)[1];
-  // compare with the sample closest to 30 days ago, but only if it is at least a week old
-  const pastOf = id => { const h = online[id], cut = new Date(todayD - 30 * 864e5).toISOString().slice(0, 10);
-    const old = h.filter(x => x[0] <= cut).at(-1) || h[0];
-    return (todayD - new Date(old[0])) / 864e5 >= 7 ? old : null; };
-  const trendOf = id => { const p = pastOf(id); return p && p[1] ? (nowOf(id) - p[1]) / p[1] : null; };
-  const spark = h => { if (h.length < 2) return ""; const mx = Math.max(...h.map(x => x[1]), 1);
-    const pts = h.map((x, i) => `${(i / (h.length - 1) * 118 + 1).toFixed(1)},${(31 - x[1] / mx * 29).toFixed(1)}`).join(" ");
-    return `<svg viewBox="0 0 120 32" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="1.6"/></svg>`; };
-  let onf = "all";
-  const onPager = pager($("#onmore"), 25, n => {
-    if (!onIds.length) { $("#onbox").innerHTML = `<li class="sub">${games.length ? "Первый замер появится после ночного сбора." : "Нет данных."}</li>`; return; }
-    const s = $("#onsort").value;
-    let list = onIds.filter(id => onf === "all" || M(id).coop);
-    const by = {mine: (a, b) => byId[b].minutes - byId[a].minutes, now: (a, b) => nowOf(b) - nowOf(a),
-      trend: (a, b) => (trendOf(b) ?? -9) - (trendOf(a) ?? -9), fall: (a, b) => (trendOf(a) ?? 9) - (trendOf(b) ?? 9)};
-    list.sort(by[s]);
-    $("#onbox").innerHTML = list.slice(0, n).map(id => {
-      const g = byId[id], now = nowOf(id), t = trendOf(id);
-      return `<li><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><small>у тебя ${hrs(g.minutes)} ч${M(id).coop ? ", кооп" : ""}</small>${now < 100 ? ` <span class="ghost">почти пусто</span>` : ""}</span>
-        ${spark(online[id])}<span class="n">${now.toLocaleString("ru")}<small class="${t == null ? "" : t >= 0 ? "up" : "down"}">${t == null ? "игроков" : `${t >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(t * 100))}% за месяц`}</small></span></li>`;
-    }).join("");
-    $("#onmore").hidden = list.length <= n;
-  });
-  if (onIds.length) {
-    const days = new Set(Object.values(online).flat().map(x => x[0])).size;
-    $("#on-sub").textContent = `${onIds.length} ${plural(onIds.length, "сетевая игра", "сетевые игры", "сетевых игр")}, ${days} ${plural(days, "замер", "замера", "замеров")}. Замер раз в сутки ночью, рост — к замеру месяц назад.`;
-  }
-  $("#onsort").onchange = () => onPager.reset();
-  toggleGroup($("#onf"), f => { onf = f; onPager.reset(); });
-  onPager.reset();
 
   // year in review
   const years = [...new Set([...unlocks.map(x => new Date(x.time * 1000).getFullYear()), ...Object.keys(daily).map(d => +d.slice(0, 4))])].sort((a, b) => b - a);
@@ -759,7 +760,72 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       <img class="card-img" src="data/card.png?v=${Date.now() / 864e5 | 0}" alt="Карточка: часы, игры, ачивки, топ-3 игры и жанры" loading="lazy" ${imgErr} style="max-width:640px">
       <a class="btn primary" href="data/card.png" download="steam-polka.png">Скачать картинку</a>`;
   };
-  $("#year").onchange = drawYear; drawYear();
+  $("#year").onchange = drawYear; drawYear(); redraws.push(drawYear);
+
+  // tier list: rows S..D, the pool of played games below; drag with a mouse, tap-then-tap on touch
+  const TIERS = ["S", "A", "B", "C", "D"];
+  let poolN = 60, sel = null, drag = null, noClick = false;
+  const tierImg = g => `<img class="ti" data-id="${g.appid}" src="${header(g.appid, M(g.appid))}" alt="${esc(g.name)}" title="${esc(g.name)}${g.minutes ? `, ${hrs(g.minutes)} ч` : ""}" draggable="false" ${imgErr}>`;
+  const drawTiers = () => {
+    if (!games.length) { $("#tierbox").innerHTML = noLib; return; }
+    const by = Object.fromEntries(TIERS.map(t => [t, []]));
+    games.forEach(g => by[N(g.appid).tier]?.push(g));
+    TIERS.forEach(t => by[t].sort((a, b) => (N(a.appid).tier_pos ?? 1e9) - (N(b.appid).tier_pos ?? 1e9)));
+    const placed = TIERS.reduce((s, t) => s + by[t].length, 0);
+    $("#tierbox").innerHTML = TIERS.map(t => `<div class="tier" data-t="${t}"><b>${t}</b><div class="tz" data-tier="${t}">${by[t].map(tierImg).join("")}</div></div>`).join("");
+    $("#tier-sub").textContent = EDIT ? "Перетащи обложку в ряд мышкой. С телефона: нажми на игру, потом на ряд. Сохраняется само."
+      : placed ? `${placed} ${plural(placed, "игра расставлена", "игры расставлены", "игр расставлено")}.` : "Пока пусто. Войди, чтобы расставить игры.";
+    const q = $("#tq").value.trim().toLowerCase();
+    const pool = games.filter(g => !TIERS.includes(N(g.appid).tier) && (q ? g.name.toLowerCase().includes(q) : g.minutes > 0));
+    $("#pool").innerHTML = pool.slice(0, poolN).map(tierImg).join("") || `<p class="sub" style="margin:8px">${q ? "Ничего не нашлось." : "Все наигранные игры расставлены. Остальные ищутся поиском."}</p>`;
+    $("#poolmore").hidden = pool.length <= poolN;
+    sel = null; document.body.classList.remove("placing");
+  };
+  // positions inside a row are saved for every game in it; the pool clears the tier
+  const saveZone = z => [...z.querySelectorAll(".ti")].forEach((im, i) => {
+    const id = im.dataset.id, t = z.dataset.tier, cur = N(id);
+    if (t && (cur.tier !== t || cur.tier_pos !== i)) setNote(id, {tier: t, tier_pos: i});
+    else if (!t && cur.tier) setNote(id, {tier: null, tier_pos: null});
+  });
+  const zoneOf = el => el?.closest(".tz") || el?.closest(".tier")?.querySelector(".tz");
+  const tiersEl = $("#tiers");
+  tiersEl.addEventListener("pointerdown", e => {
+    const im = e.target.closest(".ti");
+    if (!EDIT || !im || e.button > 0 || e.pointerType === "touch") return;
+    e.preventDefault(); drag = {im, x: e.clientX, y: e.clientY, on: false, from: im.parentElement};
+  });
+  addEventListener("pointermove", e => {
+    if (!drag) return;
+    if (!drag.on) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      drag.on = true; drag.ghost = Object.assign(drag.im.cloneNode(), {className: "ghost-ti"}); document.body.append(drag.ghost); drag.im.classList.add("drag");
+    }
+    drag.ghost.style.left = e.clientX - drag.ghost.offsetWidth / 2 + "px"; drag.ghost.style.top = e.clientY - drag.ghost.offsetHeight / 2 + "px";
+    const el = document.elementFromPoint(e.clientX, e.clientY), z = zoneOf(el);
+    if (!z || !tiersEl.contains(z)) return;
+    const over = el.closest(".ti");
+    if (over && over !== drag.im) { const r = over.getBoundingClientRect(); z.insertBefore(drag.im, e.clientX < r.left + r.width / 2 ? over : over.nextSibling); }
+    else if (!over && drag.im.parentElement !== z) { z.querySelector("p.sub")?.remove(); z.append(drag.im); }
+  });
+  addEventListener("pointerup", () => {
+    if (!drag) return; const d = drag; drag = null;
+    if (!d.on) return;
+    d.ghost.remove(); d.im.classList.remove("drag");
+    const z = d.im.parentElement; saveZone(z); if (z !== d.from) saveZone(d.from);
+    noClick = true; setTimeout(() => noClick = false);
+  });
+  tiersEl.addEventListener("click", e => {
+    if (!EDIT || noClick) return;
+    const im = e.target.closest(".ti");
+    if (im) { sel?.classList.remove("sel"); sel = sel === im ? null : im; sel?.classList.add("sel"); document.body.classList.toggle("placing", !!sel); return; }
+    const z = zoneOf(e.target); if (!sel || !z) return;
+    const from = sel.parentElement; z.querySelector("p.sub")?.remove(); z.append(sel);
+    sel.classList.remove("sel"); sel = null; document.body.classList.remove("placing");
+    saveZone(z); if (from !== z) saveZone(from);
+  });
+  $("#tq").oninput = () => { poolN = 60; drawTiers(); };
+  $("#poolmore").onclick = () => { poolN += 60; drawTiers(); };
+  drawTiers(); redraws.push(drawTiers);
 
   // wishlist
   const wi = wl.items;
@@ -782,6 +848,22 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const chip = (i, t) => `<li><a href="${store(i.appid)}" target="_blank" rel="noopener"><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}>${esc(i.name)} <b>${t}</b></a></li>`;
   if (unreleased || fresh.length) $("#soonbox").innerHTML = `<h3>Скоро выходит</h3><p class="sub">${unreleased} ${plural(unreleased, "игра", "игры", "игр")} из вишлиста ещё не вышли, ниже ближайшие 90 дней.</p>
     ${soon.length || fresh.length ? `<ul class="soon">${fresh.map(i => chip(i, "вышла!")).join("")}${soon.map(i => chip(i, relTxt(i.release))).join("")}</ul>` : `<p class="sub">В ближайшие 90 дней ничего не выходит.</p>`}`;
+  const added = wi.filter(i => i.added && nowS - i.added < 30 * 86400).sort((a, b) => b.added - a.added).slice(0, 8);
+  const priceTxt = p => p ? (p.final ? fmt(p.final) : "бесплатно") : "";
+  if (added.length) $("#wladded").innerHTML = `<h3>Недавно добавил</h3><ul class="list" style="margin-bottom:28px;max-width:760px">${added.map(i =>
+    `<li><img src="${i.capsule || header(i.appid)}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(i.name)}</b><small>${ago(i.added)}${i.review ? ` · отзывы ${i.review}%` : ""}</small></span><span class="n">${priceTxt(i.price)}</span></li>`).join("")}</ul>`;
+  // suggestions from the weekly collector; skip what got bought or wishlisted since
+  const inWl = new Set(wi.map(i => i.appid));
+  const notMine = l => (l || []).filter(r => !byId[r.appid] && !inWl.has(r.appid));
+  const sgRow = r => `<li><a class="sg" href="${store(r.appid)}" target="_blank" rel="noopener">
+    <img src="${r.capsule || header(r.appid)}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(r.name)}</b>
+    <small>${esc((r.genre || "").toLowerCase())}, как ${esc(r.like?.name || "")}</small>
+    <small>${[priceTxt(r.price), r.reviews ? `${r.reviews.toLocaleString("ru")} обзоров` : "", r.released ? new Date(r.released * 1000).getFullYear() : ""].filter(Boolean).join(" · ")}</small></span>
+    <span class="n teal">${r.review}%</span></a></li>`;
+  const sgAdd = notMine(sugg.add), sgMiss = notMine(sugg.missed);
+  $("#sgbox").innerHTML = sgAdd.length || sgMiss.length ? `<div><h3>Стоит добавить</h3><p class="sub" style="margin-bottom:8px">Проверенные хиты: 90%+ и тысячи обзоров.</p><ul class="list">${sgAdd.map(sgRow).join("") || `<li class="sub">Пусто.</li>`}</ul></div>
+    <div><h3>Пропустил</h3><p class="sub" style="margin-bottom:8px">Хорошие игры, вышедшие за последние два года.</p><ul class="list">${sgMiss.map(sgRow).join("") || `<li class="sub">Пусто.</li>`}</ul></div>`
+    : `<div class="empty">Подборка появится после ближайшего сбора: она обновляется по понедельникам.</div>`;
   let wsale = false, wlow = false;
   const wPager = pager($("#wlmore"), 24, n => {
     const s = $("#wlsort").value;
@@ -805,51 +887,6 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("#wllow").onclick = e => { wlow = !wlow; e.target.setAttribute("aria-pressed", wlow); wPager.reset(); };
   if (!wi.length) $("#wlbox").innerHTML = `<div class="empty">Вишлист пуст или скрыт настройками приватности.</div>`; else wPager.reset();
 
-  // what to play: wheel of 12 candidates, well reviewed ones first
-  const gOf = id => genresOf(M(id)).map(x => x[0]);
-  const tags = {}; games.forEach(g => gOf(g.appid).forEach(t => tags[t] = (tags[t] || 0) + 1));
-  $("#ptag").innerHTML += Object.entries(tags).sort((a, b) => b[1] - a[1]).map(([t, c]) => `<option value="${esc(t)}">${esc(t)} (${c})</option>`).join("");
-  let pf = "never", hits = false, turn = 0, wheelSet = [];
-  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const buildWheel = () => {
-    if (!games.length) { $("#pickbox").innerHTML = noLib; return; }
-    const t = $("#ptag").value;
-    const pool = games.filter(g => !["done", "dropped"].includes(N(g.appid).status) && (pf === "any" || (pf === "never" ? !g.minutes : g.minutes < 120)) && (!t || gOf(g.appid).includes(t))
-      && (!hits || (M(g.appid).review || 0) >= 90));
-    if (!pool.length) { $("#pickbox").innerHTML = `<div class="empty">Под эти фильтры ничего нет. Убери жанр, «хиты» или выбери «Любая».</div>`; return; }
-    // weight by reviews: 90%+ games land on the wheel far more often
-    const weighted = shuffle(pool.map(g => ({g, k: Math.random() * ((M(g.appid).review || 60) / 100) ** 3}))).sort((a, b) => b.k - a.k);
-    wheelSet = weighted.slice(0, 12).map(x => x.g);
-    const n = wheelSet.length, step = 360 / n;
-    $("#pickbox").innerHTML = `<div class="spin"><div class="wheel-box"><div class="wheel" id="wheel">${wheelSet.map((g, i) =>
-      `<i style="transform:rotate(${i * step}deg) translateY(-205%) rotate(${-i * step}deg);background-image:url('${header(g.appid, M(g.appid))}')" title="${esc(g.name)}"></i>`).join("")}</div>
-      <button class="wheel-hub" id="spinbtn" aria-label="Крутить колесо">Крутить</button></div><div id="result"><p class="sub">В пуле ${pool.length} ${plural(pool.length, "игра", "игры", "игр")}, на колесе ${n}. Жми «Крутить».</p></div></div>`;
-    turn = 0; $("#spinbtn").onclick = spin;
-  };
-  const showResult = g => {
-    const m = M(g.appid);
-    $("#result").innerHTML = `<div class="pick" style="grid-template-columns:1fr"><img src="${header(g.appid, m)}" alt="" ${imgErr}><div>
-      <h3>${esc(g.name)}</h3><p class="sub" style="margin:0">${g.minutes ? `Наиграно ${hrs(g.minutes)} ч, последний раз ${ago(g.last_played)}.` : "Ни минуты на счётчике."}${m.review ? ` Отзывы в Steam: ${m.review}% положительных.` : ""}</p>
-      <div class="tags">${(m.tags || []).slice(0, 6).map(x => `<span class="tagc">${esc(x)}</span>`).join("")}</div>
-      <div class="acts"><a class="btn primary" href="steam://run/${g.appid}">Запустить в Steam</a><a class="btn" href="${store(g.appid)}" target="_blank" rel="noopener">Страница</a><button class="btn" id="again">Новое колесо</button></div></div></div>`;
-    $("#again").onclick = buildWheel;
-  };
-  const spin = () => {
-    const n = wheelSet.length, k = Math.random() * n | 0, step = 360 / n;
-    // rotate so that segment k ends up under the pointer at the top
-    turn += 360 * 5 + ((360 - k * step - (turn % 360)) % 360 + 360) % 360;
-    const w = $("#wheel"); $("#spinbtn").disabled = true;
-    let shown = false;
-    const done = () => { if (shown) return; shown = true; $("#spinbtn").disabled = false; showResult(wheelSet[k]); };
-    if (reduceMotion) { w.style.transition = "none"; w.style.transform = `rotate(${turn}deg)`; done(); return; }
-    // transitionend can be skipped in background tabs, so a timer backs it up
-    w.addEventListener("transitionend", done, {once: true}); setTimeout(done, 4200);
-    w.style.transform = `rotate(${turn}deg)`;
-  };
-  $("#ptag").onchange = buildWheel; toggleGroup($("#pf"), f => { pf = f; buildWheel(); });
-  $("#hits").onclick = e => { hits = !hits; e.target.setAttribute("aria-pressed", hits); buildWheel(); };
-  buildWheel();
-
   // what to buy first: tag affinity from your hours x discount x reviews
   const aff = {}; let affTotal = 0;
   games.forEach(g => (M(g.appid).tags || []).slice(0, 5).forEach((t, i) => { if (SKIP.has(t)) return; const w = g.minutes / (i + 1); aff[t] = (aff[t] || 0) + w; affTotal += w; }));
@@ -857,7 +894,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // the played game sharing most genre tags with a wishlist item, hours break ties
   const likeOf = ts => played.map(g => ({g, o: (M(g.appid).tags || []).filter(t => ts.includes(t)).length + Math.log10(g.minutes) / 10}))
     .sort((a, b) => b.o - a.o)[0];
-  // one score for "buy first" and the budget basket: genre match x discount x reviews
+  // one score for "buy first": genre match x discount x reviews
   const wishScore = i => {
     const ts = (i.tags || []).filter(t => !SKIP.has(t)), match = ts.reduce((s, t) => s + (aff[t] || 0), 0) / (affTotal || 1);
     return match * (1 + (i.price.discount || 0) / 100) * ((i.review || 70) / 100);
@@ -875,41 +912,6 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("#buybox").innerHTML = games.length ? [...buyable].sort((a, b) => wishScore(b) - wishScore(a)).slice(0, 6).map(wishCard).join("")
     : `<div class="empty">Нужна библиотека, чтобы понять твои вкусы.</div>`;
 
-  // budget basket: 0/1 knapsack over wishlist prices in 10-cent steps
-  const store_ = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  const read_ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  let pins = read_("st-pins", []).filter(id => buyable.some(i => i.appid === id));
-  $("#budget").value = read_("st-budget", 20);
-  $("#wlnames").innerHTML = buyable.map(i => `<option value="${esc(i.name)}">`).join("");
-  function knapsack(items, cap) {
-    const n = items.length, best = new Float64Array(cap + 1), take = Array.from({length: n}, () => new Uint8Array(cap + 1));
-    items.forEach((it, k) => { for (let c = cap; c >= it.w; c--) { const v = best[c - it.w] + it.v; if (v > best[c]) { best[c] = v; take[k][c] = 1; } } });
-    const out = []; let c = cap;
-    for (let k = n - 1; k >= 0; k--) if (take[k][c]) { out.push(items[k]); c -= items[k].w; }
-    return out;
-  }
-  const drawBasket = () => {
-    if (!games.length || !buyable.length) { $("#basketbox").innerHTML = `<div class="empty">Нужны библиотека и вишлист с ценами.</div>`; return; }
-    const budget = Math.max(1, Math.min(500, +$("#budget").value || 20)); store_("st-budget", budget);
-    const pinned = buyable.filter(i => pins.includes(i.appid));
-    const pinCost = pinned.reduce((s, i) => s + i.price.final, 0);
-    $("#pins").innerHTML = pinned.map(i => `<span class="chip">${esc(i.name)}<button data-id="${i.appid}" aria-label="Убрать ${esc(i.name)}">×</button></span>`).join("");
-    const cap = Math.floor((budget * 100 - pinCost) / 10);
-    const pool = buyable.filter(i => !pins.includes(i.appid) && i.price.final <= budget * 100)
-      .map(i => ({i, w: Math.ceil(i.price.final / 10), v: wishScore(i)})).filter(x => x.v > 0);
-    const chosen = [...pinned, ...(cap > 0 ? knapsack(pool, cap).map(x => x.i) : [])];
-    const sum = chosen.reduce((s, i) => s + i.price.final, 0), orig = chosen.reduce((s, i) => s + i.price.original, 0);
-    $("#basketbox").innerHTML = pinCost > budget * 100
-      ? `<p class="total">Закреплённые игры стоят $${(pinCost / 100).toFixed(2)}, это больше бюджета.</p><p class="sub">Подними бюджет или убери что-то из обязательных.</p>`
-      : `<p class="total">$${(sum / 100).toFixed(2)} <small>из $${budget}, ${chosen.length} ${plural(chosen.length, "игра", "игры", "игр")}${orig > sum ? `, экономия $${((orig - sum) / 100).toFixed(2)} против цен без скидки` : ""}</small></p>
-        <div class="grid">${chosen.sort((a, b) => wishScore(b) - wishScore(a)).map(wishCard).join("") || `<p class="sub">На эту сумму ничего подходящего нет.</p>`}</div>`;
-  };
-  $("#budget").oninput = drawBasket;
-  toggleGroup($("#bq"), f => { $("#budget").value = f; drawBasket(); });
-  $("#pin").onchange = e => { const i = buyable.find(x => x.name === e.target.value); if (i && !pins.includes(i.appid)) { pins.push(i.appid); store_("st-pins", pins); } e.target.value = ""; drawBasket(); };
-  $("#pins").onclick = e => { const b = e.target.closest("button"); if (!b) return; pins = pins.filter(id => id !== +b.dataset.id); store_("st-pins", pins); drawBasket(); };
-  drawBasket();
-
   // footer + nav highlight
   const errs = (status.errors || []).filter(e => !e.includes("no STEAM_API_KEY"));
   $("#foot").innerHTML = `Обновлено ${status.updated ? new Date(status.updated).toLocaleString("ru") : "—"}. Данные: Steam Web API и публичный профиль, раз в день через GitHub Actions.${errs.length ? `<br>Последний сбор с ошибками: ${errs.map(esc).join("; ")}` : ""}`;
@@ -921,7 +923,6 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tab = hit ? hit.dataset.tab : secs.some(x => x.dataset.tab === h) ? h : "home";
     secs.forEach(x => x.hidden = x.dataset.tab !== tab);
     links.forEach(a => a.classList.toggle("on", a.hash === "#" + tab));
-    if (tab === "home") dispatchEvent(new Event("resize"));  // treemap needs a visible box
     if (hit && hit.dataset.tab !== h) hit.scrollIntoView(); else scrollTo(0, 0);
   };
   history.scrollRestoration = "manual";

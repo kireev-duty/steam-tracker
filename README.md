@@ -1,25 +1,22 @@
 # steam-tracker
 
-A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages, split into tabs: Overview, Library, Achievements, Wishlist, What to play, Friends, Year.
+A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages, split into tabs: Overview, Library, Achievements, Wishlist, Tier list, Year.
 
-- **Shelf** — a treemap of the most played games, sized by hours
+- **Overview** — total hours, a few headline numbers and the most played games
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
-- **Library** — search, sort and filter (never launched, under 2 hours), achievement progress per game
+- **Library** — search, sort and filter (never launched, under 2 hours, by status), achievement progress per game; the status is set right in the row
 - **Achievements** — rarest unlocked (global %), latest unlocks, games close to 100%
+- **Tier list** — S/A/B/C/D rows you fill yourself: drag covers with a mouse, or tap a game and then a row on a phone
 - **Badges** — every earned badge with level, XP and unlock date
 - **Screenshots** — public profile screenshots plus local ones added with `add_screens.py`
 - **Wishlist** — current US prices and discounts, price history and "best price seen" flags
 - **Library value** — what the shelf costs at today's US prices, and how much of it was never launched
 - **Genres, streaks and records** (Year tab) — hours split across ~30 genres (Steam tags mapped in `genres.json`, earlier tags weigh more) with a title for the lead one, play streaks, first achievement, busiest days
-- **Hunt for 100%** — games one to three achievements away from perfect, plus the most common ones still locked
-- **Friends** — friends with public libraries, shared games and co-op games to play together (only shared appids are stored)
 - **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`, also the link preview)
 - **Refund window** — new games still inside Steam's refund rule (14 days, under 2 hours), with days left
-- **Statuses and journal** — playing / next / done / paused / dropped, a rating and a note per game, kept in `notes.json`
-- **While you were away** — official announcements and patches posted since you last launched a game
+- **Statuses and journal** — playing / next / done / paused / dropped, a rating and a note per game, kept in `notes.json` and edited from the page
 - **Release radar** — wishlist games coming out within 90 days, plus "released" and "delayed" flags caught night by night
-- **Multiplayer pulse** — current player counts for your multiplayer games, a sparkline and the change over a month
-- **What to play** — a spin wheel of 12 backlog games, well reviewed ones first,; "buy first" picks matched to your genres and a budget basket that fits the best set into $10–100 (pin the games you want for sure) live under Wishlist
+- **What to add** (Wishlist tab) — recently wishlisted games, proven hits in your top genres you don't own (90%+, 5000+ reviews) and good ones from the last two years you missed, each with the game of yours it resembles; plus "buy first" picks from the wishlist
 
 ## How it works
 
@@ -33,11 +30,9 @@ A personal Steam library tracker that updates itself once a day and renders a da
 | Profile, level, badges | public profile XML and badges page | no |
 | Wishlist and prices | `IWishlistService/GetWishlist`, `IStoreBrowseService/GetItems` | no |
 | Tags, art, prices, reviews, co-op | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
-| Online players | `ISteamUserStats/GetNumberOfCurrentPlayers` (one sample a day, last 120 kept) | no |
-| News since last launch | `ISteamNews/GetNewsForApp` | no |
-| Friends | `ISteamUser/GetFriendList`, `GetPlayerSummaries`, `IPlayerService/GetOwnedGames` | yes |
+| Suggestions (weekly) | `IStoreQueryService/Query` by the tags of your top five genres | no |
 
-The refund window uses the day a game first showed up in the library, so it only works for games bought after the tracker started. Online numbers are a single sample at 00:00 UTC, not the daily peak.
+The refund window uses the day a game first showed up in the library, so it only works for games bought after the tracker started.
 
 Playtime history starts on the first run: Steam only reports lifetime totals, so the heatmap fills up day by day.
 
@@ -57,7 +52,9 @@ To track another account, set `STEAM_ID` and `STEAM_VANITY` env variables in the
 
 ## Game statuses
 
-Edit `notes.json` in the repo root and push; the collector only reads it, and the push redeploys the page:
+Press **Войти** in the page header and paste a fine-grained GitHub token (Repository access: only `steam-tracker`; Permissions: Contents read and write). It stays in that browser's local storage. After that, every row in Library gets a status picker and the Tier list becomes editable; changes are batched for a couple of seconds and committed to `notes.json` in `main`, which redeploys the page. Without the token the page is read-only for everyone.
+
+The file can still be edited by hand:
 
 ```json
 {
@@ -67,7 +64,7 @@ Edit `notes.json` in the repo root and push; the collector only reads it, and th
 }
 ```
 
-`status` is one of `playing`, `next`, `done`, `paused`, `dropped`. Finished games with a `done` date show up in the year in review; finished and dropped ones leave the spin wheel. Playing, paused and next games also get news.
+`status` is one of `playing`, `next`, `done`, `paused`, `dropped`; picking `done` on the page stamps today's date. Finished games with a `done` date show up in the year in review. `tier` is `S`..`D` with `tier_pos` for the order inside a row.
 
 ## Local screenshots
 

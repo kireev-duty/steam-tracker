@@ -48,7 +48,6 @@ check("play day is previous evening", collect.play_day(night) == "2026-11-27")
 # full run with a fake network and a key
 tmp = Path(tempfile.mkdtemp())
 collect.DATA = tmp
-collect.NOTES = tmp / "notes.json"
 collect.KEY = "test"
 collect.TAG_NAMES.update({19: "Экшен"})
 owned = [{"appid": 10, "name": "Game A", "playtime_forever": 120, "rtime_last_played": 1},
@@ -57,6 +56,12 @@ owned = [{"appid": 10, "name": "Game A", "playtime_forever": 120, "rtime_last_pl
 
 
 RELEASE = [2000]
+
+
+def STORE_HIT(appid, pct, cnt, released, tag=19):
+    return {"appid": appid, "name": f"Hit {appid}", "tags": [{"tagid": tag}],
+            "reviews": {"summary_filtered": {"percent_positive": pct, "review_count": cnt}},
+            "release": {"steam_release_date": released}}
 
 
 def fake_get(url, params=None, as_json=True, retries=3):
@@ -74,19 +79,8 @@ def fake_get(url, params=None, as_json=True, retries=3):
                                               "categories": {"supported_player_categoryids": [2, 1, 38] if a == 10 else [2]},
                                               "release": {"steam_release_date": RELEASE[0], "is_coming_soon": True}}
                                              for a in ids]}}
-    if "GetOwnedGames" in url and params.get("steamid") == "F1":
-        return {"response": {"games": [{"appid": 10}, {"appid": 999}]}}
-    if "GetOwnedGames" in url and params.get("steamid") == "F3":
-        return {"response": {}}
     if "GetOwnedGames" in url:
         return {"response": {"games": owned}}
-    if "GetFriendList" in url:
-        return {"friendslist": {"friends": [{"steamid": s, "friend_since": 1} for s in ("F1", "F2", "F3")]}}
-    if "GetPlayerSummaries" in url:
-        return {"response": {"players": [
-            {"steamid": "F1", "personaname": "Pal", "communityvisibilitystate": 3},
-            {"steamid": "F2", "personaname": "Hidden", "communityvisibilitystate": 1},
-            {"steamid": "F3", "personaname": "NoGames", "communityvisibilitystate": 3}]}}
     if "GetPlayerAchievements" in url and params.get("appid") == 20:
         raise RuntimeError("steam 500")
     if "GetPlayerAchievements" in url:
@@ -97,16 +91,8 @@ def fake_get(url, params=None, as_json=True, retries=3):
         return {"game": {"availableGameStats": {"achievements": [{"name": "A1", "icon": "https://cdn.x/steamcommunity/public/images/apps/10/i.jpg"}]}}}
     if "GetGlobalAchievement" in url:
         return {"achievementpercentages": {"achievements": [{"name": "A1", "percent": "3.5"}]}}
-    if "GetNumberOfCurrentPlayers" in url:
-        if params.get("appid") == 20:
-            raise RuntimeError("steam 500")
-        return {"response": {"player_count": 1234, "result": 1}}
-    if "GetNewsForApp" in url:
-        return {"appnews": {"newsitems": [
-            {"title": "Patch 2", "url": "u2", "date": 300, "feed_type": 1},
-            {"title": "Review", "url": "u3", "date": 400, "feed_type": 0},
-            {"title": "Patch 1", "url": "u1", "date": 200, "feed_type": 1},
-            {"title": "Old", "url": "u0", "date": 1, "feed_type": 1}]}}
+    if "IStoreQueryService/Query" in url:
+        return {"response": {"store_items": [STORE_HIT(50, 95, 9000, 1), STORE_HIT(10, 99, 9000, 1)]}}
     if "GetUserFiles" in url:
         return {"response": {"publishedfiledetails": [
             {"publishedfileid": "1", "consumer_appid": 10, "file_url": "pub", "visibility": 0},
@@ -126,8 +112,6 @@ check("achievements counted", ach["10"]["got"] == 1 and ach["10"]["total"] == 2)
 check("rare pct", ach["10"]["list"][0]["pct"] == 3.5 and ach["10"]["list"][0]["icon"] == "10/i.jpg" and len(ach["10"]["list"]) == 1)
 check("hunting list", ach["10"]["todo"][0]["name"] == "Second" and ach["10"]["todo"][0]["desc"] == "Do it")
 check("easiest locked first", [t["api"] for t in collect.fetch_achievements(10, {})["todo"]] == ["A2"])
-fr = json.loads((tmp / "friends.json").read_text("utf-8"))["friends"]
-check("friends: only public with shared games, only shared appids", [(f["name"], f["common"]) for f in fr] == [("Pal", [10])])
 check("game without playtime skipped", "40" not in ach)
 check("broken game skipped, rest saved", "20" not in ach and s["ach_skipped"] == ["Game B"])
 sh = json.loads((tmp / "screenshots.json").read_text("utf-8"))
@@ -136,20 +120,25 @@ w = json.loads((tmp / "wishlist.json").read_text("utf-8"))
 check("wishlist price", w["items"][0]["price"]["final"] == 999 and w["history"]["30"][0][1] == 999)
 meta = json.loads((tmp / "meta.json").read_text("utf-8"))
 check("meta tags", meta["10"]["tags"] == ["Экшен"])
-onl = json.loads((tmp / "online.json").read_text("utf-8"))
-check("online sampled for multiplayer games only", list(onl) == ["10"] and onl["10"][0][1] == 1234)
-hist = {}
-for i in range(130):
-    collect.add_online(hist, 1, f"d{i:03}", i)
-collect.add_online(hist, 1, "d129", 999)
-check("online history trimmed and same day replaced", len(hist["1"]) == 120 and hist["1"][-1] == ["d129", 999] and hist["1"][0][0] == "d010")
 check("meta price/review/coop", meta["10"]["price"] == 999 and meta["10"]["review"] == 93 and meta["10"]["coop"] and not meta["20"]["coop"])
 
-news = json.loads((tmp / "news.json").read_text("utf-8"))["games"]
-check("news: official only, newer than last launch, newest first", [n["title"] for n in news["10"]["items"]] == ["Patch 2", "Patch 1"] and news["10"]["count"] == 2)
-check("news: never launched game skipped", "20" not in news and "40" not in news)
-g = [{"appid": 1, "minutes": 10, "last_played": 0}, {"appid": 2, "minutes": 999, "last_played": 5}, {"appid": 3, "minutes": 50, "last_played": 7}]
-check("news targets: marked first, then most played", [x["appid"] for x in collect.news_targets(g, {"1": {"status": "next"}, "3": {"status": "done"}})] == [1, 2, 3])
+rc = json.loads((tmp / "recs.json").read_text("utf-8"))
+check("suggestions skip owned games", [r["appid"] for r in rc["add"]] == [50] and rc["add"][0]["like"]["appid"] == 10 and rc["add"][0]["genre"] == "Экшен")
+
+# suggestion picking: thresholds, recent -> missed, owned skipped, genres share slots
+now_ts = 1_800_000_000
+day = 86400
+like = {"appid": 1, "name": "Mine"}
+cands = [(STORE_HIT(101, 96, 20000, now_ts - 3000 * day), "A", like),
+         (STORE_HIT(102, 89, 90000, now_ts - 3000 * day), "A", like),   # below 90%
+         (STORE_HIT(103, 97, 3000, now_ts - 3000 * day), "A", like),    # old and too few reviews
+         (STORE_HIT(104, 94, 1500, now_ts - 100 * day), "A", like),     # recent -> missed
+         (STORE_HIT(105, 99, 50000, now_ts - 3000 * day), "B", like),
+         (STORE_HIT(106, 99, 50000, now_ts - 3000 * day), "B", like),   # owned
+         (STORE_HIT(107, 98, 40000, now_ts - 3000 * day), "B", like)]
+pk = collect.pick_recs(cands, {106}, now_ts, keep=2)
+check("suggestions: add list, one per genre with keep=2", [r["appid"] for r in pk["add"]] == [105, 101])
+check("suggestions: recent good game goes to missed", [r["appid"] for r in pk["missed"]] == [104])
 check("wishlist release stored", w["items"][0]["release"]["soon"] and w["items"][0]["release"]["date"] == 2000 and "moved" not in w["items"][0]["release"])
 r1 = {"date": 100, "soon": True, "show": "date_full", "text": ""}
 moved = collect.release_change(r1, {**r1, "date": 200}, "2026-12-01")

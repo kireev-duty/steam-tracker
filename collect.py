@@ -7,6 +7,7 @@ the library, achievements and screenshots need STEAM_API_KEY.
 import datetime as dt
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -23,7 +24,6 @@ KEY = os.environ.get("STEAM_API_KEY", "").strip()
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"  # checkout of the "data" branch, see the workflow
-NOTES = ROOT / "notes.json"  # edited by hand, lives in main
 API = "https://api.steampowered.com"
 COMMUNITY = f"https://steamcommunity.com/id/{VANITY}"
 MSK = dt.timezone(dt.timedelta(hours=3))
@@ -351,102 +351,88 @@ def short_icon(url):
     return url[i + len("/images/apps/"):] if i >= 0 else url
 
 
-# ---------- multiplayer online (no key) ----------
+# ---------- wishlist suggestions (no key) ----------
 
-ONLINE_KEEP = 120
-
-
-def add_online(history, appid, day, players):
-    """Append one daily sample, replacing a same-day one, and keep the last ONLINE_KEEP."""
-    h = [x for x in history.get(str(appid), []) if x[0] != day]
-    h.append([day, players])
-    history[str(appid)] = h[-ONLINE_KEEP:]
+REC_POOL = 300   # most popular games per genre to look through
+REC_KEEP = 12
+MISSED_DAYS = 730
 
 
-def fetch_online(appids, day, history):
-    failed = 0
-    for appid in appids:
-        try:
-            r = get(f"{API}/ISteamUserStats/GetNumberOfCurrentPlayers/v1/", {"appid": appid}, retries=1)
-            n = r.get("response", {}).get("player_count")
-            if n is not None:
-                add_online(history, appid, day, int(n))
-        except Exception:
-            failed += 1
-        time.sleep(0.2)
-    return failed
+def genre_map():
+    """Steam tag name -> genre, from genres.json."""
+    gs = json.loads((ROOT / "genres.json").read_text("utf-8"))["genres"]
+    return {t: g for g, d in gs.items() for t in d["tags"]}, {g: d["tags"] for g, d in gs.items()}
 
 
-# ---------- news since last launch (no key) ----------
-
-NEWS_TOP = 20
-FOLLOW = {"playing", "paused", "next"}
-
-
-def news_targets(games, notes):
-    """Games marked in notes.json plus the most played ones that were launched at least once."""
-    marked = [g for g in games if notes.get(str(g["appid"]), {}).get("status") in FOLLOW]
-    top = [g for g in sorted(games, key=lambda g: -g["minutes"]) if g.get("last_played")][:NEWS_TOP]
-    seen, out = set(), []
-    for g in marked + top:
-        if g["appid"] not in seen:
-            seen.add(g["appid"])
-            out.append(g)
-    return out
+def genre_weights(tags, by_tag):
+    w = {}
+    for i, t in enumerate(tags or []):
+        if t in by_tag:
+            w[by_tag[t]] = w.get(by_tag[t], 0) + 1 / (i + 1)
+    s = sum(w.values())
+    return {g: v / s for g, v in w.items()} if s else {}
 
 
-def news_since(items, since, keep=3):
-    """Official announcements (feed_type 1) newer than the last launch."""
-    fresh = [n for n in items if n.get("feed_type") == 1 and n.get("date", 0) > since]
-    fresh.sort(key=lambda n: -n["date"])
-    return {"since": since, "count": len(fresh),
-            "items": [{"title": n.get("title", ""), "url": n.get("url", ""), "date": n["date"]} for n in fresh[:keep]]}
-
-
-def fetch_news(games):
-    out, failed = {}, 0
+def top_genres(games, meta, by_tag, n=5):
+    """Genres with the most hours and, for each, the game that brought the most of them."""
+    hours, best = {}, {}
     for g in games:
-        try:
-            r = get(f"{API}/ISteamNews/GetNewsForApp/v2/",
-                    {"appid": g["appid"], "count": 10, "maxlength": 1, "feeds": "steam_community_announcements"}, retries=1)
-            res = news_since(r.get("appnews", {}).get("newsitems", []), g.get("last_played") or 0)
-            if res["count"]:
-                out[str(g["appid"])] = res
-        except Exception:
-            failed += 1
-        time.sleep(0.3)
-    return out, failed
+        for genre, w in genre_weights(meta.get(str(g["appid"]), {}).get("tags"), by_tag).items():
+            m = g["minutes"] * w
+            hours[genre] = hours.get(genre, 0) + m
+            if m > best.get(genre, (0, None))[0]:
+                best[genre] = (m, g)
+    ranked = [x for x in sorted(hours, key=lambda x: -hours[x]) if hours[x] > 0][:n]
+    return [(x, best[x][1]) for x in ranked]
 
 
-# ---------- friends (key) ----------
+def query_tag(tagid, count=REC_POOL):
+    body = {"query": {"start": 0, "count": count, "sort": 12,
+                      "filters": {"released_only": True, "type_filters": {"include_games": True},
+                                  "tagids_must_match": [{"tagids": [tagid]}]}},
+            "context": {"language": "russian", "country_code": COUNTRY},
+            "data_request": {"include_assets": True, "include_tag_count": 8, "include_reviews": True,
+                             "include_release": True, "include_all_purchase_options": True}}
+    r = get(f"{API}/IStoreQueryService/Query/v1/", {"input_json": json.dumps(body)})
+    return r.get("response", {}).get("store_items", [])
 
-def fetch_friends(my_appids, limit=150):
-    """Friends with public libraries and the games we share. Only shared appids are kept:
-    the page is public, so other people's libraries and playtime stay out of it."""
-    r = api("ISteamUser/GetFriendList/v1", steamid=STEAM_ID, relationship="friend")
-    friends = r.get("friendslist", {}).get("friends", [])[:limit]
-    since = {f["steamid"]: f.get("friend_since", 0) for f in friends}
-    people = []
-    ids = list(since)
-    for i in range(0, len(ids), 100):
-        s = api("ISteamUser/GetPlayerSummaries/v2", steamids=",".join(ids[i:i + 100]))
-        people += s.get("response", {}).get("players", [])
-    out = []
-    for p in people:
-        if p.get("communityvisibilitystate") != 3:
+
+def rec_of(it, genre, like):
+    rv = (it.get("reviews") or {}).get("summary_filtered") or {}
+    names = tag_names()
+    return {"appid": it["appid"], "name": it.get("name", str(it["appid"])),
+            "capsule": asset_url(it, "main_capsule"), "review": rv.get("percent_positive"),
+            "reviews": rv.get("review_count"), "released": (it.get("release") or {}).get("steam_release_date"),
+            "price": price_from_item(it),
+            "tags": [names.get(t["tagid"], str(t["tagid"])) for t in it.get("tags", [])][:4],
+            "genre": genre, "like": {"appid": like["appid"], "name": like["name"]}}
+
+
+def pick_recs(cands, skip, now_ts, keep=REC_KEEP):
+    """cands: (store item, genre, my best game of that genre). Two lists:
+    add - proven hits (90%+, 5000+ reviews), missed - good ones out in the last two years.
+    Each genre gets an equal share so one genre does not take every slot."""
+    per = max(1, -(-keep // max(1, len({c[1] for c in cands}))))
+    out = {"add": [], "missed": []}
+    used, seen = {"add": {}, "missed": {}}, set(skip)
+    good = []
+    for it, genre, like in cands:
+        rv = (it.get("reviews") or {}).get("summary_filtered") or {}
+        pct, cnt = rv.get("percent_positive") or 0, rv.get("review_count") or 0
+        if it.get("appid") and pct >= 90:
+            good.append((it, genre, like, pct, cnt))
+    # rating first, but a 98% with 100k reviews beats a 99% with 2k
+    for it, genre, like, pct, cnt in sorted(good, key=lambda x: -(x[3] + 2 * math.log10(max(x[4], 1)))):
+        a = it["appid"]
+        if a in seen:
             continue
-        try:
-            g = api("IPlayerService/GetOwnedGames/v1", steamid=p["steamid"], include_played_free_games=1)
-        except Exception:
+        rel = (it.get("release") or {}).get("steam_release_date") or 0
+        kind = "missed" if rel and now_ts - rel < MISSED_DAYS * 86400 and cnt >= 1000 else "add" if cnt >= 5000 else None
+        if not kind or len(out[kind]) >= keep or used[kind].get(genre, 0) >= per:
             continue
-        games = g.get("response", {}).get("games") or []
-        common = sorted({x["appid"] for x in games} & my_appids)
-        if common:
-            out.append({"name": p.get("personaname", ""), "avatar": p.get("avatarmedium", ""),
-                        "url": p.get("profileurl", ""), "since": since.get(p["steamid"], 0),
-                        "common": common})
-        time.sleep(0.3)
-    out.sort(key=lambda f: -len(f["common"]))
+        used[kind][genre] = used[kind].get(genre, 0) + 1
+        out[kind].append(rec_of(it, genre, like))
+        seen.add(a)
     return out
 
 
@@ -589,29 +575,26 @@ def run():
             log(f"  skipped {len(failed)}: {', '.join(failed[:10])}")
             status["ach_skipped"] = failed
 
-    def do_online():
-        lib = load("library.json", {"games": []})
-        meta = load("meta.json", {})
-        ids = [g["appid"] for g in lib["games"] if g["minutes"] > 0 and meta.get(str(g["appid"]), {}).get("multi")]
-        history = load("online.json", {})
-        failed = fetch_online(ids, today, history)
-        save("online.json", history)
-        log(f"  {len(ids)} games, {failed} failed")
-
-    def do_news():
-        games = load("library.json", {"games": []})["games"]
-        targets = news_targets(games, json.loads(NOTES.read_text("utf-8")) if NOTES.exists() else {})
-        news, failed = fetch_news(targets)
-        save("news.json", {"updated": today, "games": news})
-        log(f"  {len(targets)} games, {len(news)} with news, {failed} failed")
-
-    def do_friends():
-        if not KEY:
-            raise RuntimeError("no STEAM_API_KEY, friends skipped")
-        if not weekly_day(today) and (DATA / "friends.json").exists():
+    def do_recs():
+        if not weekly_day(today) and (DATA / "recs.json").exists():
             return
-        mine = {g["appid"] for g in load("library.json", {"games": []})["games"]}
-        save("friends.json", {"updated": today, "friends": fetch_friends(mine)})
+        games = load("library.json", {"games": []})["games"]
+        if not games:
+            raise RuntimeError("no library yet, suggestions skipped")
+        meta = load("meta.json", {})
+        by_tag, tags_of = genre_map()
+        ids = {n: i for i, n in tag_names().items()}
+        cands = []
+        for genre, like in top_genres(games, meta, by_tag):
+            tid = next((ids[t] for t in tags_of[genre] if t in ids), None)
+            if tid is None:
+                continue
+            cands += [(it, genre, like) for it in query_tag(tid)]
+            time.sleep(0.5)
+        skip = {g["appid"] for g in games} | {i["appid"] for i in load("wishlist.json", {"items": []})["items"]}
+        recs = pick_recs(cands, skip, now.timestamp())
+        save("recs.json", {"updated": today, **recs})
+        log(f"  {len(recs['add'])} to add, {len(recs['missed'])} missed")
 
     def do_screens():
         if not KEY:
@@ -622,10 +605,11 @@ def run():
     step("wishlist", do_wishlist)
     step("library", do_library)
     step("achievements", do_achievements)
-    step("friends", do_friends)
-    step("online", do_online)
-    step("news", do_news)
+    step("suggestions", do_recs)
     step("screenshots", do_screens)
+    # files of removed sections: friends, multiplayer pulse, news
+    for old in ("friends.json", "online.json", "news.json"):
+        (DATA / old).unlink(missing_ok=True)
     save("status.json", status)
     log(f"done, {len(status['errors'])} errors")
     return status
