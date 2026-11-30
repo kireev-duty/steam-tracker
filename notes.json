@@ -1,5 +1,7 @@
 {
-  "730": {"status": "playing"},
-  "3097560": {"status": "playing"},
-  "2507950": {"status": "playing"}
+  "730": {"status":"playing"},
+  "292030": {"tier":"S","tier_pos":0},
+  "485510": {"tier":"A","tier_pos":0},
+  "2507950": {"status":"playing"},
+  "3097560": {"status":"playing"}
 }
