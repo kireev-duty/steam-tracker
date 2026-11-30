@@ -127,7 +127,7 @@
   "485510": {"tier":"A","tier_pos":7,"status":"done"},
   "489830": {"tier":"A","tier_pos":38},
   "520530": {"tier":"D","tier_pos":16},
-  "524220": {"tier":"S","tier_pos":11},
+  "524220": {"tier":"S","tier_pos":11,"status":"done"},
   "534380": {"tier":"B","tier_pos":32},
   "540840": {"tier":"D","tier_pos":3},
   "548430": {"tier":"C","tier_pos":40,"status":"done"},
