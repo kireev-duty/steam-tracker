@@ -135,7 +135,7 @@
   "553850": {"tier":"A","tier_pos":1},
   "570940": {"tier":"A","tier_pos":2},
   "578080": {"tier":"D","tier_pos":1},
-  "582010": {"tier":"B","tier_pos":5,"status":"done"},
+  "582010": {"tier":"B","tier_pos":5,"status":"dropped"},
   "582660": {"tier":"B","tier_pos":23},
   "594650": {"tier":"C","tier_pos":4,"status":"done"},
   "601150": {"tier":"S","tier_pos":6},
