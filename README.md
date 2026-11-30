@@ -64,7 +64,7 @@ The file can still be edited by hand:
 }
 ```
 
-`status` is one of `playing`, `next`, `done`, `paused`, `dropped`; picking `done` on the page stamps today's date. Finished games with a `done` date show up in the year in review. `tier` is `S`..`D` with `tier_pos` for the order inside a row.
+`status` is one of `playing`, `next`, `done`, `paused`, `dropped`. A finished game gets a date field in its Library row; games with a `done` date show up in that year's review. `tier` is `S`..`D` with `tier_pos` for the order inside a row, and putting a game into a tier marks it `done`.
 
 ## Local screenshots
 

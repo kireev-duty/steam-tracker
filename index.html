@@ -196,6 +196,8 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 #toast.bad{border-color:var(--rose);color:var(--rose)}
 .libl li{display:flex;align-items:center;gap:10px}
 .stsel{font-size:.8rem;padding:.25em .5em;background:var(--shelf2);border-radius:999px;color:var(--dim);max-width:7.5em;flex:none}
+.ed{display:flex;flex-direction:column;gap:4px;align-items:stretch;flex:none}
+.stdate{font-size:.78rem;background:var(--shelf2);border:1px solid var(--line);border-radius:999px;padding:.12em .55em;color:var(--paper);color-scheme:dark;width:8.6em}
 .stsel.playing{color:var(--teal)}.stsel.next{color:var(--amber)}.stsel.done{color:var(--paper)}.stsel.dropped{color:var(--rose)}
 /* tier list */
 .tiers{display:grid;gap:6px}
@@ -215,7 +217,7 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 #poolwrap .controls{margin-top:30px}#poolwrap h3{margin:0 8px 0 0}
 @media (max-width:560px){.ti,.ghost-ti{width:86px;height:40px}.tz{min-height:52px}.tier{grid-template-columns:42px minmax(0,1fr)}.tier>b{font-size:1.15rem}}
 .list .n.teal{color:var(--teal)}
-@media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.stsel{max-width:6.6em;font-size:.74rem;padding:.2em .3em}.libl .n{font-size:.85rem}}
+@media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.stsel{max-width:6.6em;font-size:.74rem;padding:.2em .3em}.stdate{width:7.4em;font-size:.7rem;padding:.1em .3em}.libl .n{font-size:.85rem}}
 .list a.sg{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none}
 .list a.sg:hover b{color:var(--amber)}
 footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
@@ -464,6 +466,9 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const redraws = [], redrawAll = () => redraws.forEach(f => f());
   const stSel = id => `<select class="stsel ${N(id).status || ""}" data-id="${id}" aria-label="Статус">${[["", "—"], ...Object.entries(STATUS)].map(([v, t]) =>
     `<option value="${v}"${(N(id).status || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+  // status picker plus, for finished games, the date they were finished
+  const edInner = id => stSel(id) + (N(id).status === "done" ? `<input type="date" class="stdate" value="${esc(N(id).done || "")}" max="${isoToday()}" aria-label="Дата прохождения" title="Когда прошёл">` : "");
+  const edCtl = id => `<span class="ed" data-id="${id}">${edInner(id)}</span>`;
 
   // saving: edits pile up for a moment, then go out as one commit
   const pending = new Set(); let saveT, saving = false;
@@ -669,7 +674,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
       return `<li><a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
         <span class="t"><b>${EDIT ? "" : stChip(g.appid)}${esc(g.name)}</b><small>${meta}</small>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}</span>
-        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a>${EDIT ? stSel(g.appid) : ""}</li>`;
+        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a>${EDIT ? edCtl(g.appid) : ""}</li>`;
     }).join("") || `<li class="sub">${["playing", "next", "done"].includes(lf) ? (EDIT ? "Пока никто не отмечен. Статус ставится справа в строке игры." : "Пока никто не отмечен. Войди, чтобы ставить статусы.") : "Ничего не нашлось."}</li>`;
     $("#libmore").hidden = list.length <= n;
   });
@@ -678,10 +683,13 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   toggleGroup($("#libf"), f => { lf = f; libPager.reset(); });
   libPager.reset(); redraws.push(libPager.redraw);
   $("#lib").addEventListener("change", e => {
-    const sel = e.target.closest(".stsel"); if (!sel) return;
-    const id = sel.dataset.id, v = sel.value;
-    setNote(id, {status: v || null, done: v === "done" ? N(id).done || isoToday() : null});
-    sel.className = `stsel ${v}`;
+    const ed = e.target.closest(".ed"); if (!ed) return;
+    const id = ed.dataset.id;
+    if (e.target.matches(".stdate")) { setNote(id, {done: e.target.value || null}); drawYear(); return; }
+    const v = e.target.value;
+    setNote(id, {status: v || null, done: v === "done" ? N(id).done || null : null});
+    ed.innerHTML = edInner(id);
+    if (v === "done") ed.querySelector(".stdate").focus();
     drawNow(); drawYear();
   });
 
@@ -774,7 +782,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     TIERS.forEach(t => by[t].sort((a, b) => (N(a.appid).tier_pos ?? 1e9) - (N(b.appid).tier_pos ?? 1e9)));
     const placed = TIERS.reduce((s, t) => s + by[t].length, 0);
     $("#tierbox").innerHTML = TIERS.map(t => `<div class="tier" data-t="${t}"><b>${t}</b><div class="tz" data-tier="${t}">${by[t].map(tierImg).join("")}</div></div>`).join("");
-    $("#tier-sub").textContent = EDIT ? "Перетащи обложку в ряд мышкой. С телефона: нажми на игру, потом на ряд. Сохраняется само."
+    $("#tier-sub").textContent = EDIT ? "Перетащи обложку в ряд мышкой. С телефона: нажми на игру, потом на ряд. Игры в рядах считаются пройденными, дату можно вписать в библиотеке. Сохраняется само."
       : placed ? `${placed} ${plural(placed, "игра расставлена", "игры расставлены", "игр расставлено")}.` : "Пока пусто. Войди, чтобы расставить игры.";
     const q = $("#tq").value.trim().toLowerCase();
     const pool = games.filter(g => !TIERS.includes(N(g.appid).tier) && (q ? g.name.toLowerCase().includes(q) : g.minutes > 0));
@@ -785,9 +793,12 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   // positions inside a row are saved for every game in it; the pool clears the tier
   const saveZone = z => [...z.querySelectorAll(".ti")].forEach((im, i) => {
     const id = im.dataset.id, t = z.dataset.tier, cur = N(id);
-    if (t && (cur.tier !== t || cur.tier_pos !== i)) setNote(id, {tier: t, tier_pos: i});
+    // a game in the tier list counts as finished; the date stays whatever was entered
+    if (t && (cur.tier !== t || cur.tier_pos !== i || cur.status !== "done")) setNote(id, {tier: t, tier_pos: i, status: "done"});
     else if (!t && cur.tier) setNote(id, {tier: null, tier_pos: null});
   });
+  // statuses may have changed, so the library and overview follow
+  const placed = (z, from) => { saveZone(z); if (from !== z) saveZone(from); libPager.redraw(); drawNow(); drawYear(); };
   const zoneOf = el => el?.closest(".tz") || el?.closest(".tier")?.querySelector(".tz");
   const tiersEl = $("#tiers");
   tiersEl.addEventListener("pointerdown", e => {
@@ -812,7 +823,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     if (!drag) return; const d = drag; drag = null;
     if (!d.on) return;
     d.ghost.remove(); d.im.classList.remove("drag");
-    const z = d.im.parentElement; saveZone(z); if (z !== d.from) saveZone(d.from);
+    placed(d.im.parentElement, d.from);
     noClick = true; setTimeout(() => noClick = false);
   });
   tiersEl.addEventListener("click", e => {
@@ -822,7 +833,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     const z = zoneOf(e.target); if (!sel || !z) return;
     const from = sel.parentElement; z.querySelector("p.sub")?.remove(); z.append(sel);
     sel.classList.remove("sel"); sel = null; document.body.classList.remove("placing");
-    saveZone(z); if (from !== z) saveZone(from);
+    placed(z, from);
   });
   $("#tq").oninput = () => { poolN = 60; drawTiers(); };
   $("#poolmore").onclick = () => { poolN += 60; drawTiers(); };
