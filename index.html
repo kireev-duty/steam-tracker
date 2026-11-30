@@ -216,6 +216,52 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 @media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.libl .n{font-size:.85rem}}
 .list a.sg{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none}
 .list a.sg:hover b{color:var(--amber)}
+/* achievement browser */
+.libl button.row{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:9px 0;flex:1;min-width:0;cursor:pointer}
+.libl button.row:hover b{color:var(--amber)}
+.libl button.row:focus-visible,.abtn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.abtn{background:none;border:1px solid var(--line);border-radius:999px;padding:.1em .7em;font-size:.8rem;color:var(--dim);cursor:pointer;white-space:nowrap;flex:none}
+.abtn:hover{color:var(--paper);border-color:var(--dim)}
+.abtn.full{color:var(--amber);border-color:var(--amber)}
+#af .btn small{color:inherit;opacity:.65;margin-left:.2em}
+.ach[data-ach],li[data-ach]{cursor:pointer}
+.ach[data-ach]:hover b,li[data-ach]:hover b{color:var(--amber)}
+#ag{background:var(--ink);color:var(--paper);border:1px solid var(--line);border-radius:var(--r-big);width:min(980px,96vw);max-width:96vw;height:min(880px,92vh);max-height:92vh;padding:0;overflow:hidden}
+#ag[open]{display:flex;flex-direction:column}
+#ag .agh{display:flex;gap:16px;align-items:center;padding:14px 18px;background:var(--shelf);border-bottom:1px solid var(--line)}
+#ag .agh img{width:170px;aspect-ratio:460/215;object-fit:cover;border-radius:var(--r-small);background:var(--shelf2);flex:none}
+#ag .agh h3{font-size:1.15rem;margin:0 0 4px}
+#ag .agh small{display:block;color:var(--dim);font-size:.88rem}
+#ag .agh small button{all:unset;color:var(--teal);cursor:pointer;text-decoration:underline}
+#ag .agh .lvl{width:62px;height:62px;font-size:1rem;flex:none;margin-left:auto}
+#ag .x{flex:none;width:40px;height:40px;padding:0;font-size:1.1rem}
+#ag .agctl{padding:12px 18px 0;margin:0}
+#ag .agctl input{flex:1;min-width:10em}
+#ag .agc{overflow:auto;padding:4px 18px 24px;flex:1}
+.set{margin-top:16px}
+.set summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none;flex-wrap:wrap}
+.set summary::-webkit-details-marker{display:none}
+.set summary h4{font:700 1rem Unbounded;margin:0}
+.set summary .bar{width:120px}
+.set summary .n{color:var(--dim);font-size:.9rem}
+.set summary::after{content:"▾";color:var(--dim);margin-left:auto}
+.set:not([open]) summary::after{content:"▸"}
+.dlc{font-size:.72rem;font-weight:700;background:var(--teal);color:var(--ink);border-radius:var(--r-small);padding:0 .45em}
+.alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px;margin-top:10px}
+.alist .ach{align-items:flex-start}
+.ach .d{display:block;color:var(--dim);font-size:.85rem;line-height:1.35;margin-top:2px}
+.ach .side{margin-left:auto;text-align:right;flex:none;display:flex;flex-direction:column;gap:2px}
+.ach .side small{font-size:.75rem}
+.ach.off b{color:var(--dim)}
+.ach.nogray img{filter:grayscale(1);opacity:.5}
+.spoil{filter:blur(5px);cursor:pointer;user-select:none}
+.spoil.open{filter:none;user-select:auto}
+#ag .mods{margin-top:26px}
+@media (max-width:560px){
+  #ag{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
+  #ag .agh{padding:10px 12px;gap:10px}#ag .agh img{width:92px}#ag .agh .lvl{display:none}
+  #ag .agctl,#ag .agc{padding-left:12px;padding-right:12px}
+}
 footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
 footer code{color:var(--paper)}
 </style>
@@ -277,7 +323,17 @@ footer code{color:var(--paper)}
   <section id="achievements" data-tab="ach">
     <h2>Ачивки</h2>
     <p class="sub" id="ach-sub"></p>
-    <div id="achbox"></div>
+    <div class="controls">
+      <input type="search" id="aq" placeholder="Найти игру" aria-label="Поиск игры по ачивкам">
+      <select id="asort" aria-label="Сортировка игр">
+        <option value="recent">Недавно открывал</option><option value="p">По проценту</option><option value="left">Меньше всего осталось</option>
+        <option value="rare">Самые редкие</option><option value="hours">По часам</option><option value="name">По названию</option>
+      </select>
+      <span role="group" aria-label="Фильтр" id="af"></span>
+    </div>
+    <ul class="list libl agl" id="aglist"></ul>
+    <button class="btn more" id="agmore" hidden>Показать ещё</button>
+    <div id="achbox" style="margin-top:44px"></div>
   </section>
 
   <section id="badges" data-tab="ach">
@@ -366,6 +422,19 @@ footer code{color:var(--paper)}
   <p class="err" id="autherr"></p>
   <div class="acts"><button class="btn" value="cancel">Отмена</button><button class="btn primary" id="authok" value="ok">Войти</button></div>
 </form></dialog>
+<dialog id="ag" aria-label="Ачивки игры">
+  <div class="agh"></div>
+  <div class="controls agctl">
+    <span role="group" aria-label="Какие показать" id="agf">
+      <button class="btn" aria-pressed="true" data-f="all">Все</button><button class="btn" aria-pressed="false" data-f="got">Открыты</button><button class="btn" aria-pressed="false" data-f="left">Закрыты</button>
+    </span>
+    <select id="agsort" aria-label="Порядок ачивок">
+      <option value="order">Как в Steam</option><option value="easy">Сначала частые</option><option value="rare">Сначала редкие</option><option value="date">По дате</option>
+    </select>
+    <input type="search" id="agq" placeholder="Найти ачивку" aria-label="Поиск ачивки">
+  </div>
+  <div class="agc"></div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -647,11 +716,12 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     list.sort(sorts[s]);
     $("#lib").innerHTML = list.slice(0, n).map(g => {
       const a = ach[g.appid], p = a && a.total ? a.got / a.total : null;
-      const meta = [g.minutes ? ago(g.last_played) : "не запускал", p != null ? `ачивки ${a.got}/${a.total}` : "", M(g.appid).review ? `отзывы ${M(g.appid).review}%` : ""].filter(Boolean).join(" · ");
+      const meta = [g.minutes ? ago(g.last_played) : "не запускал", M(g.appid).review ? `отзывы ${M(g.appid).review}%` : ""].filter(Boolean).join(" · ");
       return `<li><a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
         <span class="t"><b>${esc(g.name)}</b><small>${meta}</small>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}</span>
-        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a></li>`;
+        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a>
+        ${p != null ? `<button class="abtn${p === 1 ? " full" : ""}" data-ach="${g.appid}" title="Все ачивки игры">${a.got}/${a.total}</button>` : ""}</li>`;
     }).join("") || `<li class="sub">Ничего не нашлось.</li>`;
     $("#libmore").hidden = list.length <= n;
   });
@@ -664,9 +734,12 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   if (!achVals.length) $("#achbox").innerHTML = games.length ? `<div class="empty">Ачивки собираются после первого среза библиотеки.</div>` : noLib;
   else {
     const all = Object.entries(ach).flatMap(([id, a]) => (a.list || []).filter(x => x.got !== false).map(x => ({...x, appid: id})));
-    const got = all.length, totalA = achVals.reduce((s, a) => s + a.total, 0);
-    $("#ach-sub").textContent = `${got.toLocaleString("ru")} из ${totalA.toLocaleString("ru")} в ${achVals.length} играх, ${perfect} ${plural(perfect, "игра пройдена", "игры пройдены", "игр пройдено")} на 100%.`;
-    const card = x => `<div class="ach"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 0.1 ? "<0,1" : x.pct < 1 ? x.pct.toFixed(1).replace(".", ",") : Math.round(x.pct)}%</span>` : ""}</div>`;
+    const started = Object.entries(ach).filter(([id, a]) => a.total && (a.got || byId[id]?.minutes)).map(([, a]) => a);
+    const idleA = Object.entries(ach).filter(([id, a]) => a.total && !a.got && !byId[id]?.minutes && byId[id]);
+    const got = all.length, totalA = started.reduce((s, a) => s + a.total, 0);
+    $("#ach-sub").textContent = `${got.toLocaleString("ru")} из ${totalA.toLocaleString("ru")} в ${started.length} ${plural(started.length, "начатой игре", "начатых играх", "начатых играх")}, ${perfect} ${plural(perfect, "игра пройдена", "игры пройдены", "игр пройдено")} на 100%.`
+      + (idleA.length ? ` Ещё ${idleA.length} ${plural(idleA.length, "игра", "игры", "игр")} с ачивками не запускал.` : "") + " Нажми на игру, чтобы увидеть все её ачивки, DLC и моды.";
+    const card = x => `<div class="ach" data-ach="${x.appid}"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 0.1 ? "<0,1" : x.pct < 1 ? x.pct.toFixed(1).replace(".", ",") : Math.round(x.pct)}%</span>` : ""}</div>`;
     const rare = all.filter(x => x.pct != null).sort((a, b) => a.pct - b.pct).slice(0, 12);
     const fresh = all.filter(x => x.time).sort((a, b) => b.time - a.time).slice(0, 12);
     const progress = Object.entries(ach).filter(([, a]) => a.total && a.got && a.got < a.total)
@@ -675,9 +748,121 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
       <div class="cols"><div><h3>Свежие</h3><div class="rare" style="grid-template-columns:1fr">${fresh.slice(0, 6).map(card).join("")}</div></div>
       <div><h3>Почти добил</h3><ul class="list">${progress.map(([id, a]) => {
         const g = byId[id] || {appid: id, name: id};
-        return `<li><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><span class="bar"><i style="width:${a.got / a.total * 100}%"></i></span></span><span class="n">${a.got}/${a.total}</span></li>`;
+        return `<li data-ach="${id}"><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><span class="bar"><i style="width:${a.got / a.total * 100}%"></i></span></span><span class="n">${a.got}/${a.total}</span></li>`;
       }).join("")}</ul></div></div>`;
   }
+
+  // achievement browser: every game with achievements, a game opens its full list by sets (base game, DLC) and mods
+  const AURL = "https://shared.fastly.steamstatic.com/community_assets/images/apps/";
+  const iconOf = (id, h) => esc(!h ? "" : h.includes("/") ? AURL + h : AURL + id + "/" + h);
+  const isMod = id => M(id).type === 2;
+  const parentOf = id => M(id).parent ? byId[M(id).parent] : null;
+  const achGames = Object.entries(ach).filter(([id, a]) => a.total && byId[id]).map(([id, a]) => ({
+    id: +id, g: byId[id], a, p: a.got / a.total, mod: isMod(id),
+    last: Math.max(0, ...(a.list || []).map(x => x.time || 0)),
+    rare: Math.min(101, ...(a.list || []).map(x => x.pct ?? 101))}));
+  const extraSets = a => (a.sets || []).filter(s => s.id || s.name).length;
+  const AF = {all: () => true, go: x => x.a.got && x.a.got < x.a.total, done: x => x.a.got === x.a.total,
+    zero: x => !x.a.got, sets: x => extraSets(x.a), mods: x => x.mod};
+  let af = "all";
+  $("#af").innerHTML = [["all", "Все"], ["go", "В процессе"], ["done", "100%"], ["zero", "Ни одной"], ["sets", "С DLC и наборами"], ["mods", "Моды"]]
+    .map(([k, t]) => [k, t, achGames.filter(AF[k]).length]).filter(([k, , n]) => n || k === "all")
+    .map(([k, t, n]) => `<button class="btn" aria-pressed="${k === "all"}" data-f="${k}">${t} <small>${n}</small></button>`).join("");
+  const agRow = x => {
+    const par = x.mod && parentOf(x.id), k = extraSets(x.a);
+    const sub = [x.mod ? `мод${par ? " для " + esc(par.name) : ""}` : "", k ? `+${k} ${plural(k, "набор", "набора", "наборов")}` : "",
+      x.last ? "последняя " + ago(x.last) : x.g.minutes ? "" : "не запускал"].filter(Boolean).join(" · ");
+    return `<li><button class="row" data-ach="${x.id}"><img src="${header(x.id, M(x.id))}" alt="" loading="lazy" ${imgErr}>
+      <span class="t"><b>${esc(x.g.name)}</b><small>${sub || "&nbsp;"}</small><span class="bar${x.p === 1 ? " gold" : ""}"><i style="width:${x.p * 100}%"></i></span></span>
+      <span class="n${x.a.got ? "" : " zero"}">${x.a.got}/${x.a.total}</span></button></li>`;
+  };
+  const AS = {recent: (a, b) => b.last - a.last || b.p - a.p, p: (a, b) => b.p - a.p || b.a.got - a.a.got,
+    left: (a, b) => ((a.p === 1) - (b.p === 1)) || (a.a.total - a.a.got) - (b.a.total - b.a.got) || b.p - a.p,
+    rare: (a, b) => a.rare - b.rare, hours: (a, b) => b.g.minutes - a.g.minutes, name: (a, b) => a.g.name.localeCompare(b.g.name)};
+  const agPager = pager($("#agmore"), 30, n => {
+    if (!achGames.length) { $("#aglist").innerHTML = ""; return; }
+    const q = $("#aq").value.trim().toLowerCase();
+    const list = achGames.filter(x => AF[af](x) && (!q || x.g.name.toLowerCase().includes(q))).sort(AS[$("#asort").value]);
+    $("#aglist").innerHTML = list.slice(0, n).map(agRow).join("") || `<li class="sub">Ничего не нашлось.</li>`;
+    $("#agmore").hidden = list.length <= n;
+  });
+  $("#aq").oninput = $("#asort").onchange = () => agPager.reset();
+  toggleGroup($("#af"), f => { af = f; agPager.reset(); });
+  agPager.reset();
+
+  // one game: header, filters, sections per achievement set, then mods of this game
+  const agd = $("#ag"), DET = {};
+  let agCur = null, agF = "all";
+  const achCard = (id, r) => {
+    const got = r[6] !== 0, hid = r[7] && !got, ic = got || !r[4] ? r[3] : r[4];
+    const desc = r[2] ? `<span class="d${hid ? " spoil" : ""}"${hid ? ' title="Скрытая ачивка, нажми, чтобы прочитать"' : ""}>${esc(r[2])}</span>`
+      : hid ? `<span class="d">Скрытая ачивка</span>` : "";
+    return `<div class="ach${got ? "" : " off"}${!got && !r[4] ? " nogray" : ""}"><img src="${iconOf(id, ic)}" alt="" loading="lazy" ${imgErr}>
+      <span><b>${esc(r[1])}</b>${desc}</span><span class="side">${r[5] != null ? `<span class="pct" title="Есть у ${r[5]}% игроков">${pctTxt(r[5])}%</span>` : ""}${r[6] > 0 ? `<small>${date(r[6]).replace(" г.", "")}</small>` : ""}</span></div>`;
+  };
+  const RS = {order: (a, b) => a.i - b.i, easy: (a, b) => (b.r[5] ?? -1) - (a.r[5] ?? -1), rare: (a, b) => (a.r[5] ?? 101) - (b.r[5] ?? 101),
+    date: (a, b) => b.r[6] - a.r[6] || (b.r[5] ?? -1) - (a.r[5] ?? -1)};
+  function drawAg() {
+    const id = agCur, a = ach[id], d = DET[id];
+    // before the first night with the new collector only the short lists exist
+    const rows = d?.a || [...(a.list || []).map(x => [x.api, x.name, "", x.icon, "", x.pct, x.time || -1, 0, 0]),
+      ...(a.todo || []).map(x => [x.api, x.name, x.desc, x.icon, "", x.pct, 0, 0, 0])];
+    const sets = d?.sets?.length > 1 ? d.sets : [{id: 0, name: "", dlc: 0, got: a.got, total: a.total}];
+    const q = $("#agq").value.trim().toLowerCase(), sort = RS[$("#agsort").value];
+    const items = rows.map((r, i) => ({r, i})).filter(({r}) => (agF === "all" || (agF === "got") === (r[6] !== 0))
+      && (!q || `${r[1]} ${r[2]}`.toLowerCase().includes(q)));
+    const many = sets.length > 1;
+    let html = sets.map(s => {
+      const part = items.filter(x => (x.r[8] || 0) === s.id || !many).sort(sort);
+      if (!part.length && (q || agF !== "all")) return "";
+      const list = `<div class="alist">${part.map(x => achCard(id, x.r)).join("") || `<p class="sub">Пусто.</p>`}</div>`;
+      if (!many) return list;
+      const name = s.name || (s.id ? `Набор ${s.id}` : "Основная игра");
+      return `<details class="set" open><summary><h4>${esc(name)}</h4>${s.dlc ? `<span class="dlc">DLC</span>` : ""}
+        <span class="bar${s.got === s.total ? " gold" : ""}"><i style="width:${s.got / s.total * 100}%"></i></span><span class="n">${s.got}/${s.total}</span></summary>${list}</details>`;
+    }).join("") || `<p class="sub" style="margin-top:16px">Ничего не нашлось.</p>`;
+    if (!d) html += `<p class="sub" style="margin-top:16px">Пока видны только открытые и три ближайших. Полный список появится после ночного сбора.</p>`;
+    const mods = achGames.filter(x => x.mod && M(x.id).parent == id);
+    if (mods.length) html += `<div class="mods"><h3>Моды с ачивками</h3><ul class="list libl agl">${mods.map(agRow).join("")}</ul></div>`;
+    agd.querySelector(".agc").innerHTML = html;
+  }
+  async function openAch(id) {
+    id = +id; const a = ach[id];
+    if (!a?.total) return;
+    agCur = id; agF = "all"; $("#agq").value = "";
+    $("#agf").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === "all"));
+    const g = byId[id] || {name: `App ${id}`, minutes: 0}, par = parentOf(id), p = a.got / a.total;
+    const parTxt = isMod(id) ? `Мод${par ? ` для ${ach[par.appid]?.total ? `<button data-ach="${par.appid}">${esc(par.name)}</button>` : esc(par.name)}` : ""}` : "";
+    agd.querySelector(".agh").innerHTML = `<img src="${header(id, M(id))}" alt="" ${imgErr}><div style="min-width:0">
+      <h3>${esc(g.name)}</h3><small>${a.got} из ${a.total}${g.minutes ? ` · ${hrs(g.minutes)} ч` : " · не запускал"}</small>
+      ${parTxt ? `<small>${parTxt}</small>` : ""}
+      <small><a href="https://steamcommunity.com/profiles/${esc(profile.steamid || "")}/stats/${id}/achievements/" target="_blank" rel="noopener">В Steam</a> · <a href="${store(id)}" target="_blank" rel="noopener">Магазин</a></small></div>
+      <div class="lvl" style="--p:${p * 100}" role="img" aria-label="${Math.floor(p * 100)}%"><span>${Math.floor(p * 100)}%</span></div>
+      <button class="btn x" aria-label="Закрыть">✕</button>`;
+    agd.querySelector(".agc").innerHTML = `<p class="sub" style="margin-top:16px">Загружаю…</p>`;
+    if (!agd.open) agd.showModal();
+    agd.querySelector(".agc").scrollTop = 0;
+    if (!(id in DET)) DET[id] = await load(`data/ach/${id}.json`, null);
+    if (agCur === id) drawAg();
+  }
+  toggleGroup($("#agf"), f => { agF = f; drawAg(); });
+  $("#agq").oninput = $("#agsort").onchange = () => drawAg();
+  agd.addEventListener("click", e => {
+    if (e.target === agd || e.target.closest(".x")) return agd.close();
+    e.target.closest(".spoil")?.classList.toggle("open");
+  });
+  // a game card is a history entry, so Back closes it; the depth says how far to go back on close
+  const goAch = id => { history.pushState({ag: (history.state?.ag || 0) + 1}, "", `#ach/${id}`); show(); };
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-ach]");
+    if (!b || !ach[b.dataset.ach]?.total) return;
+    e.preventDefault(); goAch(b.dataset.ach);
+  });
+  agd.addEventListener("close", () => {
+    agCur = null; const depth = history.state?.ag || 0;
+    if (depth) history.go(-depth);
+    else if (/^#ach\/\d+$/.test(location.hash)) history.replaceState(null, "", "#ach");
+  });
 
   // badges
   const bl = badges.badges;
@@ -915,13 +1100,16 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   // tabs: #tab or the id of any section inside it (old links keep working)
   const links = [...document.querySelectorAll(".top nav a")];
   const secs = [...document.querySelectorAll("main section[data-tab]")];
-  const show = () => {
-    const h = location.hash.slice(1), hit = secs.find(x => x.id === h);
-    const tab = hit ? hit.dataset.tab : secs.some(x => x.dataset.tab === h) ? h : "home";
+  let curTab = null;
+  function show() {
+    const h = location.hash.slice(1), hit = secs.find(x => x.id === h), game = h.match(/^ach\/(\d+)$/);
+    const tab = game ? "ach" : hit ? hit.dataset.tab : secs.some(x => x.dataset.tab === h) ? h : "home";
     secs.forEach(x => x.hidden = x.dataset.tab !== tab);
     links.forEach(a => a.classList.toggle("on", a.hash === "#" + tab));
-    if (hit && hit.dataset.tab !== h) hit.scrollIntoView(); else scrollTo(0, 0);
-  };
+    if (hit && hit.dataset.tab !== h) hit.scrollIntoView(); else if (tab !== curTab) scrollTo(0, 0);
+    curTab = tab;
+    if (game) openAch(game[1]); else if (agd.open) agd.close();
+  }
   history.scrollRestoration = "manual";
   addEventListener("hashchange", show);
   show();

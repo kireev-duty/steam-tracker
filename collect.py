@@ -204,6 +204,9 @@ def meta_from_item(item):
         "reviews": review.get("review_count"),
         "coop": bool(players & COOP),
         "multi": bool(players & MULTI),
+        # 2 is a mod (IStoreBrowseService EStoreItemType), parent is the game it needs
+        "type": item.get("type"),
+        "parent": (item.get("related_items") or {}).get("parent_appid"),
     }
 
 
@@ -296,59 +299,66 @@ def prune_snapshots(keep=SNAP_KEEP):
 
 # ---------- achievements (key) ----------
 
-def fetch_achievements(appid, cache):
+ACH_V = 2  # bump to refetch every game once after the format changes
+
+
+def num(x):
+    try:
+        return round(float(x), 2)
+    except (TypeError, ValueError):
+        return None
+
+
+def fetch_achievements(appid):
+    """Summary for achievements.json and the full list for ach/<appid>.json, or (None, None).
+
+    IPlayerService/GetGameAchievements needs no key and has everything about the game:
+    names, descriptions (hidden ones too), icons, global %, and achievement sets, which is
+    how Steam splits a game's list into the base game and its DLC. The key is only needed
+    to know what is unlocked and when.
+    """
+    schema = get(f"{API}/IPlayerService/GetGameAchievements/v1/", {"appid": appid, "language": "russian"})
+    schema = schema.get("response", {})
     try:
         mine = api("ISteamUserStats/GetPlayerAchievements/v1", steamid=STEAM_ID, appid=appid, l="russian")
+        mine = mine.get("playerstats", {}).get("achievements") or []
     except urllib.error.HTTPError:
-        return None  # no stats for this game
-    ps = mine.get("playerstats", {})
-    if not ps.get("success") or not ps.get("achievements"):
-        return None
-    all_ach = ps["achievements"]
-    unlocked = [a for a in all_ach if a.get("achieved")]
-    locked = [a for a in all_ach if not a.get("achieved")]
-    try:
-        g = get(f"{API}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/", {"gameid": appid})
-        pct = {a["name"]: round(float(a["percent"]), 2) for a in g["achievementpercentages"]["achievements"]}
-    except Exception:
-        pct = {}
+        mine = []  # "no stats": nothing unlocked
+    # -1: unlocked, but Steam lost the date (very old unlocks); 0 in the full list means locked
+    when = {a["apiname"]: a.get("unlocktime") or -1 for a in mine if a.get("achieved")}
+    rows = schema.get("achievements") or []
+    if not rows:
+        # delisted games may have no public schema: fall back to the player's own list
+        rows = [{"internal_name": a["apiname"], "localized_name": a.get("name"),
+                 "localized_desc": a.get("description", "")} for a in mine]
+    if not rows:
+        return None, None
+    # retired achievements stop counting unless already earned, like in Steam
+    rows = [a for a in rows if not a.get("archived") or a["internal_name"] in when]
+
+    full = [[a["internal_name"], a.get("localized_name") or a["internal_name"], a.get("localized_desc") or "",
+             a.get("icon") or "", a.get("icon_gray") or "", num(a.get("player_percent_unlocked")),
+             when.get(a["internal_name"], 0), 1 if a.get("hidden") else 0, a.get("groupid") or 0]
+            for a in rows]
+    got = [r for r in full if r[0] in when]
     # hunting list: everything left when it's 1-3, otherwise the 3 most common locked ones
-    locked.sort(key=lambda a: -(pct.get(a["apiname"]) or 0))
-    todo = locked if len(locked) <= 3 else locked[:3]
-    need = unlocked + todo
-    cached = cache.get("list", []) + cache.get("todo", [])
-    icons = {a["api"]: a["icon"] for a in cached if a.get("icon")}
-    descs = {a["api"]: a.get("desc", "") for a in cached}
-    if any(a["apiname"] not in icons for a in need):
-        try:
-            s = api("ISteamUserStats/GetSchemaForGame/v2", appid=appid, l="russian")
-            for a in s.get("game", {}).get("availableGameStats", {}).get("achievements", []):
-                icons[a["name"]] = short_icon(a.get("icon", ""))
-                descs.setdefault(a["name"], a.get("description", ""))
-        except Exception:
-            pass
-    # unlocked ones without descriptions keep the file small; locked ones need the "how"
-    items = [{
-        "api": a["apiname"],
-        "name": a.get("name") or a["apiname"],
-        "time": a.get("unlocktime", 0),
-        "icon": icons.get(a["apiname"], ""),
-        "pct": pct.get(a["apiname"]),
-    } for a in unlocked]
-    left = [{
-        "api": a["apiname"],
-        "name": a.get("name") or a["apiname"],
-        "desc": a.get("description") or descs.get(a["apiname"], ""),
-        "icon": icons.get(a["apiname"], ""),
-        "pct": pct.get(a["apiname"]),
-    } for a in todo]
-    return {"got": len(items), "total": len(all_ach), "list": items, "todo": left}
-
-
-def short_icon(url):
-    # .../steamcommunity/public/images/apps/<appid>/<hash>.jpg -> <appid>/<hash>.jpg
-    i = url.find("/images/apps/")
-    return url[i + len("/images/apps/"):] if i >= 0 else url
+    locked = sorted((r for r in full if r[0] not in when), key=lambda r: -(r[5] or 0))[:3]
+    icon = lambda r: f"{appid}/{r[3]}" if r[3] else ""  # noqa: E731
+    out = {
+        "v": ACH_V, "got": len(got), "total": len(full),
+        # unlocked ones without descriptions keep the file small; locked ones need the "how"
+        "list": [{"api": r[0], "name": r[1], "time": max(r[6], 0), "icon": icon(r), "pct": r[5]} for r in got],
+        "todo": [{"api": r[0], "name": r[1], "desc": r[2], "icon": icon(r), "pct": r[5]} for r in locked],
+    }
+    sets = []
+    for g in sorted(schema.get("groups") or [], key=lambda g: (g.get("order", 0), g.get("groupid", 0))):
+        part = [r for r in full if r[8] == (g.get("groupid") or 0)]
+        if part:
+            sets.append({"id": g.get("groupid") or 0, "name": g.get("localized_name") or "",
+                         "dlc": g.get("dlcappid") or 0, "got": sum(r[0] in when for r in part), "total": len(part)})
+    if len(sets) > 1:
+        out["sets"] = sets
+    return out, {"a": full, "sets": sets}
 
 
 # ---------- wishlist suggestions (no key) ----------
@@ -533,14 +543,16 @@ def run():
 
         meta = load("meta.json", {})
         # prices and reviews drift, so refresh everything weekly (and once after the format grew)
-        full = weekly_day(today) or any("review" not in m for m in meta.values())
+        full = weekly_day(today) or any("review" not in m or "type" not in m for m in meta.values())
         missing = [g["appid"] for g in lib["games"] if full or str(g["appid"]) not in meta]
         if missing:
             log(f"  store meta for {len(missing)} games")
             for appid, it in store_items(missing).items():
                 meta[str(appid)] = meta_from_item(it)
-            for a in missing:
-                meta.setdefault(str(a), {"tags": [], "review": None})
+            for a in missing:  # not in the store: keep the keys so it is not refetched daily
+                m = meta.setdefault(str(a), {})
+                for k, v in (("tags", []), ("review", None), ("type", None)):
+                    m.setdefault(k, v)
             save("meta.json", meta)
         save("library.json", lib)
         status["changed"] = [int(k) for k in daily_delta(prev or {}, snap)] if prev else []
@@ -553,20 +565,31 @@ def run():
         ach = load("achievements.json", {})
         changed = set(status.get("changed", []))
         weekly = weekly_day(today)
-        todo = [g for g in lib["games"] if g["minutes"] > 0 and (
-            str(g["appid"]) not in ach or g["appid"] in changed or weekly
-            or (ach[str(g["appid"])].get("total") and "todo" not in ach[str(g["appid"])]))]
-        todo = [g for g in todo if ach.get(str(g["appid"]), {}).get("none") is not True or weekly]
+
+        def due(g):
+            a = ach.get(str(g["appid"]))
+            if a is None or weekly:
+                return True
+            if a.get("none"):
+                return a.get("v") != ACH_V
+            # old format or the full list went missing
+            return g["appid"] in changed or a.get("v") != ACH_V or not (DATA / f"ach/{g['appid']}.json").exists()
+
+        # unplayed games too: their lists show up in search, and old games can have
+        # unlocks with no playtime recorded
+        todo = [g for g in lib["games"] if due(g)]
         log(f"  {len(todo)} games to check")
         failed = []
         for n, g in enumerate(todo, 1):
             key = str(g["appid"])
             try:
-                res = fetch_achievements(g["appid"], ach.get(key, {}))
+                res, full = fetch_achievements(g["appid"])
             except Exception:  # Steam hiccup on one game: keep old data, retry next run
                 failed.append(g["name"])
                 continue
-            ach[key] = res if res else {"none": True}
+            ach[key] = res if res else {"none": True, "v": ACH_V}
+            if full:
+                save(f"ach/{key}.json", full)
             if n % 25 == 0:
                 save("achievements.json", ach)
             time.sleep(0.3)

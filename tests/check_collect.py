@@ -77,20 +77,32 @@ def fake_get(url, params=None, as_json=True, retries=3):
                                               "best_purchase_option": {"final_price_in_cents": "999"},
                                               "reviews": {"summary_filtered": {"percent_positive": 93, "review_count": 500}},
                                               "categories": {"supported_player_categoryids": [2, 1, 38] if a == 10 else [2]},
-                                              "release": {"steam_release_date": RELEASE[0], "is_coming_soon": True}}
+                                              "release": {"steam_release_date": RELEASE[0], "is_coming_soon": True},
+                                              "type": 2 if a == 40 else 0, "related_items": {"parent_appid": 10} if a == 40 else {}}
                                              for a in ids]}}
     if "GetOwnedGames" in url:
         return {"response": {"games": owned}}
     if "GetPlayerAchievements" in url and params.get("appid") == 20:
         raise RuntimeError("steam 500")
+    if "GetPlayerAchievements" in url and params.get("appid") == 40:
+        return {"playerstats": {"success": True, "achievements": [{"apiname": "B1", "achieved": 0}]}}
     if "GetPlayerAchievements" in url:
         return {"playerstats": {"success": True, "achievements": [
             {"apiname": "A1", "achieved": 1, "unlocktime": 9, "name": "First"},
-            {"apiname": "A2", "achieved": 0, "unlocktime": 0, "name": "Second", "description": "Do it"}]}}
-    if "GetSchemaForGame" in url:
-        return {"game": {"availableGameStats": {"achievements": [{"name": "A1", "icon": "https://cdn.x/steamcommunity/public/images/apps/10/i.jpg"}]}}}
-    if "GetGlobalAchievement" in url:
-        return {"achievementpercentages": {"achievements": [{"name": "A1", "percent": "3.5"}]}}
+            {"apiname": "A2", "achieved": 0, "unlocktime": 0, "name": "Second", "description": "Do it"},
+            {"apiname": "A3", "achieved": 0, "unlocktime": 0, "name": "Old"}]}}
+    if "GetGameAchievements" in url and params["appid"] == 40:
+        return {"response": {"achievements": [{"internal_name": "B1", "localized_name": "Mod one", "player_percent_unlocked": "1.0"}],
+                             "groups": [{"groupid": 0, "localized_name": "", "dlcappid": 0}]}}
+    if "GetGameAchievements" in url:
+        return {"response": {"achievements": [
+            {"internal_name": "A1", "localized_name": "First", "localized_desc": "Start", "icon": "i.jpg", "icon_gray": "g.jpg",
+             "player_percent_unlocked": "3.5", "groupid": 0},
+            {"internal_name": "A2", "localized_name": "Second", "localized_desc": "Do it", "icon": "j.jpg", "hidden": True,
+             "player_percent_unlocked": "50", "groupid": 1},
+            {"internal_name": "A3", "localized_name": "Old", "archived": True, "player_percent_unlocked": "80", "groupid": 0}],
+            "groups": [{"groupid": 0, "localized_name": "", "dlcappid": 0, "order": 0},
+                       {"groupid": 1, "localized_name": "DLC One", "dlcappid": 11, "order": 1}]}}
     if "IStoreQueryService/Query" in url:
         return {"response": {"store_items": [STORE_HIT(50, 95, 9000, 1), STORE_HIT(10, 99, 9000, 1)]}}
     if "GetUserFiles" in url:
@@ -111,8 +123,13 @@ ach = json.loads((tmp / "achievements.json").read_text("utf-8"))
 check("achievements counted", ach["10"]["got"] == 1 and ach["10"]["total"] == 2)
 check("rare pct", ach["10"]["list"][0]["pct"] == 3.5 and ach["10"]["list"][0]["icon"] == "10/i.jpg" and len(ach["10"]["list"]) == 1)
 check("hunting list", ach["10"]["todo"][0]["name"] == "Second" and ach["10"]["todo"][0]["desc"] == "Do it")
-check("easiest locked first", [t["api"] for t in collect.fetch_achievements(10, {})["todo"]] == ["A2"])
-check("game without playtime skipped", "40" not in ach)
+check("easiest locked first", [t["api"] for t in collect.fetch_achievements(10)[0]["todo"]] == ["A2"])
+check("retired locked achievement not counted", all(r[0] != "A3" for r in collect.fetch_achievements(10)[1]["a"]))
+check("sets: base game and dlc", ach["10"]["sets"] == [{"id": 0, "name": "", "dlc": 0, "got": 1, "total": 1},
+                                                      {"id": 1, "name": "DLC One", "dlc": 11, "got": 0, "total": 1}])
+full = json.loads((tmp / "ach" / "10.json").read_text("utf-8"))["a"]
+check("full list: hidden desc, gray icon, time, set", full[0][4] == "g.jpg" and full[0][6] == 9 and full[1][2] == "Do it" and full[1][7] == 1 and full[1][8] == 1)
+check("unplayed game listed too, one set means no sets key", ach["40"]["got"] == 0 and ach["40"]["total"] == 1 and "sets" not in ach["40"])
 check("broken game skipped, rest saved", "20" not in ach and s["ach_skipped"] == ["Game B"])
 sh = json.loads((tmp / "screenshots.json").read_text("utf-8"))
 check("only public screenshots", [x["src"] for x in sh] == ["pub"])
@@ -120,6 +137,7 @@ w = json.loads((tmp / "wishlist.json").read_text("utf-8"))
 check("wishlist price", w["items"][0]["price"]["final"] == 999 and w["history"]["30"][0][1] == 999)
 meta = json.loads((tmp / "meta.json").read_text("utf-8"))
 check("meta tags", meta["10"]["tags"] == ["Экшен"])
+check("meta mod and its game", meta["40"]["type"] == 2 and meta["40"]["parent"] == 10 and meta["10"]["parent"] is None)
 check("meta price/review/coop", meta["10"]["price"] == 999 and meta["10"]["review"] == 93 and meta["10"]["coop"] and not meta["20"]["coop"])
 
 rc = json.loads((tmp / "recs.json").read_text("utf-8"))
