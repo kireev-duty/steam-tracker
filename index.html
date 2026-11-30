@@ -197,7 +197,6 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .libl li{display:flex;align-items:center;gap:10px}
 .stsel{font-size:.8rem;padding:.25em .5em;background:var(--shelf2);border-radius:999px;color:var(--dim);max-width:7.5em;flex:none}
 .ed{display:flex;flex-direction:column;gap:4px;align-items:stretch;flex:none}
-.stdate{font-size:.78rem;background:var(--shelf2);border:1px solid var(--line);border-radius:999px;padding:.12em .55em;color:var(--paper);color-scheme:dark;width:8.6em}
 .stsel.playing{color:var(--teal)}.stsel.next{color:var(--amber)}.stsel.done{color:var(--paper)}.stsel.dropped{color:var(--rose)}
 /* tier list */
 .tiers{display:grid;gap:6px}
@@ -217,7 +216,7 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 #poolwrap .controls{margin-top:30px}#poolwrap h3{margin:0 8px 0 0}
 @media (max-width:560px){.ti,.ghost-ti{width:86px;height:40px}.tz{min-height:52px}.tier{grid-template-columns:42px minmax(0,1fr)}.tier>b{font-size:1.15rem}}
 .list .n.teal{color:var(--teal)}
-@media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.stsel{max-width:6.6em;font-size:.74rem;padding:.2em .3em}.stdate{width:7.4em;font-size:.7rem;padding:.1em .3em}.libl .n{font-size:.85rem}}
+@media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.stsel{max-width:6.6em;font-size:.74rem;padding:.2em .3em}.libl .n{font-size:.85rem}}
 .list a.sg{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none}
 .list a.sg:hover b{color:var(--amber)}
 footer{color:var(--dim);font-size:.85rem;padding:60px 0 40px}
@@ -276,8 +275,7 @@ footer code{color:var(--paper)}
         <button class="btn" aria-pressed="false" data-f="playing">Играю</button>
         <button class="btn" aria-pressed="false" data-f="next">В планах</button>
         <button class="btn" aria-pressed="false" data-f="done">Пройдены</button>
-        <button class="btn" aria-pressed="false" data-f="nodate" hidden>Без даты <span id="nodaten"></span></button>
-      </span>
+              </span>
     </div>
     <ul class="list libl" id="lib"></ul>
     <button class="btn more" id="libmore" hidden>Показать ещё</button>
@@ -445,7 +443,6 @@ const notesText = n => "{\n" + Object.keys(n).sort((a, b) => a - b).map(k => `  
 let toastT;
 const toast = (msg, bad) => { const t = $("#toast"); t.textContent = msg; t.className = bad ? "bad" : ""; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, bad ? 7000 : 2200); };
-const isoToday = () => new Date().toLocaleDateString("sv");
 const usd = c => "$" + Math.round(c / 100).toLocaleString("ru");
 const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : Math.round(p);
 
@@ -467,9 +464,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const redraws = [], redrawAll = () => redraws.forEach(f => f());
   const stSel = id => `<select class="stsel ${N(id).status || ""}" data-id="${id}" aria-label="Статус">${[["", "—"], ...Object.entries(STATUS)].map(([v, t]) =>
     `<option value="${v}"${(N(id).status || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
-  // status picker plus, for finished games, the date they were finished
-  const edInner = id => stSel(id) + (N(id).status === "done" ? `<input type="date" class="stdate" value="${esc(N(id).done || "")}" max="${isoToday()}" aria-label="Дата прохождения" title="Когда прошёл">` : "");
-  const edCtl = id => `<span class="ed" data-id="${id}">${edInner(id)}</span>`;
+  const edCtl = id => `<span class="ed" data-id="${id}">${stSel(id)}</span>`;
 
   // saving: edits pile up for a moment, then go out as one commit
   const pending = new Set(); let saveT, saving = false;
@@ -663,12 +658,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const libPager = pager($("#libmore"), 40, n => {
     if (!games.length) { $("#lib").innerHTML = noLib; return; }
     const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
-    // finished but the date is still blank: the list for filling dates in one go
-    const noDate = g => N(g.appid).status === "done" && !N(g.appid).done;
-    const nd = games.filter(noDate).length;
-    $("#nodaten").textContent = nd || ""; $('[data-f="nodate"]').hidden = !EDIT;
-    if (!EDIT && lf === "nodate") { lf = "all"; $("#libf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === "all")); }
-    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : lf === "few" ? g.minutes < 120 : lf === "nodate" ? noDate(g) : N(g.appid).status === lf)));
+    let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : lf === "few" ? g.minutes < 120 : N(g.appid).status === lf)));
     const sorts = {hours: (a, b) => b.minutes - a.minutes, recent: (a, b) => b.last_played - a.last_played,
       name: (a, b) => a.name.localeCompare(b.name), ach: (a, b) => achPct(b.appid) - achPct(a.appid),
       new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || ""),
@@ -681,7 +671,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
         <span class="t"><b>${EDIT ? "" : stChip(g.appid)}${esc(g.name)}</b><small>${meta}</small>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}</span>
         <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a>${EDIT ? edCtl(g.appid) : ""}</li>`;
-    }).join("") || `<li class="sub">${lf === "nodate" ? "У всех пройденных игр стоит дата." : ["playing", "next", "done"].includes(lf) ? (EDIT ? "Пока никто не отмечен. Статус ставится справа в строке игры." : "Пока никто не отмечен. Войди, чтобы ставить статусы.") : "Ничего не нашлось."}</li>`;
+    }).join("") || `<li class="sub">${["playing", "next", "done"].includes(lf) ? (EDIT ? "Пока никто не отмечен. Статус ставится справа в строке игры." : "Пока никто не отмечен. Войди, чтобы ставить статусы.") : "Ничего не нашлось."}</li>`;
     $("#libmore").hidden = list.length <= n;
   });
   $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
@@ -691,16 +681,9 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   $("#lib").addEventListener("change", e => {
     const ed = e.target.closest(".ed"); if (!ed) return;
     const id = ed.dataset.id;
-    // the row stays in place so the list doesn't jump while dates are typed in
-    if (e.target.matches(".stdate")) {
-      setNote(id, {done: e.target.value || null}); drawYear();
-      $("#nodaten").textContent = games.filter(g => N(g.appid).status === "done" && !N(g.appid).done).length || "";
-      return;
-    }
     const v = e.target.value;
-    setNote(id, {status: v || null, done: v === "done" ? N(id).done || null : null});
-    ed.innerHTML = edInner(id);
-    if (v === "done") ed.querySelector(".stdate").focus();
+    setNote(id, {status: v || null});
+    e.target.className = `stsel ${v}`;
     drawNow(); drawYear();
   });
 
@@ -793,7 +776,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     TIERS.forEach(t => by[t].sort((a, b) => (N(a.appid).tier_pos ?? 1e9) - (N(b.appid).tier_pos ?? 1e9)));
     const placed = TIERS.reduce((s, t) => s + by[t].length, 0);
     $("#tierbox").innerHTML = TIERS.map(t => `<div class="tier" data-t="${t}"><b>${t}</b><div class="tz" data-tier="${t}">${by[t].map(tierImg).join("")}</div></div>`).join("");
-    $("#tier-sub").textContent = EDIT ? "Перетащи обложку в ряд мышкой. С телефона: нажми на игру, потом на ряд. Игры в рядах считаются пройденными, дату можно вписать в библиотеке. Сохраняется само."
+    $("#tier-sub").textContent = EDIT ? "Перетащи обложку в ряд мышкой. С телефона: нажми на игру, потом на ряд. Игры в рядах считаются пройденными. Сохраняется само."
       : placed ? `${placed} ${plural(placed, "игра расставлена", "игры расставлены", "игр расставлено")}.` : "Пока пусто. Войди, чтобы расставить игры.";
     const q = $("#tq").value.trim().toLowerCase();
     const pool = games.filter(g => !TIERS.includes(N(g.appid).tier) && (q ? g.name.toLowerCase().includes(q) : g.minutes > 0));
@@ -804,7 +787,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   // positions inside a row are saved for every game in it; the pool clears the tier
   const saveZone = z => [...z.querySelectorAll(".ti")].forEach((im, i) => {
     const id = im.dataset.id, t = z.dataset.tier, cur = N(id);
-    // a game in the tier list counts as finished; the date stays whatever was entered
+    // a game in the tier list counts as finished
     if (t && (cur.tier !== t || cur.tier_pos !== i || cur.status !== "done")) setNote(id, {tier: t, tier_pos: i, status: "done"});
     else if (!t && cur.tier) setNote(id, {tier: null, tier_pos: null});
   });
