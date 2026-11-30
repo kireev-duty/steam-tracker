@@ -1,5 +1,6 @@
 {
   "240": {"tier":"C","tier_pos":34,"status":"done"},
+  "400": {"tier":"B","tier_pos":75},
   "500": {"tier":"B","tier_pos":70},
   "550": {"tier":"A","tier_pos":9},
   "570": {"tier":"C","tier_pos":0,"status":"dropped"},
