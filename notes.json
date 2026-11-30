@@ -4,6 +4,7 @@
   "570": {"status":"done","tier":"C","tier_pos":0},
   "620": {"status":"done","tier":"A","tier_pos":14},
   "730": {"status":"done","tier":"B","tier_pos":2,"done":"2022-01-30"},
+  "1250": {"tier":"C","tier_pos":46,"status":"done"},
   "3700": {"tier":"C","tier_pos":43,"status":"done"},
   "4000": {"tier":"D","tier_pos":11,"status":"done"},
   "8930": {"status":"done","tier":"C","tier_pos":10},
@@ -191,5 +192,6 @@
   "3097560": {"status":"done","tier":"C","tier_pos":18},
   "3393110": {"tier":"C","tier_pos":35,"status":"done"},
   "3564740": {"status":"done","tier":"B","tier_pos":11},
-  "3595230": {"status":"done","tier":"A","tier_pos":35}
+  "3595230": {"status":"done","tier":"A","tier_pos":35},
+  "3749720": {"tier":"C","tier_pos":45,"status":"done"}
 }
