@@ -77,8 +77,7 @@ def fake_get(url, params=None, as_json=True, retries=3):
                                               "best_purchase_option": {"final_price_in_cents": "999"},
                                               "reviews": {"summary_filtered": {"percent_positive": 93, "review_count": 500}},
                                               "categories": {"supported_player_categoryids": [2, 1, 38] if a == 10 else [2]},
-                                              "release": {"steam_release_date": RELEASE[0], "is_coming_soon": True},
-                                              "type": 2 if a == 40 else 0, "related_items": {"parent_appid": 10} if a == 40 else {}}
+                                              "release": {"steam_release_date": RELEASE[0], "is_coming_soon": True}}
                                              for a in ids]}}
     if "GetOwnedGames" in url:
         return {"response": {"games": owned}}
@@ -137,7 +136,6 @@ w = json.loads((tmp / "wishlist.json").read_text("utf-8"))
 check("wishlist price", w["items"][0]["price"]["final"] == 999 and w["history"]["30"][0][1] == 999)
 meta = json.loads((tmp / "meta.json").read_text("utf-8"))
 check("meta tags", meta["10"]["tags"] == ["Экшен"])
-check("meta mod and its game", meta["40"]["type"] == 2 and meta["40"]["parent"] == 10 and meta["10"]["parent"] is None)
 check("meta price/review/coop", meta["10"]["price"] == 999 and meta["10"]["review"] == 93 and meta["10"]["coop"] and not meta["20"]["coop"])
 
 rc = json.loads((tmp / "recs.json").read_text("utf-8"))

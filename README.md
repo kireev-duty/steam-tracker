@@ -5,7 +5,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 - **Overview** — total hours, a few headline numbers and the most played games
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
 - **Library** — search, sort and filter (never launched, under 2 hours), achievement progress per game
-- **Achievements** — every game with achievements, searchable and filterable (in progress, 100%, none yet, with DLC sets, mods). A game opens its full list: unlocked and locked with how to get them, hidden ones behind a spoiler, global %, unlock dates, split into the base game and DLC where the developer uses Steam achievement sets, plus Steam mods of that game. Below: rarest unlocked, latest unlocks, games close to 100%
+- **Achievements** — every game with achievements, searchable and filterable (in progress, 100%, none yet, with DLC sets). A game opens its full list: unlocked and locked with how to get them, hidden ones behind a spoiler, global %, unlock dates, split into the base game and DLC where the developer uses Steam achievement sets. Below: rarest unlocked, latest unlocks, games close to 100%
 - **Tier list** — S/A/B/C/D rows you fill yourself: tap a game and pick S–D, or drag covers with a mouse
 - **Badges** — every earned badge with level, XP and unlock date
 - **Screenshots** — public profile screenshots plus local ones added with `add_screens.py`
@@ -32,7 +32,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 | Tags, art, prices, reviews, co-op | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
 | Suggestions (weekly) | `IStoreQueryService/Query` by the tags of your top five genres | no |
 
-Achievements live in two places: `data/achievements.json` (counts, unlocked list, next three to hunt) for the dashboard, and `data/ach/<appid>.json` with the full list, loaded when a game is opened. DLC achievements show up separately only if the developer set up achievement sets in Steamworks; otherwise Steam keeps them in one list and there is no way to tell them apart. Mods count when they are separate Steam apps (store type "mod"); Workshop mods have no Steam achievements.
+Achievements live in two places: `data/achievements.json` (counts, unlocked list, next three to hunt) for the dashboard, and `data/ach/<appid>.json` with the full list, loaded when a game is opened. DLC achievements show up separately only if the developer set up achievement sets in Steamworks; otherwise Steam keeps them in one list and there is no way to tell them apart.
 
 The refund window uses the day a game first showed up in the library, so it only works for games bought after the tracker started.
 

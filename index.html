@@ -232,7 +232,6 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 #ag .agh img{width:170px;aspect-ratio:460/215;object-fit:cover;border-radius:var(--r-small);background:var(--shelf2);flex:none}
 #ag .agh h3{font-size:1.15rem;margin:0 0 4px}
 #ag .agh small{display:block;color:var(--dim);font-size:.88rem}
-#ag .agh small button{all:unset;color:var(--teal);cursor:pointer;text-decoration:underline}
 #ag .agh .lvl{width:62px;height:62px;font-size:1rem;flex:none;margin-left:auto}
 #ag .x{flex:none;width:40px;height:40px;padding:0;font-size:1.1rem}
 #ag .agctl{padding:12px 18px 0;margin:0}
@@ -243,6 +242,7 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .set summary::-webkit-details-marker{display:none}
 .set summary h4{font:700 1rem Unbounded;margin:0}
 .set summary .bar{width:120px}
+.set summary>b{font:700 .95rem Unbounded;color:var(--amber)}
 .set summary .n{color:var(--dim);font-size:.9rem}
 .set summary::after{content:"▾";color:var(--dim);margin-left:auto}
 .set:not([open]) summary::after{content:"▸"}
@@ -256,7 +256,6 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .ach.nogray img{filter:grayscale(1);opacity:.5}
 .spoil{filter:blur(5px);cursor:pointer;user-select:none}
 .spoil.open{filter:none;user-select:auto}
-#ag .mods{margin-top:26px}
 @media (max-width:560px){
   #ag{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
   #ag .agh{padding:10px 12px;gap:10px}#ag .agh img{width:92px}#ag .agh .lvl{display:none}
@@ -507,6 +506,7 @@ let toastT;
 const toast = (msg, bad) => { const t = $("#toast"); t.textContent = msg; t.className = bad ? "bad" : ""; t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, bad ? 7000 : 2200); };
 const usd = c => "$" + Math.round(c / 100).toLocaleString("ru");
+const pctOf = (got, total) => { const p = Math.floor(got / total * 100); return got && !p ? "<1%" : p + "%"; };
 const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : Math.round(p);
 
 (async () => {
@@ -721,7 +721,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
         <span class="t"><b>${esc(g.name)}</b><small>${meta}</small>
         ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}</span>
         <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a>
-        ${p != null ? `<button class="abtn${p === 1 ? " full" : ""}" data-ach="${g.appid}" title="Все ачивки игры">${a.got}/${a.total}</button>` : ""}</li>`;
+        ${p != null ? `<button class="abtn${p === 1 ? " full" : ""}" data-ach="${g.appid}" title="Ачивки: ${a.got} из ${a.total}">${pctOf(a.got, a.total)}</button>` : ""}</li>`;
     }).join("") || `<li class="sub">Ничего не нашлось.</li>`;
     $("#libmore").hidden = list.length <= n;
   });
@@ -738,7 +738,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     const idleA = Object.entries(ach).filter(([id, a]) => a.total && !a.got && !byId[id]?.minutes && byId[id]);
     const got = all.length, totalA = started.reduce((s, a) => s + a.total, 0);
     $("#ach-sub").textContent = `${got.toLocaleString("ru")} из ${totalA.toLocaleString("ru")} в ${started.length} ${plural(started.length, "начатой игре", "начатых играх", "начатых играх")}, ${perfect} ${plural(perfect, "игра пройдена", "игры пройдены", "игр пройдено")} на 100%.`
-      + (idleA.length ? ` Ещё ${idleA.length} ${plural(idleA.length, "игра", "игры", "игр")} с ачивками не запускал.` : "") + " Нажми на игру, чтобы увидеть все её ачивки, DLC и моды.";
+      + (idleA.length ? ` Ещё ${idleA.length} ${plural(idleA.length, "игра", "игры", "игр")} с ачивками не запускал.` : "") + " Нажми на игру, чтобы увидеть все её ачивки и DLC.";
     const card = x => `<div class="ach" data-ach="${x.appid}"><img src="${achIcon(x.icon)}" alt="" loading="lazy" ${imgErr}><span><b>${esc(x.name)}</b><small>${esc(byId[x.appid]?.name || "")}${x.time ? ", " + date(x.time) : ""}</small></span>${x.pct != null ? `<span class="pct" title="Есть у ${x.pct}% игроков">${x.pct < 0.1 ? "<0,1" : x.pct < 1 ? x.pct.toFixed(1).replace(".", ",") : Math.round(x.pct)}%</span>` : ""}</div>`;
     const rare = all.filter(x => x.pct != null).sort((a, b) => a.pct - b.pct).slice(0, 12);
     const fresh = all.filter(x => x.time).sort((a, b) => b.time - a.time).slice(0, 12);
@@ -748,33 +748,31 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
       <div class="cols"><div><h3>Свежие</h3><div class="rare" style="grid-template-columns:1fr">${fresh.slice(0, 6).map(card).join("")}</div></div>
       <div><h3>Почти добил</h3><ul class="list">${progress.map(([id, a]) => {
         const g = byId[id] || {appid: id, name: id};
-        return `<li data-ach="${id}"><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><span class="bar"><i style="width:${a.got / a.total * 100}%"></i></span></span><span class="n">${a.got}/${a.total}</span></li>`;
+        return `<li data-ach="${id}"><img src="${header(id, M(id))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b><small>${a.got} из ${a.total}</small><span class="bar"><i style="width:${a.got / a.total * 100}%"></i></span></span><span class="n">${pctOf(a.got, a.total)}</span></li>`;
       }).join("")}</ul></div></div>`;
   }
 
-  // achievement browser: every game with achievements, a game opens its full list by sets (base game, DLC) and mods
+  // achievement browser: every game with achievements, a game opens its full list by sets (base game, DLC)
   const AURL = "https://shared.fastly.steamstatic.com/community_assets/images/apps/";
   const iconOf = (id, h) => esc(!h ? "" : h.includes("/") ? AURL + h : AURL + id + "/" + h);
-  const isMod = id => M(id).type === 2;
-  const parentOf = id => M(id).parent ? byId[M(id).parent] : null;
   const achGames = Object.entries(ach).filter(([id, a]) => a.total && byId[id]).map(([id, a]) => ({
-    id: +id, g: byId[id], a, p: a.got / a.total, mod: isMod(id),
+    id: +id, g: byId[id], a, p: a.got / a.total,
     last: Math.max(0, ...(a.list || []).map(x => x.time || 0)),
     rare: Math.min(101, ...(a.list || []).map(x => x.pct ?? 101))}));
   const extraSets = a => (a.sets || []).filter(s => s.id || s.name).length;
   const AF = {all: () => true, go: x => x.a.got && x.a.got < x.a.total, done: x => x.a.got === x.a.total,
-    zero: x => !x.a.got, sets: x => extraSets(x.a), mods: x => x.mod};
+    zero: x => !x.a.got, sets: x => extraSets(x.a)};
   let af = "all";
-  $("#af").innerHTML = [["all", "Все"], ["go", "В процессе"], ["done", "100%"], ["zero", "Ни одной"], ["sets", "С DLC и наборами"], ["mods", "Моды"]]
+  $("#af").innerHTML = [["all", "Все"], ["go", "В процессе"], ["done", "100%"], ["zero", "Ни одной"], ["sets", "С DLC и наборами"]]
     .map(([k, t]) => [k, t, achGames.filter(AF[k]).length]).filter(([k, , n]) => n || k === "all")
     .map(([k, t, n]) => `<button class="btn" aria-pressed="${k === "all"}" data-f="${k}">${t} <small>${n}</small></button>`).join("");
   const agRow = x => {
-    const par = x.mod && parentOf(x.id), k = extraSets(x.a);
-    const sub = [x.mod ? `мод${par ? " для " + esc(par.name) : ""}` : "", k ? `+${k} ${plural(k, "набор", "набора", "наборов")}` : "",
+    const k = extraSets(x.a);
+    const sub = [`${x.a.got} из ${x.a.total}`, k ? `+${k} ${plural(k, "набор", "набора", "наборов")}` : "",
       x.last ? "последняя " + ago(x.last) : x.g.minutes ? "" : "не запускал"].filter(Boolean).join(" · ");
     return `<li><button class="row" data-ach="${x.id}"><img src="${header(x.id, M(x.id))}" alt="" loading="lazy" ${imgErr}>
       <span class="t"><b>${esc(x.g.name)}</b><small>${sub || "&nbsp;"}</small><span class="bar${x.p === 1 ? " gold" : ""}"><i style="width:${x.p * 100}%"></i></span></span>
-      <span class="n${x.a.got ? "" : " zero"}">${x.a.got}/${x.a.total}</span></button></li>`;
+      <span class="n${x.a.got ? "" : " zero"}">${pctOf(x.a.got, x.a.total)}</span></button></li>`;
   };
   const AS = {recent: (a, b) => b.last - a.last || b.p - a.p, p: (a, b) => b.p - a.p || b.a.got - a.a.got,
     left: (a, b) => ((a.p === 1) - (b.p === 1)) || (a.a.total - a.a.got) - (b.a.total - b.a.got) || b.p - a.p,
@@ -790,7 +788,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   toggleGroup($("#af"), f => { af = f; agPager.reset(); });
   agPager.reset();
 
-  // one game: header, filters, sections per achievement set, then mods of this game
+  // one game: header, filters, sections per achievement set
   const agd = $("#ag"), DET = {};
   let agCur = null, agF = "all";
   const achCard = (id, r) => {
@@ -819,11 +817,9 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
       if (!many) return list;
       const name = s.name || (s.id ? `Набор ${s.id}` : "Основная игра");
       return `<details class="set" open><summary><h4>${esc(name)}</h4>${s.dlc ? `<span class="dlc">DLC</span>` : ""}
-        <span class="bar${s.got === s.total ? " gold" : ""}"><i style="width:${s.got / s.total * 100}%"></i></span><span class="n">${s.got}/${s.total}</span></summary>${list}</details>`;
+        <span class="bar${s.got === s.total ? " gold" : ""}"><i style="width:${s.got / s.total * 100}%"></i></span><b>${pctOf(s.got, s.total)}</b><span class="n">${s.got} из ${s.total}</span></summary>${list}</details>`;
     }).join("") || `<p class="sub" style="margin-top:16px">Ничего не нашлось.</p>`;
     if (!d) html += `<p class="sub" style="margin-top:16px">Пока видны только открытые и три ближайших. Полный список появится после ночного сбора.</p>`;
-    const mods = achGames.filter(x => x.mod && M(x.id).parent == id);
-    if (mods.length) html += `<div class="mods"><h3>Моды с ачивками</h3><ul class="list libl agl">${mods.map(agRow).join("")}</ul></div>`;
     agd.querySelector(".agc").innerHTML = html;
   }
   async function openAch(id) {
@@ -831,13 +827,11 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     if (!a?.total) return;
     agCur = id; agF = "all"; $("#agq").value = "";
     $("#agf").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === "all"));
-    const g = byId[id] || {name: `App ${id}`, minutes: 0}, par = parentOf(id), p = a.got / a.total;
-    const parTxt = isMod(id) ? `Мод${par ? ` для ${ach[par.appid]?.total ? `<button data-ach="${par.appid}">${esc(par.name)}</button>` : esc(par.name)}` : ""}` : "";
+    const g = byId[id] || {name: `App ${id}`, minutes: 0}, p = a.got / a.total;
     agd.querySelector(".agh").innerHTML = `<img src="${header(id, M(id))}" alt="" ${imgErr}><div style="min-width:0">
       <h3>${esc(g.name)}</h3><small>${a.got} из ${a.total}${g.minutes ? ` · ${hrs(g.minutes)} ч` : " · не запускал"}</small>
-      ${parTxt ? `<small>${parTxt}</small>` : ""}
       <small><a href="https://steamcommunity.com/profiles/${esc(profile.steamid || "")}/stats/${id}/achievements/" target="_blank" rel="noopener">В Steam</a> · <a href="${store(id)}" target="_blank" rel="noopener">Магазин</a></small></div>
-      <div class="lvl" style="--p:${p * 100}" role="img" aria-label="${Math.floor(p * 100)}%"><span>${Math.floor(p * 100)}%</span></div>
+      <div class="lvl" style="--p:${p * 100}" role="img" aria-label="${Math.floor(p * 100)}%"><span>${pctOf(a.got, a.total)}</span></div>
       <button class="btn x" aria-label="Закрыть">✕</button>`;
     agd.querySelector(".agc").innerHTML = `<p class="sub" style="margin-top:16px">Загружаю…</p>`;
     if (!agd.open) agd.showModal();

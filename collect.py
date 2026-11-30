@@ -204,9 +204,6 @@ def meta_from_item(item):
         "reviews": review.get("review_count"),
         "coop": bool(players & COOP),
         "multi": bool(players & MULTI),
-        # 2 is a mod (IStoreBrowseService EStoreItemType), parent is the game it needs
-        "type": item.get("type"),
-        "parent": (item.get("related_items") or {}).get("parent_appid"),
     }
 
 
@@ -543,7 +540,7 @@ def run():
 
         meta = load("meta.json", {})
         # prices and reviews drift, so refresh everything weekly (and once after the format grew)
-        full = weekly_day(today) or any("review" not in m or "type" not in m for m in meta.values())
+        full = weekly_day(today) or any("review" not in m for m in meta.values())
         missing = [g["appid"] for g in lib["games"] if full or str(g["appid"]) not in meta]
         if missing:
             log(f"  store meta for {len(missing)} games")
@@ -551,7 +548,7 @@ def run():
                 meta[str(appid)] = meta_from_item(it)
             for a in missing:  # not in the store: keep the keys so it is not refetched daily
                 m = meta.setdefault(str(a), {})
-                for k, v in (("tags", []), ("review", None), ("type", None)):
+                for k, v in (("tags", []), ("review", None)):
                     m.setdefault(k, v)
             save("meta.json", meta)
         save("library.json", lib)
