@@ -104,6 +104,7 @@
   "391220": {"status":"done","tier":"A","tier_pos":11},
   "412020": {"status":"done","tier":"A","tier_pos":20},
   "414340": {"status":"done","tier":"A","tier_pos":33},
+  "424370": {"tier":"D","tier_pos":13,"status":"done"},
   "427820": {"status":"done","tier":"D","tier_pos":8},
   "431960": {"status":"done","tier":"A","tier_pos":39},
   "439190": {"tier":"C","tier_pos":39,"status":"done"},
