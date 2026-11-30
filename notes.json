@@ -94,7 +94,7 @@
   "323190": {"tier":"B","tier_pos":25},
   "329050": {"tier":"A","tier_pos":17},
   "330020": {"tier":"C","tier_pos":12,"status":"done"},
-  "331470": {"tier":"S","tier_pos":1},
+  "331470": {"tier":"S","tier_pos":1,"status":"done"},
   "335300": {"tier":"A","tier_pos":3},
   "337000": {"tier":"A","tier_pos":44},
   "343710": {"tier":"C","tier_pos":27,"status":"done"},
