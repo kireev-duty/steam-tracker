@@ -63,16 +63,6 @@ input[type=search],select{background:var(--shelf);border:1px solid var(--line);b
 .lvl span{position:relative;z-index:1}
 .level p{margin:0;color:var(--dim);font-size:.92rem}
 .level p b{color:var(--paper)}
-.tree{position:relative;height:min(62vh,560px);min-height:360px;border-radius:var(--r-big);overflow:hidden;background:var(--shelf)}
-.tile{position:absolute;overflow:hidden;background:var(--shelf2) center/cover no-repeat;border:2px solid var(--ink);text-decoration:none;
-  transition:filter .15s}
-.tile:hover{filter:brightness(1.15)}
-.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(20,17,32,.92));font-size:.85rem;line-height:1.2}
-.tile .cap b{display:block;font:700 1.05em Unbounded}
-.tile.small .cap{font-size:.7rem;padding:14px 6px 5px}
-.tile.tiny .cap{display:none}
-.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;color:var(--dim)}
-.facts b{color:var(--paper);font:700 1.15rem Unbounded;margin-right:.3em}
 
 /* heatmap */
 .heat-wrap{overflow-x:auto;padding-bottom:6px}
@@ -92,6 +82,15 @@ input[type=search],select{background:var(--shelf);border:1px solid var(--line);b
 .list .t small{color:var(--dim)}
 .list .n{font:700 .95rem Unbounded;color:var(--amber);white-space:nowrap}
 h3{font-size:1.05rem;margin-bottom:8px}
+.list .t .bar{display:block;margin-top:6px;max-width:240px}
+.list .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.libl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));column-gap:36px}
+.libl li{padding:0}
+.libl a{display:flex;gap:12px;align-items:center;padding:9px 0;text-decoration:none;flex:1;min-width:0}
+.libl a:hover b{color:var(--amber)}
+.libl .n.zero{color:var(--dim);font-weight:500}
+.hero .wrapped{align-items:start}
+#facts{margin-top:26px}
 
 /* library grid */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
@@ -259,9 +258,14 @@ footer code{color:var(--paper)}
       <h1 id="title">Полка игр<small id="since">загружаю…</small></h1>
       <div class="level" id="level"></div>
     </div>
-    <div class="tree" id="tree" role="list" aria-label="Игры по наигранным часам"></div>
-    <div class="facts" id="facts"></div>
-    <p class="value" id="value"></p>
+    <div class="wrapped">
+      <div>
+        <div class="big" id="bigh"></div><p class="sub" id="bigsub"></p>
+        <div class="recs" id="facts"></div>
+        <p class="value" id="value"></p>
+      </div>
+      <div><h3>Больше всего играл</h3><ul class="list" id="tophrs"></ul></div>
+    </div>
     <div id="refund"></div>
   </section>
 
@@ -291,7 +295,7 @@ footer code{color:var(--paper)}
         <button class="btn" aria-pressed="false" data-f="done">Пройдены</button>
       </span>
     </div>
-    <div class="grid" id="lib"></div>
+    <ul class="list libl" id="lib"></ul>
     <button class="btn more" id="libmore" hidden>Показать ещё</button>
   </section>
 
@@ -440,24 +444,6 @@ function pager(btn, step, render) {
   return { reset() { n = step; render(n); } };
 }
 
-// squarified treemap
-function squarify(items, x, y, w, h, out = []) {
-  if (!items.length) return out;
-  const total = items.reduce((s, i) => s + i.v, 0);
-  const area = items.map(i => ({...i, a: i.v / total * w * h}));
-  let row = [], rest = area.slice(), side = Math.min(w, h);
-  const worst = r => { const s = r.reduce((a, b) => a + b.a, 0), mx = Math.max(...r.map(i => i.a)), mn = Math.min(...r.map(i => i.a));
-    return Math.max(side * side * mx / (s * s), s * s / (side * side * mn)); };
-  while (rest.length) {
-    const next = [...row, rest[0]];
-    if (!row.length || worst(next) <= worst(row)) { row = next; rest.shift(); } else break;
-  }
-  const s = row.reduce((a, b) => a + b.a, 0);
-  if (w >= h) { const rw = s / h; let cy = y; row.forEach(r => { const rh = r.a / rw; out.push({...r, x, y: cy, w: rw, h: rh}); cy += rh; });
-    return squarify(rest.map(r => ({...r})), x + rw, y, w - rw, h, out); }
-  const rh = s / w; let cx = x; row.forEach(r => { const rw = r.a / rh; out.push({...r, x: cx, y, w: rw, h: rh}); cx += rw; });
-  return squarify(rest.map(r => ({...r})), x, y + rh, w, h - rh, out);
-}
 
 // store features that never count as taste when matching wishlist games
 const SKIP = new Set(["Бесплатная игра", "Для нескольких игроков", "Одиночная игра", "Для одного игрока", "Кооператив", "Инди", "Ранний доступ",
@@ -507,35 +493,26 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       <p>Уровень Steam<br><b>${(profile.xp || 0).toLocaleString("ru")} XP</b>${need ? `, до ${profile.level + 1}-го ещё ${need}` : ""}</p>`;
   }
 
-  // treemap
-  const tree = $("#tree");
-  const drawTree = () => {
-    const top = games.filter(g => g.minutes > 0).slice(0, 36);
-    if (!top.length) { tree.style.height = "auto"; tree.style.minHeight = "0"; tree.innerHTML = noLib; return; }
-    const W = tree.clientWidth, H = tree.clientHeight;
-    const vals = top.map(g => ({g, v: Math.max(Math.sqrt(g.minutes), 1)}));  // sqrt keeps small games visible next to CS2
-    tree.innerHTML = squarify(vals, 0, 0, W, H).map(r => {
-      const cls = r.w < 90 || r.h < 60 ? "tiny" : r.w < 170 || r.h < 100 ? "small" : "";
-      return `<a role="listitem" class="tile ${cls}" href="${store(r.g.appid)}" target="_blank" rel="noopener"
-        style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background-image:url('${header(r.g.appid, M(r.g.appid))}')"
-        title="${esc(r.g.name)}: ${hrs(r.g.minutes)} ч"><span class="cap"><b>${hrs(r.g.minutes)} ч</b>${esc(r.g.name)}</span></a>`;
-    }).join("");
-  };
-  drawTree(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawTree, 150); });
-
   const total = games.reduce((s, g) => s + g.minutes, 0);
   const never = games.filter(g => !g.minutes).length;
   const achVals = Object.values(ach).filter(a => a.total);
   const perfect = achVals.filter(a => a.got === a.total).length;
   const onSale = wl.items.filter(i => i.price && i.price.discount > 0).length;
-  const facts = [];
-  if (games.length) facts.push(`<span><b>${games.length}</b>${plural(games.length, "игра", "игры", "игр")}</span>`,
-    `<span><b>${Math.round(total / 60).toLocaleString("ru")}</b>${hWord(total)} всего</span>`,
-    `<span><b>${Math.round(never / games.length * 100)}%</b>ни разу не запускал</span>`);
-  if (perfect) facts.push(`<span><b>${perfect}</b>пройдено на 100%</span>`);
-  if (badges.badges.length) facts.push(`<span><b>${badges.badges.length}</b>значков</span>`);
-  if (wl.items.length) facts.push(`<span><b>${onSale}</b>из ${wl.items.length} в вишлисте со скидкой</span>`);
-  $("#facts").innerHTML = facts.join("");
+
+  // overview: one big number, a few records, top games by hours
+  if (!games.length) $("#bigh").outerHTML = noLib;
+  else {
+    $("#bigh").textContent = Math.round(total / 60).toLocaleString("ru");
+    $("#bigsub").textContent = `${hWord(total)} в Steam, ${games.length} ${plural(games.length, "игра", "игры", "игр")} на полке`;
+    const facts = [[`${Math.round(never / games.length * 100)}%`, "игр ни разу не запускал"]];
+    if (perfect) facts.push([perfect, `${plural(perfect, "игра", "игры", "игр")} на 100%`]);
+    if (badges.badges.length) facts.push([badges.badges.length, plural(badges.badges.length, "значок", "значка", "значков")]);
+    if (wl.items.length) facts.push([onSale, `из ${wl.items.length} в вишлисте со скидкой`]);
+    $("#facts").innerHTML = facts.map(([b, t]) => `<div class="rec"><b>${b}</b><span>${t}</span></div>`).join("");
+    const top = games.filter(g => g.minutes > 0).sort((a, b) => b.minutes - a.minutes).slice(0, 8);
+    $("#tophrs").innerHTML = top.map(g => `<li><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b>
+      <span class="bar gold"><i style="width:${g.minutes / top[0].minutes * 100}%"></i></span></span><span class="n">${hrs(g.minutes)} ч</span></li>`).join("");
+  }
   const paid = games.filter(g => M(g.appid).price), value = paid.reduce((s, g) => s + M(g.appid).price, 0);
   const idle = paid.filter(g => !g.minutes).reduce((s, g) => s + M(g.appid).price, 0);
   if (value) $("#value").innerHTML = `Полка стоит <b>${usd(value)}</b> без скидок, из них <b>${usd(idle)}</b> лежит в играх, которые ты ни разу не запускал. <small title="Steam не отдаёт, сколько ты заплатил на самом деле">По ценам магазина.</small>`;
@@ -627,7 +604,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // library
   const achPct = id => { const a = ach[id]; return a && a.total ? a.got / a.total : -1; };
   let lf = "all";
-  const libPager = pager($("#libmore"), 48, n => {
+  const libPager = pager($("#libmore"), 40, n => {
     if (!games.length) { $("#lib").innerHTML = noLib; return; }
     const q = $("#q").value.trim().toLowerCase(), s = $("#sort").value;
     let list = games.filter(g => (!q || g.name.toLowerCase().includes(q)) && (lf === "all" || (lf === "never" ? !g.minutes : lf === "few" ? g.minutes < 120 : N(g.appid).status === lf)));
@@ -638,11 +615,12 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     list.sort(sorts[s]);
     $("#lib").innerHTML = list.slice(0, n).map(g => {
       const a = ach[g.appid], p = a && a.total ? a.got / a.total : null;
-      return `<a class="card" href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
-        <span class="body"><span class="name">${stChip(g.appid)}${esc(g.name)}</span>
-        ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}
-        <span class="meta">${g.minutes ? `${hrs(g.minutes)} ч, ${ago(g.last_played)}` : "не запускал"}${p != null ? `, ачивки ${a.got}/${a.total}` : ""}${M(g.appid).is_free ? ", бесплатная" : ""}${M(g.appid).review ? `, отзывы ${M(g.appid).review}%` : ""}</span></span></a>`;
-    }).join("") || `<p class="sub">${["playing", "next", "done"].includes(lf) ? "Пока никто не отмечен. Статусы ставятся в файле notes.json, как — в README." : "Ничего не нашлось."}</p>`;
+      const meta = [g.minutes ? ago(g.last_played) : "не запускал", p != null ? `ачивки ${a.got}/${a.total}` : "", M(g.appid).review ? `отзывы ${M(g.appid).review}%` : ""].filter(Boolean).join(" · ");
+      return `<li><a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, M(g.appid))}" alt="" loading="lazy" ${imgErr}>
+        <span class="t"><b>${stChip(g.appid)}${esc(g.name)}</b><small>${meta}</small>
+        ${p != null ? `<span class="bar ${p === 1 ? "gold" : ""}" title="Ачивки ${a.got} из ${a.total}"><i style="width:${p * 100}%"></i></span>` : ""}</span>
+        <span class="n${g.minutes ? "" : " zero"}">${g.minutes ? hrs(g.minutes) + " ч" : "—"}</span></a></li>`;
+    }).join("") || `<li class="sub">${["playing", "next", "done"].includes(lf) ? "Пока никто не отмечен. Статусы ставятся в файле notes.json, как — в README." : "Ничего не нашлось."}</li>`;
     $("#libmore").hidden = list.length <= n;
   });
   $("#lib-sub").textContent = games.length ? `${games.length} ${plural(games.length, "игра", "игры", "игр")}, обновлено ${new Date(lib.updated).toLocaleDateString("ru")}.` : "";
