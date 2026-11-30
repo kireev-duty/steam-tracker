@@ -6,7 +6,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
 - **Library** — search, sort and filter (never launched, under 2 hours, by status), achievement progress per game; the status is set right in the row
 - **Achievements** — rarest unlocked (global %), latest unlocks, games close to 100%
-- **Tier list** — S/A/B/C/D rows you fill yourself: drag covers with a mouse, or tap a game and then a row on a phone
+- **Tier list** — S/A/B/C/D rows you fill yourself: tap a game and pick S–D, or drag covers with a mouse
 - **Badges** — every earned badge with level, XP and unlock date
 - **Screenshots** — public profile screenshots plus local ones added with `add_screens.py`
 - **Wishlist** — current US prices and discounts, price history and "best price seen" flags

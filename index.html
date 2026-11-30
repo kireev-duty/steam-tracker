@@ -210,7 +210,15 @@ dialog p{color:var(--paper);margin:8px 0 0;text-align:center}
 .ti.sel{outline:3px solid var(--amber);outline-offset:1px}
 .ti.drag{opacity:.3}
 .ghost-ti{position:fixed;pointer-events:none;z-index:50;width:118px;height:55px;border-radius:var(--r-small);object-fit:cover;box-shadow:0 10px 28px rgba(0,0,0,.55);transform:rotate(-3deg)}
-.placing .tier,.placing #pool{cursor:pointer;box-shadow:inset 0 0 0 1px var(--amber)}
+.edit .ti{cursor:pointer}
+#tpick{position:absolute;z-index:40;background:var(--shelf2);border:1px solid var(--line);border-radius:var(--r);padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.5);width:max-content;max-width:calc(100vw - 16px)}
+#tpick small{display:block;color:var(--dim);font-size:.78rem;margin:0 2px 6px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tpick div{display:flex;gap:6px}
+#tpick button{min-width:42px;height:42px;border-radius:var(--r-small);border:0;font:900 1.15rem Unbounded;color:var(--ink);cursor:pointer}
+#tpick button[data-t=S]{background:var(--rose)}#tpick button[data-t=A]{background:var(--amber)}#tpick button[data-t=B]{background:var(--paper)}
+#tpick button[data-t=C]{background:var(--teal)}#tpick button[data-t=D]{background:var(--dim)}
+#tpick button[data-t=""]{background:var(--shelf);color:var(--paper);border:1px solid var(--line);font-weight:600;font-size:.8rem;font-family:inherit;padding:0 .7em}
+#tpick button.cur{outline:3px solid var(--paper);outline-offset:2px}
 #poolwrap{display:none}.edit #poolwrap{display:block}
 #pool{background:var(--shelf);border-radius:var(--r)}
 #poolwrap .controls{margin-top:30px}#poolwrap h3{margin:0 8px 0 0}
@@ -303,6 +311,7 @@ footer code{color:var(--paper)}
       <div class="tz" data-tier="" id="pool"></div>
       <button class="btn more" id="poolmore" hidden>Показать ещё</button>
     </div>
+    <div id="tpick" hidden role="dialog" aria-label="Куда поставить игру"><small></small><div></div></div>
   </section>
 
   <section id="wrapped" data-tab="year">
@@ -765,9 +774,10 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   };
   $("#year").onchange = drawYear; drawYear(); redraws.push(drawYear);
 
-  // tier list: rows S..D, the pool of played games below; drag with a mouse, tap-then-tap on touch
+  // tier list: rows S..D, the pool of played games below; tap a game to pick its row, or drag it with a mouse
   const TIERS = ["S", "A", "B", "C", "D"];
   let poolN = 60, sel = null, drag = null, noClick = false;
+  const pick = $("#tpick"); document.body.append(pick);
   const tierImg = g => `<img class="ti" data-id="${g.appid}" src="${header(g.appid, M(g.appid))}" alt="${esc(g.name)}" title="${esc(g.name)}${g.minutes ? `, ${hrs(g.minutes)} ч` : ""}" draggable="false" ${imgErr}>`;
   const drawTiers = () => {
     if (!games.length) { $("#tierbox").innerHTML = noLib; return; }
@@ -776,13 +786,13 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     TIERS.forEach(t => by[t].sort((a, b) => (N(a.appid).tier_pos ?? 1e9) - (N(b.appid).tier_pos ?? 1e9)));
     const placed = TIERS.reduce((s, t) => s + by[t].length, 0);
     $("#tierbox").innerHTML = TIERS.map(t => `<div class="tier" data-t="${t}"><b>${t}</b><div class="tz" data-tier="${t}">${by[t].map(tierImg).join("")}</div></div>`).join("");
-    $("#tier-sub").textContent = EDIT ? "Перетащи обложку в ряд мышкой. С телефона: нажми на игру, потом на ряд. Игры в рядах считаются пройденными. Сохраняется само."
+    $("#tier-sub").textContent = EDIT ? "Нажми на игру и выбери ряд. Мышкой можно и перетаскивать. Игры в рядах считаются пройденными. Сохраняется само."
       : placed ? `${placed} ${plural(placed, "игра расставлена", "игры расставлены", "игр расставлено")}.` : "Пока пусто. Войди, чтобы расставить игры.";
     const q = $("#tq").value.trim().toLowerCase();
     const pool = games.filter(g => !TIERS.includes(N(g.appid).tier) && (q ? g.name.toLowerCase().includes(q) : g.minutes > 0));
     $("#pool").innerHTML = pool.slice(0, poolN).map(tierImg).join("") || `<p class="sub" style="margin:8px">${q ? "Ничего не нашлось." : "Все наигранные игры расставлены. Остальные ищутся поиском."}</p>`;
     $("#poolmore").hidden = pool.length <= poolN;
-    sel = null; document.body.classList.remove("placing");
+    closePick();
   };
   // positions inside a row are saved for every game in it; the pool clears the tier
   const saveZone = z => [...z.querySelectorAll(".ti")].forEach((im, i) => {
@@ -804,7 +814,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     if (!drag) return;
     if (!drag.on) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
-      drag.on = true; drag.ghost = Object.assign(drag.im.cloneNode(), {className: "ghost-ti"}); document.body.append(drag.ghost); drag.im.classList.add("drag");
+      drag.on = true; closePick(); drag.ghost = Object.assign(drag.im.cloneNode(), {className: "ghost-ti"}); document.body.append(drag.ghost); drag.im.classList.add("drag");
     }
     drag.ghost.style.left = e.clientX - drag.ghost.offsetWidth / 2 + "px"; drag.ghost.style.top = e.clientY - drag.ghost.offsetHeight / 2 + "px";
     const el = document.elementFromPoint(e.clientX, e.clientY), z = zoneOf(el);
@@ -820,15 +830,36 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     placed(d.im.parentElement, d.from);
     noClick = true; setTimeout(() => noClick = false);
   });
+  // the row picker opens under the tapped cover
+  function closePick() { sel?.classList.remove("sel"); sel = null; pick.hidden = true; }
+  const openPick = im => {
+    closePick(); sel = im; im.classList.add("sel");
+    const t = N(im.dataset.id).tier || "";
+    pick.querySelector("small").textContent = im.alt;
+    pick.querySelector("div").innerHTML = TIERS.map(x => `<button data-t="${x}"${x === t ? ' class="cur"' : ""}>${x}</button>`).join("")
+      + (t ? `<button data-t="">Убрать</button>` : "");
+    pick.hidden = false;
+    const r = im.getBoundingClientRect(), w = pick.offsetWidth;
+    pick.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + scrollX + "px";
+    pick.style.top = r.bottom + scrollY + 6 + "px";
+  };
   tiersEl.addEventListener("click", e => {
-    if (!EDIT || noClick) return;
+    if (!EDIT || noClick || pick.contains(e.target)) return;
     const im = e.target.closest(".ti");
-    if (im) { sel?.classList.remove("sel"); sel = sel === im ? null : im; sel?.classList.add("sel"); document.body.classList.toggle("placing", !!sel); return; }
-    const z = zoneOf(e.target); if (!sel || !z) return;
-    const from = sel.parentElement; z.querySelector("p.sub")?.remove(); z.append(sel);
-    sel.classList.remove("sel"); sel = null; document.body.classList.remove("placing");
+    if (im && im !== sel) openPick(im); else closePick();
+  });
+  pick.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !sel) return;
+    const im = sel, from = im.parentElement, z = b.dataset.t ? $(`.tz[data-tier="${b.dataset.t}"]`) : $("#pool");
+    closePick();
+    if (z === from) return;
+    z.querySelector("p.sub")?.remove(); b.dataset.t ? z.append(im) : z.prepend(im);
     placed(z, from);
   });
+  addEventListener("keydown", e => { if (e.key === "Escape") closePick(); });
+  // phones fire resize when the address bar hides, so only a width change closes it
+  let pickW = innerWidth; addEventListener("resize", () => { if (innerWidth !== pickW) { pickW = innerWidth; closePick(); } });
+  document.addEventListener("click", e => { if (sel && !tiersEl.contains(e.target)) closePick(); });
   $("#tq").oninput = () => { poolN = 60; drawTiers(); };
   $("#poolmore").onclick = () => { poolN += 60; drawTiers(); };
   drawTiers(); redraws.push(drawTiers);
