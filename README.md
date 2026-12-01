@@ -1,6 +1,6 @@
 # steam-tracker
 
-A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages, split into tabs: Overview, Library, Achievements, Wishlist, Tier list, Year.
+A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages, split into tabs: Overview, Library, Achievements, Wishlist, Tier list, Year, Screenshots.
 
 - **Overview** — total hours, a few headline numbers and the most played games
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
@@ -10,12 +10,11 @@ A personal Steam library tracker that updates itself once a day and renders a da
 - **Friends** (Library tab) — add a friend by profile link or SteamID: games you both own with co-op or multiplayer, what they play most that you don't have, and your favourites they don't own. Only public libraries show up
 - **Achievements** — every game with achievements, searchable and filterable (in progress, 100%, none yet, with DLC sets). A game opens its full list: unlocked and locked with how to get them, hidden ones behind a spoiler, global %, unlock dates, split into the base game and DLC where the developer uses Steam achievement sets. Below: total unlocked and average completion, how rare your unlocks are (<1% … 50%+), the hardest 100% games, completion by genre, rarest unlocked, latest unlocks, games close to 100%
 - **Tier list** — S/A/B/C/D rows you fill yourself: tap a game and pick S–D, or drag covers with a mouse
-- **Badges** — every earned badge with level, XP and unlock date
-- **Screenshots** — public profile screenshots plus local ones added with `add_screens.py`
+- **Screenshots** (own tab) — public profile screenshots plus local ones added with `add_screens.py`
 - **Wishlist** — current US prices and discounts, price history and "best price seen" flags
 - **Library value** — what the shelf costs at today's US prices, and how much of it was never launched
 - **Genres, streaks and records** (Year tab) — hours split across ~30 genres (Steam tags mapped in `genres.json`, earlier tags weigh more) with a title for the lead one, play streaks, first achievement, busiest days
-- **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`, also the link preview)
+- **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`) used as the link preview
 - **Refund window** — new games still inside Steam's refund rule (14 days, under 2 hours), with days left
 - **Release radar** — wishlist games coming out within 90 days, plus "released" and "delayed" flags caught night by night
 - **What to add** (Wishlist tab) — recently wishlisted games, proven hits in your top genres you don't own (90%+, 5000+ reviews) and good ones from the last two years you missed, each with the game of yours it resembles; plus "buy first" picks from the wishlist. The collector keeps ~90 per list, the page shows 12 and **Обновить** walks through the rest; filters by genre, price, year, rating and co-op. Logged in, you can hide a game for good and rebuild the pool from Steam (one page deeper each time)
@@ -30,7 +29,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 | Achievements: what is unlocked and when | `ISteamUserStats/GetPlayerAchievements` | yes |
 | Achievements: names, descriptions, icons, global %, sets (base game / DLC) | `IPlayerService/GetGameAchievements` | no |
 | Screenshots | `IPublishedFileService/GetUserFiles` | yes |
-| Profile, level, badges | public profile XML and badges page | no |
+| Profile, level, XP | public profile XML and badges page | no |
 | Wishlist and prices | `IWishlistService/GetWishlist`, `IStoreBrowseService/GetItems` | no |
 | Tags, art, prices, reviews, co-op | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
 | Suggestions (weekly or on demand) | `IStoreQueryService/Query` by the tags of your top five genres | no |

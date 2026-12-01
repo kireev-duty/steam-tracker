@@ -1,7 +1,7 @@
 """Daily Steam library collector.
 
 Writes JSON files into data/ for the dashboard (index.html).
-Works partially without a key (profile, badges, wishlist, tags);
+Works partially without a key (profile, level, wishlist, tags);
 the library, achievements and screenshots need STEAM_API_KEY.
 """
 import datetime as dt
@@ -530,7 +530,6 @@ def run():
         b = parse_badges(get(f"{COMMUNITY}/badges/", as_json=False))
         p.update(level=b["level"], xp=b["xp"], xp_to_next=b["xp_to_next"])
         save("profile.json", p)
-        save("badges.json", {"updated": today, "badges": b["badges"]})
 
     def do_wishlist():
         r = get(f"{API}/IWishlistService/GetWishlist/v1/", {"steamid": STEAM_ID})

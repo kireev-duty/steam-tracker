@@ -5,9 +5,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Полка bratosabra</title>
-<meta name="description" content="Библиотека Steam bratosabra: часы, ачивки, значки, вишлист и что сыграть дальше. Обновляется каждый день.">
+<meta name="description" content="Библиотека Steam bratosabra: часы, ачивки, вишлист и что сыграть дальше. Обновляется каждый день.">
 <meta property="og:title" content="Полка bratosabra">
-<meta property="og:description" content="Библиотека Steam: часы, ачивки, значки, вишлист. Обновляется каждый день.">
+<meta property="og:description" content="Библиотека Steam: часы, ачивки, вишлист. Обновляется каждый день.">
 <meta property="og:image" content="https://kireev-duty.github.io/steam-tracker/data/card.png">
 <meta property="og:url" content="https://kireev-duty.github.io/steam-tracker/">
 <meta name="twitter:card" content="summary_large_image">
@@ -112,14 +112,6 @@ h3{font-size:1.05rem;margin-bottom:8px}
 .bar.gold i{background:var(--amber)}
 .more{margin-top:18px}
 
-/* badges */
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.badge{background:var(--shelf);border-radius:var(--r);padding:14px;text-align:center;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:6px}
-.badge img{width:72px;height:72px;object-fit:contain}
-.badge b{font-size:.86rem;font-weight:500;line-height:1.25}
-.badge small{color:var(--dim);font-size:.75rem}
-.badge.foil{background:linear-gradient(140deg,var(--shelf),#3a3150 60%,#2f4a52)}
-
 /* achievements */
 .rare{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .ach{display:flex;gap:10px;align-items:center;background:var(--shelf);border-radius:var(--r);padding:10px}
@@ -174,7 +166,6 @@ a.btn{text-decoration:none;display:inline-block}
 /* wrapped */
 .wrapped{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .wrapped .big{font:900 clamp(2.4rem,6vw,4rem) Unbounded;color:var(--amber);line-height:1}
-.card-img{width:100%;border-radius:var(--r);display:block;margin-bottom:10px}
 @media (max-width:760px){.wrapped{grid-template-columns:minmax(0,1fr)}}
 /* refund */
 .refund{margin-top:18px;border:1px solid var(--amber);border-radius:var(--r);padding:14px 18px;background:rgba(255,179,71,.07)}
@@ -292,7 +283,7 @@ footer code{color:var(--paper)}
   <span class="who" id="who">bratosabra</span>
   <nav aria-label="Разделы">
     <a href="#home">Обзор</a><a href="#library">Библиотека</a><a href="#ach">Ачивки</a><a href="#wishlist">Вишлист</a>
-    <a href="#tiers">Тир-лист</a><a href="#year">Итоги</a>
+    <a href="#tiers">Тир-лист</a><a href="#year">Итоги</a><a href="#screens">Скриншоты</a>
   </nav>
   <button class="btn login" id="login" title="Вход, чтобы расставлять тир-лист">Войти</button>
 </div></header>
@@ -383,13 +374,6 @@ footer code{color:var(--paper)}
     <div id="achbox" style="margin-top:44px"></div>
   </section>
 
-  <section id="badges" data-tab="ach">
-    <h2>Значки</h2>
-    <p class="sub" id="badge-sub"></p>
-    <div class="badges" id="badgebox"></div>
-    <button class="btn more" id="badgemore" hidden>Показать все</button>
-  </section>
-
   <section id="tiers" data-tab="tiers">
     <h2>Тир-лист</h2>
     <p class="sub" id="tier-sub"></p>
@@ -416,7 +400,7 @@ footer code{color:var(--paper)}
     <div class="recs" id="recs"></div>
   </section>
 
-  <section id="screens" data-tab="year">
+  <section id="screens" data-tab="screens">
     <h2>Скриншоты</h2>
     <p class="sub">Из профиля Steam и свои через <code>add_screens.py</code>.</p>
     <div class="controls"><select id="shotgame" aria-label="Игра"><option value="">Все игры</option></select></div>
@@ -619,9 +603,9 @@ const pctOf = (got, total) => { const p = Math.floor(got / total * 100); return 
 const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : Math.round(p);
 
 (async () => {
-  const [profile, lib, meta, daily, ach, badges, shots, local, wl, status, notes, gj, sugg, frData] = await Promise.all([
+  const [profile, lib, meta, daily, ach, shots, local, wl, status, notes, gj, sugg, frData] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
-    load("achievements.json", {}), load("badges.json", {badges: []}), load("screenshots.json", []),
+    load("achievements.json", {}), load("screenshots.json", []),
     load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("./notes.json", {}), load("./genres.json", {genres: {}}), load("recs.json", {add: [], missed: []}), load("friends.json", {friends: []})]);
   Object.entries(gj.genres || {}).forEach(([g, d]) => { TITLES[g] = d.title; d.tags.forEach(t => GENRE[t] = g); });
 
@@ -722,7 +706,6 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     $("#bigsub").textContent = `${hWord(total)} в Steam, ${games.length} ${plural(games.length, "игра", "игры", "игр")} на полке`;
     const facts = [[`${Math.round(never / games.length * 100)}%`, "игр ни разу не запускал"]];
     if (perfect) facts.push([perfect, `${plural(perfect, "игра", "игры", "игр")} на 100%`]);
-    if (badges.badges.length) facts.push([badges.badges.length, plural(badges.badges.length, "значок", "значка", "значков")]);
     if (wl.items.length) facts.push([onSale, `из ${wl.items.length} в вишлисте со скидкой`]);
     $("#facts").innerHTML = facts.map(([b, t]) => `<div class="rec"><b>${b}</b><span>${t}</span></div>`).join("");
     const top = games.filter(g => g.minutes > 0).sort((a, b) => b.minutes - a.minutes).slice(0, 8);
@@ -1169,16 +1152,6 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
     else if (/^#ach\/\d+$/.test(location.hash)) history.replaceState(null, "", "#ach");
   });
 
-  // badges
-  const bl = badges.badges;
-  $("#badge-sub").textContent = bl.length ? `${bl.length} ${plural(bl.length, "значок", "значка", "значков")}${bl.filter(b => b.foil).length ? `, из них металлических ${bl.filter(b => b.foil).length}` : ""}.` : "";
-  const bPager = pager($("#badgemore"), 24, n => {
-    $("#badgebox").innerHTML = bl.slice(0, n).map(b => `<a class="badge ${b.foil ? "foil" : ""}" href="${esc(b.link)}" target="_blank" rel="noopener">
-      <img src="${esc(b.icon)}" alt="" loading="lazy" ${imgErr}><b>${esc(b.name)}</b><small>${esc(b.detail)}${b.unlocked ? `<br>${esc(b.unlocked)}` : ""}</small></a>`).join("") || `<div class="empty">Значков нет или страница значков скрыта.</div>`;
-    $("#badgemore").hidden = bl.length <= n;
-  });
-  $("#badgemore").textContent = "Показать ещё"; bPager.reset();
-
   // screenshots
   const allShots = [...local, ...shots].filter(s => s.src).sort((a, b) => (b.time || 0) - (a.time || 0));
   const gname = id => byId[id]?.name || (local.find(s => s.appid == id)?.game) || `App ${id}`;
@@ -1219,10 +1192,7 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
       </div><div>
         ${topH.length ? `<h3>Больше всего играл</h3><ul class="list">${topH.map(([id, m]) => row(byId[id] || {appid: id, name: id}, `${hrs(m)} ч`, "")).join("")}</ul>` : ""}
         <h3 ${topH.length ? 'style="margin-top:20px"' : ""}>Больше всего ачивок</h3><ul class="list">${topA.map(([id, n]) => row(byId[id] || {appid: id, name: id}, n, "")).join("") || `<li class="sub">В этом году ачивок не было.</li>`}</ul>
-      </div></div>
-      <h3 style="margin-top:36px">Карточка полки</h3><p class="sub">Обновляется каждый день. Её же видно, когда кидаешь ссылку на страницу в чат.</p>
-      <img class="card-img" src="data/card.png?v=${Date.now() / 864e5 | 0}" alt="Карточка: часы, игры, ачивки, топ-3 игры и жанры" loading="lazy" ${imgErr} style="max-width:640px">
-      <a class="btn primary" href="data/card.png" download="steam-polka.png">Скачать картинку</a>`;
+      </div></div>`;
   };
   $("#year").onchange = drawYear; drawYear(); redraws.push(drawYear);
 
