@@ -1,0 +1,331 @@
+{
+  "_comment": "Series in play order. ids: every edition of the same game, the one to buy first. studios.skip: porters and support teams (regex), studios.alias: one studio under several store names.",
+  "studios": {
+    "skip": "\\((mac|linux|linux/mac|mac/linux)\\)|^feral|^aspyr|^qloc|^nixxes|^demonware|^beenox|^high moon",
+    "alias": {
+      "Eidos Montreal": "Eidos-Montréal",
+      "PlatinumGames Inc.": "PlatinumGames",
+      "CAPCOM Co., Ltd.": "Capcom",
+      "FromSoftware, Inc.": "FromSoftware",
+      "KOEI TECMO GAMES CO., LTD.": "Koei Tecmo"
+    }
+  },
+  "series": [
+    {"name": "Dark Souls", "games": [
+      {"t": "Dark Souls", "ids": [570940, 211420]},
+      {"t": "Dark Souls II", "ids": [335300, 236430]},
+      {"t": "Dark Souls III", "ids": [374320]}]},
+    {"name": "Elden Ring", "games": [
+      {"t": "Elden Ring", "ids": [1245620]},
+      {"t": "Elden Ring Nightreign", "ids": [2622380]}]},
+    {"name": "Nioh", "games": [
+      {"t": "Nioh", "ids": [485510]},
+      {"t": "Nioh 2", "ids": [1325200]},
+      {"t": "Nioh 3", "ids": [3681010]}]},
+    {"name": "Ведьмак", "games": [
+      {"t": "Ведьмак", "ids": [20900]},
+      {"t": "Ведьмак 2", "ids": [20920]},
+      {"t": "Ведьмак 3", "ids": [292030]},
+      {"t": "Кровная вражда (Thronebreaker)", "ids": [973760]},
+      {"t": "Ведьмак 4", "ids": [5660540]}]},
+    {"name": "The Elder Scrolls", "games": [
+      {"t": "Daggerfall", "ids": [1812390]},
+      {"t": "Morrowind", "ids": [22320]},
+      {"t": "Oblivion", "ids": [2623190, 22330]},
+      {"t": "Skyrim", "ids": [489830, 72850]}]},
+    {"name": "Fallout", "games": [
+      {"t": "Fallout", "ids": [38400]},
+      {"t": "Fallout 2", "ids": [38410]},
+      {"t": "Fallout 3", "ids": [22370, 22300]},
+      {"t": "Fallout: New Vegas", "ids": [22380, 22490]},
+      {"t": "Fallout 4", "ids": [377160]}]},
+    {"name": "Metro", "games": [
+      {"t": "Metro 2033", "ids": [286690, 43110]},
+      {"t": "Metro: Last Light", "ids": [287390, 43160]},
+      {"t": "Metro Exodus", "ids": [412020, 1449560]}]},
+    {"name": "S.T.A.L.K.E.R.", "games": [
+      {"t": "Тень Чернобыля", "ids": [2427410, 4500]},
+      {"t": "Чистое небо", "ids": [2427420, 20510]},
+      {"t": "Зов Припяти", "ids": [2427430, 41700]},
+      {"t": "S.T.A.L.K.E.R. 2", "ids": [1643320]}]},
+    {"name": "Mafia", "games": [
+      {"t": "Mafia", "ids": [1030840, 40990]},
+      {"t": "Mafia II", "ids": [1030830, 50130]},
+      {"t": "Mafia III", "ids": [360430]},
+      {"t": "The Old Country", "ids": [1941540]}]},
+    {"name": "Mass Effect", "games": [
+      {"t": "Mass Effect", "ids": [1328670, 17460]},
+      {"t": "Mass Effect 2", "ids": [1328670, 24980, 2362420]},
+      {"t": "Mass Effect 3", "ids": [1328670, 1238020]},
+      {"t": "Andromeda", "ids": [1238000]}]},
+    {"name": "Dragon Age", "games": [
+      {"t": "Origins", "ids": [47810, 17450]},
+      {"t": "Dragon Age II", "ids": [1238040]},
+      {"t": "Inquisition", "ids": [1222690]},
+      {"t": "The Veilguard", "ids": [1845910]}]},
+    {"name": "Deus Ex", "games": [
+      {"t": "Deus Ex", "ids": [3131640, 6910]},
+      {"t": "Invisible War", "ids": [6920]},
+      {"t": "Human Revolution", "ids": [238010]},
+      {"t": "Mankind Divided", "ids": [337000]},
+      {"t": "The Fall", "ids": [258180]}]},
+    {"name": "Tomb Raider: перезапуск", "games": [
+      {"t": "Tomb Raider (2013)", "ids": [203160]},
+      {"t": "Rise of the Tomb Raider", "ids": [391220]},
+      {"t": "Shadow of the Tomb Raider", "ids": [750920]}]},
+    {"name": "Tomb Raider: Legend", "games": [
+      {"t": "Legend", "ids": [7000]},
+      {"t": "Anniversary", "ids": [8000]},
+      {"t": "Underworld", "ids": [8140]}]},
+    {"name": "Tomb Raider: классика", "games": [
+      {"t": "Tomb Raider I", "ids": [2478970, 224960]},
+      {"t": "Tomb Raider II", "ids": [2478970, 225300]},
+      {"t": "Tomb Raider III", "ids": [2478970, 225320]},
+      {"t": "The Last Revelation", "ids": [2525380, 224980]},
+      {"t": "Chronicles", "ids": [2525380, 225000]},
+      {"t": "The Angel of Darkness", "ids": [2525380, 225020]}]},
+    {"name": "Batman: Arkham", "games": [
+      {"t": "Arkham Asylum", "ids": [35140]},
+      {"t": "Arkham City", "ids": [200260]},
+      {"t": "Arkham Origins", "ids": [209000]},
+      {"t": "Arkham Knight", "ids": [208650]}]},
+    {"name": "Hitman", "games": [
+      {"t": "Codename 47", "ids": [6900]},
+      {"t": "Silent Assassin", "ids": [6850]},
+      {"t": "Contracts", "ids": [247430]},
+      {"t": "Blood Money", "ids": [6860]},
+      {"t": "Absolution", "ids": [203140]},
+      {"t": "World of Assassination", "ids": [1659040, 863550, 236870]}]},
+    {"name": "Borderlands", "games": [
+      {"t": "Borderlands", "ids": [729040, 8980]},
+      {"t": "Borderlands 2", "ids": [49520, 217490]},
+      {"t": "The Pre-Sequel", "ids": [261640]},
+      {"t": "Borderlands 3", "ids": [397540]},
+      {"t": "Borderlands 4", "ids": [1285190]}]},
+    {"name": "Devil May Cry", "games": [
+      {"t": "HD Collection (1–3)", "ids": [631510]},
+      {"t": "Devil May Cry 4", "ids": [329050]},
+      {"t": "Devil May Cry 5", "ids": [601150]},
+      {"t": "DmC", "ids": [220440]}]},
+    {"name": "Far Cry", "games": [
+      {"t": "Far Cry", "ids": [13520]},
+      {"t": "Far Cry 2", "ids": [19900]},
+      {"t": "Far Cry 3", "ids": [220240]},
+      {"t": "Blood Dragon", "ids": [233270]},
+      {"t": "Far Cry 4", "ids": [298110]},
+      {"t": "Primal", "ids": [371660]},
+      {"t": "Far Cry 5", "ids": [552520]},
+      {"t": "New Dawn", "ids": [939960]},
+      {"t": "Far Cry 6", "ids": [2369390]}]},
+    {"name": "Grand Theft Auto", "games": [
+      {"t": "GTA III", "ids": [1546970, 12100, 12230]},
+      {"t": "Vice City", "ids": [1546990, 12110, 12240]},
+      {"t": "San Andreas", "ids": [1547000, 12120, 12250]},
+      {"t": "GTA IV", "ids": [12210]},
+      {"t": "GTA V", "ids": [3240220, 271590]}]},
+    {"name": "Gothic", "games": [
+      {"t": "Gothic", "ids": [1297900, 65540]},
+      {"t": "Gothic II", "ids": [39510]},
+      {"t": "Gothic 3", "ids": [39500]},
+      {"t": "Forsaken Gods", "ids": [65600]},
+      {"t": "ArcaniA", "ids": [39690]}]},
+    {"name": "Half-Life", "games": [
+      {"t": "Half-Life", "ids": [70, 280]},
+      {"t": "Black Mesa", "ids": [362890]},
+      {"t": "Opposing Force", "ids": [50]},
+      {"t": "Blue Shift", "ids": [130]},
+      {"t": "Half-Life 2", "ids": [220]},
+      {"t": "Alyx", "ids": [546560]}]},
+    {"name": "Portal", "games": [
+      {"t": "Portal", "ids": [400, 2012840]},
+      {"t": "Portal 2", "ids": [620]}]},
+    {"name": "Thief", "games": [
+      {"t": "Thief Gold", "ids": [211600]},
+      {"t": "Thief II", "ids": [211740]},
+      {"t": "Deadly Shadows", "ids": [6980]},
+      {"t": "Thief (2014)", "ids": [239160]}]},
+    {"name": "Sniper Elite", "games": [
+      {"t": "Sniper Elite", "ids": [3700]},
+      {"t": "Sniper Elite V2", "ids": [728740, 63380]},
+      {"t": "Sniper Elite 3", "ids": [238090]},
+      {"t": "Sniper Elite 4", "ids": [312660]},
+      {"t": "Sniper Elite 5", "ids": [1029690]},
+      {"t": "Resistance", "ids": [2169200]}]},
+    {"name": "Средиземье", "games": [
+      {"t": "Shadow of Mordor", "ids": [241930]},
+      {"t": "Shadow of War", "ids": [356190]}]},
+    {"name": "Metal Gear", "games": [
+      {"t": "Metal Gear Solid", "ids": [2131630]},
+      {"t": "Metal Gear Solid 2", "ids": [2131640]},
+      {"t": "Metal Gear Solid 3", "ids": [2417610, 2131650]},
+      {"t": "Metal Gear Solid 4", "ids": [2492670]},
+      {"t": "Peace Walker", "ids": [2492660]},
+      {"t": "Ground Zeroes", "ids": [311340]},
+      {"t": "The Phantom Pain", "ids": [287700]},
+      {"t": "Metal Gear Rising", "ids": [235460]}]},
+    {"name": "Dying Light", "games": [
+      {"t": "Dying Light", "ids": [239140]},
+      {"t": "Dying Light 2", "ids": [534380]},
+      {"t": "The Beast", "ids": [3008130]}]},
+    {"name": "KOTOR", "games": [
+      {"t": "KOTOR", "ids": [32370]},
+      {"t": "KOTOR II", "ids": [208580]}]},
+    {"name": "Star Wars: Jedi Knight", "games": [
+      {"t": "Dark Forces", "ids": [2292260, 32400]},
+      {"t": "Dark Forces II", "ids": [32380]},
+      {"t": "Jedi Outcast", "ids": [6030]},
+      {"t": "Jedi Academy", "ids": [6020]}]},
+    {"name": "Star Wars Jedi", "games": [
+      {"t": "Fallen Order", "ids": [1172380]},
+      {"t": "Survivor", "ids": [1774580]}]},
+    {"name": "Star Wars: The Force Unleashed", "games": [
+      {"t": "The Force Unleashed", "ids": [32430]},
+      {"t": "The Force Unleashed II", "ids": [32500]}]},
+    {"name": "Hades", "games": [
+      {"t": "Hades", "ids": [1145360]},
+      {"t": "Hades II", "ids": [1145350]}]},
+    {"name": "Darksiders", "games": [
+      {"t": "Darksiders", "ids": [462780, 50620]},
+      {"t": "Darksiders II", "ids": [388410, 50650]},
+      {"t": "Darksiders III", "ids": [606280]},
+      {"t": "Genesis", "ids": [710920]},
+      {"t": "Darksiders 4", "ids": [1203170]}]},
+    {"name": "Life is Strange", "games": [
+      {"t": "Life is Strange", "ids": [319630]},
+      {"t": "Before the Storm", "ids": [554620]},
+      {"t": "Life is Strange 2", "ids": [532210]},
+      {"t": "True Colors", "ids": [936790]},
+      {"t": "Double Exposure", "ids": [1874000]}]},
+    {"name": "Little Nightmares", "games": [
+      {"t": "Little Nightmares", "ids": [424840, 2149010]},
+      {"t": "Little Nightmares II", "ids": [860510]},
+      {"t": "Little Nightmares III", "ids": [1392860]}]},
+    {"name": "Trine", "games": [
+      {"t": "Trine", "ids": [35700]},
+      {"t": "Trine 2", "ids": [35720]},
+      {"t": "Trine 3", "ids": [319910]},
+      {"t": "Trine 4", "ids": [690640]},
+      {"t": "Trine 5", "ids": [1436700]}]},
+    {"name": "The Banner Saga", "games": [
+      {"t": "The Banner Saga", "ids": [237990]},
+      {"t": "The Banner Saga 2", "ids": [281640]},
+      {"t": "The Banner Saga 3", "ids": [485460]}]},
+    {"name": "Divinity и Baldur's Gate", "games": [
+      {"t": "Original Sin", "ids": [373420, 230230]},
+      {"t": "Original Sin 2", "ids": [435150]},
+      {"t": "Baldur's Gate 3", "ids": [1086940]}]},
+    {"name": "Just Cause", "games": [
+      {"t": "Just Cause", "ids": [6880]},
+      {"t": "Just Cause 2", "ids": [8190]},
+      {"t": "Just Cause 3", "ids": [225540]},
+      {"t": "Just Cause 4", "ids": [517630]}]},
+    {"name": "DOOM", "games": [
+      {"t": "DOOM + DOOM II", "ids": [2280]},
+      {"t": "DOOM 3", "ids": [208200]},
+      {"t": "DOOM (2016)", "ids": [379720]},
+      {"t": "DOOM Eternal", "ids": [782330]},
+      {"t": "The Dark Ages", "ids": [3017860]}]},
+    {"name": "Slay the Spire", "games": [
+      {"t": "Slay the Spire", "ids": [646570]},
+      {"t": "Slay the Spire 2", "ids": [2868840]}]},
+    {"name": "Kingdom Come", "games": [
+      {"t": "Kingdom Come: Deliverance", "ids": [379430]},
+      {"t": "Kingdom Come: Deliverance II", "ids": [1771300]}]},
+    {"name": "NieR", "games": [
+      {"t": "NieR Replicant", "ids": [1113560]},
+      {"t": "NieR: Automata", "ids": [524220]}]},
+    {"name": "Hellblade", "games": [
+      {"t": "Senua's Sacrifice", "ids": [414340]},
+      {"t": "Senua's Saga: Hellblade II", "ids": [2461850]}]},
+    {"name": "Gears of War", "games": [
+      {"t": "Gears of War", "ids": [2523720]},
+      {"t": "Gears 5", "ids": [1097840]},
+      {"t": "Gears Tactics", "ids": [1184050]}]},
+    {"name": "Legacy of Kain", "games": [
+      {"t": "Soul Reaver", "ids": [2521380, 224920]},
+      {"t": "Soul Reaver 2", "ids": [2521380, 224940]},
+      {"t": "Blood Omen 2", "ids": [242960]},
+      {"t": "Defiance", "ids": [224300]}]},
+    {"name": "Mount & Blade", "games": [
+      {"t": "Mount & Blade", "ids": [22100]},
+      {"t": "Warband", "ids": [48700]},
+      {"t": "With Fire and Sword", "ids": [48720]},
+      {"t": "Bannerlord", "ids": [261550]}]},
+    {"name": "Lords of the Fallen", "games": [
+      {"t": "Lords of the Fallen (2014)", "ids": [265300]},
+      {"t": "Lords of the Fallen (2023)", "ids": [1501750]}]},
+    {"name": "Remnant", "games": [
+      {"t": "From the Ashes", "ids": [617290]},
+      {"t": "Remnant II", "ids": [1282100]}]},
+    {"name": "The Surge", "games": [
+      {"t": "The Surge", "ids": [378540]},
+      {"t": "The Surge 2", "ids": [644830]}]},
+    {"name": "Code Vein", "games": [
+      {"t": "Code Vein", "ids": [678960]},
+      {"t": "Code Vein II", "ids": [2362060]}]},
+    {"name": "Monster Hunter", "games": [
+      {"t": "World", "ids": [582010]},
+      {"t": "Rise", "ids": [1446780]},
+      {"t": "Wilds", "ids": [2246340]}]},
+    {"name": "Watch Dogs", "games": [
+      {"t": "Watch Dogs", "ids": [243470]},
+      {"t": "Watch Dogs 2", "ids": [447040]},
+      {"t": "Legion", "ids": [2239550]}]},
+    {"name": "The Dark Pictures", "games": [
+      {"t": "Man of Medan", "ids": [939850]},
+      {"t": "Little Hope", "ids": [1194630]},
+      {"t": "House of Ashes", "ids": [1281590]},
+      {"t": "The Devil in Me", "ids": [1567020]},
+      {"t": "Directive 8020", "ids": [2255370]}]},
+    {"name": "Serious Sam", "games": [
+      {"t": "The First Encounter", "ids": [41000, 41050]},
+      {"t": "The Second Encounter", "ids": [41010, 41060]},
+      {"t": "Serious Sam 2", "ids": [204340]},
+      {"t": "Serious Sam 3", "ids": [41070]},
+      {"t": "Serious Sam 4", "ids": [257420]},
+      {"t": "Siberian Mayhem", "ids": [1792250]}]},
+    {"name": "Mortal Kombat", "games": [
+      {"t": "Komplete Edition", "ids": [237110]},
+      {"t": "Mortal Kombat X", "ids": [307780]},
+      {"t": "Mortal Kombat 11", "ids": [976310]},
+      {"t": "Mortal Kombat 1", "ids": [1971870]}]},
+    {"name": "Call of Duty: Modern Warfare", "games": [
+      {"t": "Modern Warfare 2 (2009)", "ids": [10180]},
+      {"t": "Modern Warfare 3 (2011)", "ids": [42680]},
+      {"t": "Modern Warfare II", "ids": [3595230]},
+      {"t": "Modern Warfare III", "ids": [3595270]}]},
+    {"name": "Risk of Rain", "games": [
+      {"t": "Risk of Rain", "ids": [1337520, 248820]},
+      {"t": "Risk of Rain 2", "ids": [632360]}]},
+    {"name": "Deponia", "games": [
+      {"t": "Трилогия", "ids": [292910, 214340]},
+      {"t": "Deponia Doomsday", "ids": [421050]}]},
+    {"name": "Overlord", "games": [
+      {"t": "Overlord", "ids": [12710, 11450]},
+      {"t": "Overlord II", "ids": [12810]}]},
+    {"name": "Titan Quest", "games": [
+      {"t": "Titan Quest", "ids": [475150]},
+      {"t": "Titan Quest II", "ids": [1154030]}]},
+    {"name": "Amnesia", "games": [
+      {"t": "The Dark Descent", "ids": [57300]},
+      {"t": "A Machine for Pigs", "ids": [239200]},
+      {"t": "Rebirth", "ids": [999220]},
+      {"t": "The Bunker", "ids": [1944430]}]},
+    {"name": "Forza Horizon", "games": [
+      {"t": "Forza Horizon 4", "ids": [1293830]},
+      {"t": "Forza Horizon 5", "ids": [1551360]},
+      {"t": "Forza Horizon 6", "ids": [2483190]}]},
+    {"name": "Syberia", "games": [
+      {"t": "Syberia", "ids": [46500]},
+      {"t": "Syberia 2", "ids": [46510]},
+      {"t": "Syberia 3", "ids": [464340]},
+      {"t": "The World Before", "ids": [1410640]}]},
+    {"name": "The Forest", "games": [
+      {"t": "The Forest", "ids": [242760]},
+      {"t": "Sons Of The Forest", "ids": [1326470]}]},
+    {"name": "Dungeon Siege", "games": [
+      {"t": "Dungeon Siege", "ids": [39190]},
+      {"t": "Dungeon Siege II", "ids": [39200]},
+      {"t": "Dungeon Siege III", "ids": [39160]}]}
+  ]
+}

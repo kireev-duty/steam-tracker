@@ -85,6 +85,8 @@ def fake_get(url, params=None, as_json=True, retries=3):
                                               "best_purchase_option": {"final_price_in_cents": "999"},
                                               "reviews": {"summary_filtered": {"percent_positive": 93, "review_count": 500}},
                                               "categories": {"supported_player_categoryids": [2, 1, 38] if a == 10 else [2]},
+                                              "basic_info": {"developers": [{"name": "Dev One"}, {"name": "Dev One (Mac)"}]},
+                                              "supported_languages": [{"elanguage": 8, "supported": a == 10}],
                                               "release": {"steam_release_date": RELEASE[0], "is_coming_soon": True}}
                                              for a in ids]}}
     if "GetOwnedGames" in url:
@@ -112,6 +114,10 @@ def fake_get(url, params=None, as_json=True, retries=3):
                        {"groupid": 1, "localized_name": "DLC One", "dlcappid": 11, "order": 1}]}}
     if "IStoreQueryService/Query" in url:
         return {"response": {"store_items": [STORE_HIT(50, 95, 9000, 1), STORE_HIT(10, 99, 9000, 1)]}}
+    if "search/results" in url:
+        if params["developer"] == "Broken Dev":
+            raise RuntimeError("steam 429")
+        return {"results_html": '<a data-ds-appid="60" href="#"></a><a data-ds-appid="10" href="#"></a><a data-ds-appid="61" href="#"></a>'}
     if "GetUserFiles" in url:
         return {"response": {"publishedfiledetails": [
             {"publishedfileid": "1", "consumer_appid": 10, "file_url": "pub", "visibility": 0},
@@ -124,6 +130,9 @@ collect.get = fake_get
 collect.time.sleep = lambda s: None
 collect.NOTES = tmp / "notes.json"
 collect.FRIENDS = tmp / "friends-list.json"
+collect.SERIES = tmp / "series.json"
+collect.SERIES.write_text(json.dumps({"studios": {"skip": r"\(mac\)", "alias": {}}, "series": [
+    {"name": "Saga", "games": [{"t": "One", "ids": [61, 10]}, {"t": "Two", "ids": [70]}]}]}), "utf-8")
 collect.FRIENDS.write_text(json.dumps(["https://steamcommunity.com/id/pal/", "76561190000000003", "nobody"]), "utf-8")
 s = collect.run()
 check("run without errors", s["errors"] == [])
@@ -148,6 +157,23 @@ check("wishlist price", w["items"][0]["price"]["final"] == 999 and w["history"][
 meta = json.loads((tmp / "meta.json").read_text("utf-8"))
 check("meta tags", meta["10"]["tags"] == ["Экшен"])
 check("meta price/review/coop", meta["10"]["price"] == 999 and meta["10"]["review"] == 93 and meta["10"]["coop"] and not meta["20"]["coop"])
+
+check("meta developers, single-player, russian", meta["10"]["devs"][0] == "Dev One" and meta["10"]["single"] and meta["10"]["ru"] and not meta["20"]["ru"])
+
+st = json.loads((tmp / "studios.json").read_text("utf-8"))
+check("studios: porter skipped, owned games and their other editions hidden", [(x["name"], x["games"]) for x in st["studios"]] == [("Dev One", [60])])
+check("series: unowned parts have store info", set(st["info"]) == {"60", "61", "70"} and st["info"]["70"]["price"]["final"] == 999)
+gs = [{"appid": 1, "minutes": 60000}, {"appid": 2, "minutes": 3000}, {"appid": 3, "minutes": 0}]
+ts = collect.top_studios(gs, {"1": {"devs": ["Online"]}, "2": {"devs": ["Loved", "Loved Inc."]}, "3": {"devs": ["Idle"]}},
+                         {"1": {"tier": "C"}, "2": {"tier": "S"}}, {"alias": {"Loved Inc.": "Loved"}})
+check("studios: tier beats endless hours, alias merged once, unplayed left out",
+      [x["name"] for x in ts] == ["Loved", "Online"] and ts[0]["devs"] == ["Loved", "Loved Inc."] and ts[0]["score"] == 21.2)
+rel = lambda d, soon=False: {"release": {"date": d, "soon": soon}, "reviews": 900}
+check("studio games: announced first, then newest, small ones dropped",
+      collect.pick_studio_games([1, 2, 3, 4], {1: rel(5), 2: rel(9), 3: rel(None, True), 4: {**rel(99), "reviews": 10}}, set()) == [3, 2, 1])
+real = json.loads((ROOT / "series.json").read_text("utf-8"))["series"]
+check("series.json: every part has a title and ids, no part listed twice",
+      all(g["t"] and g["ids"] for x in real for g in x["games"]) and all(len({g["t"] for g in x["games"]}) == len(x["games"]) for x in real))
 
 fr = json.loads((tmp / "friends.json").read_text("utf-8"))["friends"]
 check("friends: link resolved, games sorted by hours", fr[0]["steamid"] == "76561190000000002" and fr[0]["name"] == "Pal 2" and fr[0]["games"][0] == [77, 900, "His"])

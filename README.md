@@ -1,6 +1,6 @@
 # steam-tracker
 
-A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages, split into tabs: Overview, Library, Achievements, Wishlist, Tier list, Year, Screenshots.
+A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages, split into tabs: Overview, Library, Achievements, Series, Wishlist, Tier list, Year, Screenshots.
 
 - **Overview** — total hours, a few headline numbers and the most played games
 - **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
@@ -9,6 +9,9 @@ A personal Steam library tracker that updates itself once a day and renders a da
 - **What to play tonight** (Library tab) — a random game from the shelf under the current filters, leaning toward barely played, well reviewed and your genres; one click starts it in Steam
 - **Friends** (Library tab) — add a friend by profile link or SteamID: games you both own with co-op or multiplayer, what they play most that you don't have, and your favourites they don't own. Only public libraries show up
 - **Achievements** — every game with achievements, searchable and filterable (in progress, 100%, none yet, with DLC sets). A game opens its full list: unlocked and locked with how to get them, hidden ones behind a spoiler, global %, unlock dates, split into the base game and DLC where the developer uses Steam achievement sets. Below: total unlocked and average completion, how rare your unlocks are (<1% … 50%+), the hardest 100% games, completion by genre, rarest unlocked, latest unlocks, games close to 100%
+- **Missed hits** (Series tab) — owned single-player games with 85%+ and 10,000+ reviews played for less than two hours, closest to your genres first. Another edition you already played hides the game; logged in, you can mark one as played outside Steam or not interesting
+- **Series** (Series tab) — ~70 series from `series.json` in play order: what is played, waiting on the shelf or missing (with price), and which part to play next
+- **Studios** (Series tab) — top 20 studios by hours and tier list, with their announced games and releases you don't own
 - **Tier list** — S/A/B/C/D rows you fill yourself: tap a game and pick S–D, or drag covers with a mouse
 - **Screenshots** (own tab) — public profile screenshots plus local ones added with `add_screens.py`
 - **Wishlist** — current US prices and discounts, price history and "best price seen" flags
@@ -21,7 +24,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 
 ## How it works
 
-`collect.py` runs in GitHub Actions every day at 00:00 UTC and pulls data from the Steam Web API and the public profile into `data/`. That folder is a checkout of the `data` branch, which always holds a single commit (amended and force-pushed each night), so `main` keeps only code. The same workflow then deploys `index.html`, `notes.json`, `data/` and `screens/` to Pages. A push to `main` only redeploys. There is no build step and no server.
+`collect.py` runs in GitHub Actions every day at 00:00 UTC and pulls data from the Steam Web API and the public profile into `data/`. That folder is a checkout of the `data` branch, which always holds a single commit (amended and force-pushed each night), so `main` keeps only code. The same workflow then deploys `index.html`, `notes.json`, `genres.json`, `series.json`, `data/` and `screens/` to Pages. A push to `main` only redeploys. There is no build step and no server.
 
 | Data | Source | Needs API key |
 | --- | --- | --- |
@@ -33,6 +36,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 | Wishlist and prices | `IWishlistService/GetWishlist`, `IStoreBrowseService/GetItems` | no |
 | Tags, art, prices, reviews, co-op | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
 | Suggestions (weekly or on demand) | `IStoreQueryService/Query` by the tags of your top five genres | no |
+| Series and studios (weekly or when `series.json` gets new games) | store search by developer, `IStoreBrowseService/GetItems` | no |
 | Friends' libraries | `ISteamUser/ResolveVanityURL`, `ISteamUser/GetPlayerSummaries`, `IPlayerService/GetOwnedGames` | yes |
 
 Achievements live in two places: `data/achievements.json` (counts, unlocked list, next three to hunt) for the dashboard, and `data/ach/<appid>.json` with the full list, loaded when a game is opened. DLC achievements show up separately only if the developer set up achievement sets in Steamworks; otherwise Steam keeps them in one list and there is no way to tell them apart.
@@ -69,7 +73,11 @@ The file can still be edited by hand:
 }
 ```
 
-`tier` is `S`..`D`, `tier_pos` is the order inside a row, `nope: 1` hides a game from suggestions.
+`tier` is `S`..`D`, `tier_pos` is the order inside a row, `nope: 1` hides a game from suggestions and missed hits, `done: 1` counts it as played outside Steam.
+
+## Editing series
+
+`series.json` lists series in play order. `ids` holds every edition of the same game, the one worth buying first; hours in any of them count. Steam's own franchise tags cover only half of the library, so the list is kept by hand. `studios.skip` drops porters credited as developers, `studios.alias` merges one studio listed under several names.
 
 Friends live in `friends.json` as a plain list of profile links, SteamIDs or custom URL names; the page edits it the same way.
 

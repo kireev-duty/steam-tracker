@@ -25,6 +25,7 @@ ONLY = os.environ.get("ONLY", "").strip()  # "recs": manual run from the page, s
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"  # checkout of the "data" branch, see the workflow
+SERIES = ROOT / "series.json"  # hand-made list: game series in order, studio names to merge or skip
 NOTES = ROOT / "notes.json"  # tier list and "not interested" marks, edited from the page
 FRIENDS = ROOT / "friends.json"  # profiles to compare libraries with, edited from the page
 API = "https://api.steampowered.com"
@@ -162,8 +163,8 @@ def tag_names():
 def store_items(appids, prices=True):
     """Batch IStoreBrowseService/GetItems: names, tags, capsules, reviews, release, prices."""
     out = {}
-    req_data = {"include_assets": True, "include_tag_count": 8, "include_basic_info": False,
-                "include_reviews": True, "include_release": True}
+    req_data = {"include_assets": True, "include_tag_count": 8, "include_basic_info": True,
+                "include_supported_languages": True, "include_reviews": True, "include_release": True}
     if prices:
         req_data["include_all_purchase_options"] = True
     ids = list(appids)
@@ -189,6 +190,8 @@ def asset_url(item, field):
 
 
 COOP = {9, 38, 39, 48}  # Co-op, Online, Split Screen, LAN (IStoreBrowseService/GetStoreCategories)
+SINGLE = 2
+RUSSIAN = 8  # elanguage
 MULTI = {1, 9, 20, 27, 36, 37, 38, 39, 47, 48, 49}
 
 
@@ -207,6 +210,9 @@ def meta_from_item(item):
         "reviews": review.get("review_count"),
         "coop": bool(players & COOP),
         "multi": bool(players & MULTI),
+        "single": SINGLE in players,
+        "ru": any(x.get("elanguage") == RUSSIAN and x.get("supported") for x in item.get("supported_languages") or []),
+        "devs": [d["name"] for d in (item.get("basic_info") or {}).get("developers") or [] if d.get("name")],
     }
 
 
@@ -449,6 +455,64 @@ def pick_recs(cands, skip, now_ts, keep=REC_KEEP):
     return out
 
 
+# ---------- series and studios (no key) ----------
+
+STUDIO_KEEP = 20
+STUDIO_GAMES = 12  # unowned games shown per studio
+TIER_WEIGHT = {"S": 3, "A": 2, "B": 1.3, "C": 0.6, "D": 0.2}
+SEARCH = "https://store.steampowered.com/search/results/"
+
+
+def studio_name(dev, cfg):
+    """Merged studio name, or None for porters listed next to the real developer."""
+    if re.search(cfg.get("skip") or "$^", dev, re.I):
+        return None
+    return cfg.get("alias", {}).get(dev, dev)
+
+
+def top_studios(games, meta, notes, cfg, keep=STUDIO_KEEP):
+    """Favourite studios. Hours count as a square root and stop at 200 per game,
+    so one endless online game does not outrank five finished ones."""
+    st = {}
+    for g in games:
+        if not g["minutes"]:
+            continue
+        devs = meta.get(str(g["appid"]), {}).get("devs") or []
+        w = TIER_WEIGHT.get(notes.get(str(g["appid"]), {}).get("tier"), 1)
+        for name in {studio_name(d, cfg) for d in devs} - {None}:
+            s = st.setdefault(name, {"name": name, "score": 0, "devs": set()})
+            s["score"] += math.sqrt(min(g["minutes"] / 60, 200)) * w
+            s["devs"] |= {d for d in devs if studio_name(d, cfg) == name}
+    top = sorted(st.values(), key=lambda s: (-s["score"], s["name"]))[:keep]
+    return [{"name": s["name"], "score": round(s["score"], 1), "devs": sorted(s["devs"])} for s in top]
+
+
+def dev_appids(dev):
+    """Games (no DLC or soundtracks) the store lists for a developer, newest first."""
+    r = get(SEARCH, {"query": "", "start": 0, "count": 50, "infinite": 1, "cc": COUNTRY.lower(),
+                     "category1": 998, "sort_by": "Released_DESC", "developer": dev})
+    return [int(a) for a in re.findall(r'data-ds-appid="(\d+)"', r.get("results_html", ""))]
+
+
+def info_from_item(it):
+    m = meta_from_item(it)
+    return {"name": it.get("name", ""), "price": price_from_item(it), "release": release_info(it),
+            **{k: m[k] for k in ("capsule", "review", "reviews", "is_free")}}
+
+
+def pick_studio_games(ids, info, skip, keep=STUDIO_GAMES):
+    """Unowned games worth showing: announced ones, then released with 500+ reviews, newest first."""
+    out = []
+    for a in dict.fromkeys(ids):
+        x = info.get(a)
+        if not x or a in skip:
+            continue
+        if x["release"]["soon"] or (x["reviews"] or 0) >= 500:
+            out.append(a)
+    out.sort(key=lambda a: (not info[a]["release"]["soon"], -(info[a]["release"]["date"] or 0)))
+    return out[:keep]
+
+
 # ---------- friends: shared games (key) ----------
 
 def friend_id(q):
@@ -580,7 +644,7 @@ def run():
 
         meta = load("meta.json", {})
         # prices and reviews drift, so refresh everything weekly (and once after the format grew)
-        full = weekly_day(today) or any("review" not in m for m in meta.values())
+        full = weekly_day(today) or any("devs" not in m for m in meta.values())
         missing = [g["appid"] for g in lib["games"] if full or str(g["appid"]) not in meta]
         if missing:
             log(f"  store meta for {len(missing)} games")
@@ -588,7 +652,7 @@ def run():
                 meta[str(appid)] = meta_from_item(it)
             for a in missing:  # not in the store: keep the keys so it is not refetched daily
                 m = meta.setdefault(str(a), {})
-                for k, v in (("tags", []), ("review", None)):
+                for k, v in (("tags", []), ("review", None), ("devs", [])):
                     m.setdefault(k, v)
             save("meta.json", meta)
         save("library.json", lib)
@@ -661,6 +725,38 @@ def run():
         save("recs.json", {"updated": today, "at": now.isoformat(timespec="seconds"), "page": page, **recs})
         log(f"  {len(recs['add'])} to add, {len(recs['missed'])} missed")
 
+    def do_series():
+        cfg = json.loads(SERIES.read_text("utf-8"))
+        prev = load("studios.json", None)
+        games = load("library.json", {"games": []})["games"]
+        if not games:
+            raise RuntimeError("no library yet, series skipped")
+        owned = {g["appid"] for g in games}
+        wanted = {a for s in cfg["series"] for x in s["games"] for a in x["ids"]} - owned
+        if prev and not ONLY and not weekly_day(today) and wanted <= set(prev["asked"]):
+            return
+        notes = json.loads(NOTES.read_text("utf-8")) if NOTES.exists() else {}
+        found = {}
+        studios = top_studios(games, load("meta.json", {}), notes, cfg["studios"])
+        for s in studios:
+            for d in s["devs"]:
+                try:
+                    found.setdefault(s["name"], []).extend(dev_appids(d))
+                except Exception as e:  # keep last week's list for this studio
+                    log(f"  ! {d}: {e}")
+                    old = next((x["games"] for x in (prev or {}).get("studios", []) if x["name"] == s["name"]), [])
+                    found.setdefault(s["name"], []).extend(old)
+                time.sleep(2)  # the store search answers 429 when asked faster
+        ids = (wanted | {a for v in found.values() for a in v}) - owned
+        info = {a: info_from_item(it) for a, it in store_items(sorted(ids)).items() if it.get("name")}
+        editions = {a for s in cfg["series"] for x in s["games"] if owned & set(x["ids"]) for a in x["ids"]}
+        for s in studios:
+            s["games"] = pick_studio_games(found.get(s["name"], []), info, owned | editions)
+        used = wanted | {a for s in studios for a in s["games"]}
+        save("studios.json", {"updated": today, "asked": sorted(wanted), "studios": studios,
+                              "info": {str(a): info[a] for a in sorted(used) if a in info}})
+        log(f"  {len(studios)} studios, {len(used & set(info))} unowned games")
+
     def do_friends():
         entries = json.loads(FRIENDS.read_text("utf-8")) if FRIENDS.exists() else []
         if not entries:
@@ -677,8 +773,9 @@ def run():
             raise RuntimeError("no STEAM_API_KEY, steam screenshots skipped")
         save("screenshots.json", fetch_screenshots())
 
-    if ONLY in ("recs", "friends"):
-        step(ONLY, do_recs if ONLY == "recs" else do_friends)
+    parts = {"recs": do_recs, "friends": do_friends, "series": do_series}
+    if ONLY in parts:
+        step(ONLY, parts[ONLY])
         log(f"done, {len(status['errors'])} errors")
         return status
     step("profile+badges", do_profile)
@@ -686,6 +783,7 @@ def run():
     step("library", do_library)
     step("achievements", do_achievements)
     step("suggestions", do_recs)
+    step("series+studios", do_series)
     step("friends", do_friends)
     step("screenshots", do_screens)
     # files of removed sections: multiplayer pulse, news

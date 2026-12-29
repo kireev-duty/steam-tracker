@@ -217,6 +217,26 @@ a.btn{text-decoration:none;display:inline-block}
 #poolwrap .controls{margin-top:30px}#poolwrap h3{margin:0 8px 0 0}
 @media (max-width:560px){.ti,.ghost-ti{width:86px;height:40px}.tz{min-height:52px}.tier{grid-template-columns:42px minmax(0,1fr)}.tier>b{font-size:1.15rem}}
 .list .n.teal{color:var(--teal)}
+/* series + studios */
+.ser{padding:18px 0;border-bottom:1px solid var(--line)}
+.ser header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.ser h3{margin:0}
+.ser header span{color:var(--dim);font-size:.9rem}
+.ser p{margin:4px 0 0;font-size:.92rem;color:var(--dim)}
+.ser p b{color:var(--amber);font-weight:500}
+.strip{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 8px}
+.strip li{width:138px;position:relative}
+.strip a{display:block;text-decoration:none}
+.strip img{width:138px;height:64px;object-fit:cover;border-radius:var(--r-small);background:var(--shelf2);display:block}
+.strip .no img{opacity:.38;filter:grayscale(1)}
+.strip a:hover img,#stdbox .no img{opacity:1;filter:none}
+.strip .cv{display:block;border-radius:var(--r-small)}
+.strip .next .cv{outline:2px solid var(--amber);outline-offset:1px}
+.strip b{display:block;font-weight:500;font-size:.82rem;line-height:1.25;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip small{display:block;color:var(--dim);font-size:.78rem}
+.strip .yes small{color:var(--teal)}.strip .own small{color:var(--amber)}
+.strip .nope{position:absolute;top:4px;right:4px;width:26px;height:26px;background:var(--ink);font-size:.8rem}
+@media (max-width:560px){.strip li,.strip img{width:104px}.strip img{height:49px}}
 @media (max-width:560px){.libl img{width:64px;height:30px}.libl a{gap:9px}.libl .n{font-size:.85rem}}
 .list a.sg{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none}
 .list a.sg:hover b{color:var(--amber)}
@@ -282,7 +302,7 @@ footer code{color:var(--paper)}
   <img id="ava" alt="" src="">
   <span class="who" id="who">bratosabra</span>
   <nav aria-label="Разделы">
-    <a href="#home">Обзор</a><a href="#library">Библиотека</a><a href="#ach">Ачивки</a><a href="#wishlist">Вишлист</a>
+    <a href="#home">Обзор</a><a href="#library">Библиотека</a><a href="#ach">Ачивки</a><a href="#series">Серии</a><a href="#wishlist">Вишлист</a>
     <a href="#tiers">Тир-лист</a><a href="#year">Итоги</a><a href="#screens">Скриншоты</a>
   </nav>
   <button class="btn login" id="login" title="Вход, чтобы расставлять тир-лист">Войти</button>
@@ -372,6 +392,41 @@ footer code{color:var(--paper)}
     <ul class="list libl agl" id="aglist"></ul>
     <button class="btn more" id="agmore" hidden>Показать ещё</button>
     <div id="achbox" style="margin-top:44px"></div>
+  </section>
+
+  <section id="hits" data-tab="series">
+    <h2>Пропущенные хиты</h2>
+    <p class="sub" id="hit-sub"></p>
+    <div class="controls">
+      <span role="group" aria-label="Фильтр" id="hitf">
+        <button class="btn" aria-pressed="true" data-f="all">Все</button>
+        <button class="btn" aria-pressed="false" data-f="never">Не запускал</button>
+        <button class="btn" aria-pressed="false" data-f="few">Бросил до 2 ч</button>
+      </span>
+      <button class="btn" aria-pressed="false" id="hitru">Есть русский</button>
+    </div>
+    <ul class="list libl" id="hitbox"></ul>
+    <button class="btn more" id="hitmore" hidden>Показать ещё</button>
+  </section>
+
+  <section id="sagas" data-tab="series">
+    <h2>Серии</h2>
+    <p class="sub" id="ser-sub"></p>
+    <div class="controls" role="group" aria-label="Фильтр серий" id="serf">
+      <button class="btn" aria-pressed="true" data-f="all">Все</button>
+      <button class="btn" aria-pressed="false" data-f="own">Есть что пройти</button>
+      <button class="btn" aria-pressed="false" data-f="buy">Не хватает частей</button>
+      <button class="btn" aria-pressed="false" data-f="sale">Части со скидкой</button>
+    </div>
+    <div id="serbox"></div>
+    <button class="btn more" id="sermore" hidden>Показать ещё</button>
+  </section>
+
+  <section id="studios" data-tab="series">
+    <h2>Студии</h2>
+    <p class="sub" id="std-sub"></p>
+    <div id="stdbox"></div>
+    <button class="btn more" id="stdmore" hidden>Показать ещё</button>
   </section>
 
   <section id="tiers" data-tab="tiers">
@@ -603,10 +658,11 @@ const pctOf = (got, total) => { const p = Math.floor(got / total * 100); return 
 const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : Math.round(p);
 
 (async () => {
-  const [profile, lib, meta, daily, ach, shots, local, wl, status, notes, gj, sugg, frData] = await Promise.all([
+  const [profile, lib, meta, daily, ach, shots, local, wl, status, notes, gj, sugg, frData, sj, std] = await Promise.all([
     load("profile.json", {}), load("library.json", null), load("meta.json", {}), load("daily.json", {}),
     load("achievements.json", {}), load("screenshots.json", []),
-    load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("./notes.json", {}), load("./genres.json", {genres: {}}), load("recs.json", {add: [], missed: []}), load("friends.json", {friends: []})]);
+    load("screens/local.json", []), load("wishlist.json", {items: []}), load("status.json", {}), load("./notes.json", {}), load("./genres.json", {genres: {}}), load("recs.json", {add: [], missed: []}), load("friends.json", {friends: []}),
+    load("./series.json", {series: []}), load("studios.json", {studios: [], info: {}})]);
   Object.entries(gj.genres || {}).forEach(([g, d]) => { TITLES[g] = d.title; d.tags.forEach(t => GENRE[t] = g); });
 
   const games = lib?.games || [];
@@ -1412,6 +1468,94 @@ const pctTxt = p => p < 0.1 ? "<0,1" : p < 1 ? p.toFixed(1).replace(".", ",") : 
   const buyable = wi.filter(i => i.price && i.price.final);
   $("#buybox").innerHTML = games.length ? [...buyable].sort((a, b) => wishScore(b) - wishScore(a)).slice(0, 6).map(wishCard).join("")
     : `<div class="empty">Нужна библиотека, чтобы понять твои вкусы.</div>`;
+
+  // series, studios, missed hits. Editions of one game share an entry in series.json,
+  // so playing the remake counts for the original. A tier or the "played elsewhere" mark counts as played too
+  const INFO = id => std.info?.[id] || {};
+  const seenIt = id => (byId[id]?.minutes || 0) >= 120 || !!N(id).tier || !!N(id).done;
+  const entryOf = {}; sj.series.forEach(x => x.games.forEach(e => e.ids.forEach(id => entryOf[id] = e)));
+  const played2 = id => (entryOf[id]?.ids || [id]).some(seenIt);
+  const doneBtn = id => `<button class="nope" data-done="${id}" title="Играл не в Steam: считать пройденной" aria-label="Играл не в Steam">✓</button>`;
+  const genreFit = m => genresOf(m).reduce((v, [x, w]) => v + w * (dnaShare[x] || 0), 0);
+
+  const HIT = {pct: 85, cnt: 10000};
+  let hitF = "all", hitRu = false;
+  const hits = () => games.filter(g => { const m = M(g.appid);
+    return g.minutes < 120 && m.single && m.review >= HIT.pct && m.reviews >= HIT.cnt && !N(g.appid).nope && !played2(g.appid); })
+    .map(g => ({g, m: M(g.appid), w: Math.pow(M(g.appid).review / 100, 3) * (0.3 + genreFit(M(g.appid)) * 4)})).sort((a, b) => b.w - a.w);
+  const hitPager = pager($("#hitmore"), 16, n => {
+    const all = hits(), never0 = all.filter(x => !x.g.minutes).length;
+    const known = games.some(g => "single" in M(g.appid));
+    $("#hit-sub").textContent = known ? `Уже на полке, от ${HIT.pct}% отзывов и ${HIT.cnt.toLocaleString("ru")} обзоров. Не запускал ${never0}, бросил раньше двух часов ${all.length - never0}. Сверху то, что ближе к твоим жанрам. Часы вне Steam трекер не видит.` : "";
+    const list = all.filter(({g, m}) => (hitF === "all" || (hitF === "never" ? !g.minutes : g.minutes)) && (!hitRu || m.ru));
+    $("#hitbox").innerHTML = list.slice(0, n).map(({g, m}) => {
+      const top = genresOf(m).slice(0, 2).map(x => x[0].toLowerCase()).join(", ");
+      return `<li><a href="${store(g.appid)}" target="_blank" rel="noopener"><img src="${header(g.appid, m)}" alt="" loading="lazy" ${imgErr}><span class="t"><b>${esc(g.name)}</b>
+        <small>${[g.minutes ? `${g.minutes < 60 ? g.minutes + " мин" : hrs(g.minutes) + " ч"}, ${ago(g.last_played)}` : "не запускал", top, m.ru ? "" : "без русского"].filter(Boolean).map(esc).join(" · ")}</small></span>
+        <span class="n teal">${m.review}%</span></a>${doneBtn(g.appid)}<button class="nope" data-nope="${g.appid}" title="Не интересно: убрать из списка" aria-label="Не интересно">✕</button></li>`;
+    }).join("") || `<li class="sub">${known ? "Под эти фильтры ничего." : "Список появится после ближайшего сбора."}</li>`;
+    $("#hitmore").hidden = list.length <= n;
+  });
+  toggleGroup($("#hitf"), f => { hitF = f; hitPager.reset(); });
+  $("#hitru").onclick = e => { hitRu = !hitRu; e.target.setAttribute("aria-pressed", hitRu); hitPager.reset(); };
+
+  // one cover with its state: played, on the shelf, not owned (price or release date)
+  const wlIds = new Set(wl.items.map(i => i.appid));
+  const buyTxt = id => { const x = INFO(id), p = x.price;
+    if (x.release?.soon) return "выход: " + relTxt(x.release).toLowerCase();
+    if (!p && x.is_free) return "бесплатно";
+    if (!p) return x.name ? "не продаётся" : "нет на полке";
+    return (p.discount ? `−${p.discount}% ` : "") + priceTxt(p); };
+  const tile = (e, isNext) => {
+    const cls = e.st + (isNext ? " next" : ""), txt = e.st === "yes" ? (e.min >= 120 ? `${hrs(e.min)} ч` : "пройдена") : e.st === "own" ? (e.min ? `начата, ${hrs(e.min)} ч` : "на полке") : buyTxt(e.id);
+    return `<li class="${cls}"><a href="${store(e.id)}" target="_blank" rel="noopener" title="${esc(e.t)}"><span class="cv"><img src="${header(e.id, byId[e.id] ? M(e.id) : INFO(e.id))}" alt="" loading="lazy" ${imgErr}></span><b>${esc(e.t)}</b>
+      <small>${esc(txt)}${e.st === "no" && wlIds.has(e.id) ? ` <span title="В вишлисте" aria-label="в вишлисте">♥</span>` : ""}</small></a>${e.st === "yes" ? "" : doneBtn(e.id)}</li>`;
+  };
+  const sagas = () => sj.series.map(x => {
+    const list = x.games.map(e => {
+      const mine = e.ids.filter(id => byId[id]), min = mine.reduce((v, id) => v + byId[id].minutes, 0);
+      const st = e.ids.some(seenIt) || min >= 120 ? "yes" : mine.length ? "own" : "no";
+      // show the edition with the most hours; not owned: the first one still on sale
+      const id = mine.length ? mine.reduce((a, b) => byId[b].minutes > byId[a].minutes ? b : a) : e.ids.find(i => INFO(i).price || INFO(i).is_free || INFO(i).release?.soon) || e.ids[0];
+      return {t: e.t, id, min, st, soon: st === "no" && !!INFO(id).release?.soon, sale: st === "no" && INFO(id).price?.discount > 0};
+    });
+    const last = list.findLastIndex(e => e.st === "yes"), rest = list.slice(last + 1);
+    // what is already on the shelf goes before buying, later parts before older ones
+    const next = rest.find(e => e.st === "own") || list.find(e => e.st === "own") || rest.find(e => e.st === "no" && !e.soon) || list.find(e => e.st === "no" && !e.soon);
+    return {name: x.name, list, next, min: list.reduce((v, e) => v + e.min, 0), yes: list.filter(e => e.st === "yes").length, mine: list.some(e => e.st !== "no")};
+  }).filter(x => x.mine).sort((a, b) => b.min - a.min);
+  let serF = "all";
+  const serOk = {all: () => true, own: x => x.list.some(e => e.st === "own"), buy: x => x.list.some(e => e.st === "no" && !e.soon), sale: x => x.list.some(e => e.sale)};
+  const serPager = pager($("#sermore"), 12, n => {
+    const all = sagas(), list = all.filter(serOk[serF]), full = all.filter(x => x.list.every(e => e.st === "yes" || e.soon)).length;
+    $("#ser-sub").textContent = all.length ? `${all.length} ${plural(all.length, "серия", "серии", "серий")}, пройдено целиком ${full}. Пройденной считается игра от двух часов или с местом в тир-листе. Серые обложки не куплены, ♥ — в вишлисте, цены в регионе ${wl.country || "US"}.` : "";
+    $("#serbox").innerHTML = list.slice(0, n).map(x => `<article class="ser"><header><h3>${esc(x.name)}</h3><span>${x.min >= 6 ? hrs(x.min) + " ч · " : ""}сыграно ${x.yes} из ${x.list.length}</span></header>
+      ${x.next ? `<p>Дальше: <b>${esc(x.next.t)}</b>, ${esc(x.next.st === "own" ? (x.next.min ? "уже начата" : "уже на полке") : buyTxt(x.next.id))}</p>` : ""}
+      <ul class="strip">${x.list.map(e => tile(e, e === x.next)).join("")}</ul></article>`).join("") || `<div class="empty">Под этот фильтр ничего.</div>`;
+    $("#sermore").hidden = list.length <= n;
+  });
+  toggleGroup($("#serf"), f => { serF = f; serPager.reset(); });
+
+  const stdPager = pager($("#stdmore"), 8, n => {
+    const list = std.studios || [];
+    $("#std-sub").textContent = list.length ? `Топ-${list.length} по часам и тир-листу. На обложках то, чего нет на полке: сначала анонсы, потом свежие релизы от 500 обзоров. Обновлено ${new Date(std.updated).toLocaleDateString("ru", {day: "numeric", month: "long"})}, обновляется по понедельникам.` : "";
+    $("#stdbox").innerHTML = list.slice(0, n).map(x => {
+      const devs = new Set(x.devs), mine = games.filter(g => (M(g.appid).devs || []).some(d => devs.has(d)));
+      const idle = mine.filter(g => g.minutes < 120 && !played2(g.appid) && !N(g.appid).nope && !/\b(demo|playtest|PTS|test server|public test)\b|- Test$/i.test(g.name)).sort((a, b) => (M(b.appid).reviews || 0) - (M(a.appid).reviews || 0));
+      const more = x.games.filter(id => !byId[id] && !N(id).nope && !N(id).done);
+      return `<article class="ser"><header><h3>${esc(x.name)}</h3><span>${hrs(mine.reduce((v, g) => v + g.minutes, 0))} ч · на полке ${mine.length}</span></header>
+        ${idle.length ? `<p>Не тронуто: ${idle.slice(0, 4).map(g => esc(g.name)).join(", ")}${idle.length > 4 ? ` и ещё ${idle.length - 4}` : ""}</p>` : ""}
+        ${more.length ? `<ul class="strip">${more.map(id => tile({t: INFO(id).name, id, min: 0, st: "no"})).join("")}</ul>` : `<p>Всё заметное у студии уже есть.</p>`}</article>`;
+    }).join("") || `<div class="empty">Студии появятся после ближайшего сбора.</div>`;
+    $("#stdmore").hidden = list.length <= n;
+  });
+  const drawSeries = () => { hitPager.redraw(); serPager.redraw(); stdPager.redraw(); };
+  ["#hitbox", "#serbox", "#stdbox"].forEach(id => $(id).addEventListener("click", e => {
+    const b = e.target.closest("[data-done],[data-nope]"); if (!b || !EDIT) return;
+    if (b.dataset.done) setNote(b.dataset.done, {done: 1}); else setNote(b.dataset.nope, {nope: 1});
+    drawSeries(); toast(b.dataset.done ? "Отметил как пройденную" : "Убрал из списка");
+  }));
+  hitPager.reset(); serPager.reset(); stdPager.reset(); redraws.push(drawSeries);
 
   // footer + nav highlight
   const errs = (status.errors || []).filter(e => !e.includes("no STEAM_API_KEY"));
