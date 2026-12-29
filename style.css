@@ -277,13 +277,19 @@ dialog::backdrop{background:rgba(15,12,24,.85)}
 .set summary::-webkit-details-marker{display:none}
 .alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));column-gap:32px;margin-top:8px}
 .alist .ach{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
-.ach img{width:48px;height:48px;border-radius:4px;background:var(--shelf2);flex:none}
+.ai{position:relative;width:52px;height:52px;border-radius:4px;background:var(--shelf2);flex:none}
+.ai img{width:100%;height:100%;border-radius:4px;display:block}
+.off .ai img{filter:grayscale(1);opacity:.8}
+.ai svg{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;padding:2px;border-radius:50%;border:2px solid var(--ink);
+  background:var(--teal);fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.off .ai svg{background:var(--edge);stroke-width:1.8}
+.list .ach,.ach .row{align-items:flex-start}
 .ach .t b,.ach .t small{white-space:normal}
-.ach.off b{color:var(--dim)}
+.ach .st{color:var(--teal);font-weight:500}
+.off .t b,.off .st{color:var(--dim)}
 li.ach.off{color:inherit}
-.nogray img{filter:grayscale(1);opacity:.5}
 .side{text-align:right;flex:none}
-.side span{color:var(--rose);font-weight:700}
+.side b{display:block}
 .side small{display:block;font-size:.8rem}
 .spoil{background:none;border:0;padding:0;text-align:left;font-size:.875rem;color:var(--dim);filter:blur(5px)}
 .spoil.open{filter:none}

@@ -1,10 +1,11 @@
-// search through every achievement of every game; the index is about 1 MB, so it loads with the view
-import {$, esc, row, none, count, date, pctTxt, pager, seg, segHtml, empty} from "../util.js";
-import {S, M, need, nameOf} from "../data.js";
+// search through every achievement of every game; the index is about 1 MB, so it loads with the view,
+// the icons come in a second file and fill in when it arrives
+import {$, esc, achBody, none, count, pager, seg, segHtml, empty} from "../util.js";
+import {S, need, nameOf} from "../data.js";
 
 const MIN = 2;
 const flat = s => s.toLowerCase().replaceAll("ё", "е");
-let all, page, setSeg, f = "all";
+let all, icons, page, setSeg, f = "all";
 
 const FIT = {all: () => true, got: x => x.when, left: x => !x.when};
 const SORT = {match: (a, b) => b.rank - a.rank || (b.pct ?? -1) - (a.pct ?? -1), easy: (a, b) => (b.pct ?? -1) - (a.pct ?? -1),
@@ -21,10 +22,8 @@ function find(ws) {
   });
 }
 
-const line = x => row({id: x.id, m: M(x.id), name: x.name, ach: x.name,
-  sub: `${esc(nameOf(x.id))}, ${x.when > 0 ? `открыта ${date(x.when)}` : x.when ? "открыта" : "закрыта"}`,
-  sub2: x.hidden && !x.when ? "Скрытая ачивка, описание в карточке игры" : esc(x.desc),
-  value: x.pct == null ? "" : `<span title="Есть у ${x.pct}% игроков">${pctTxt(x.pct)}%</span>`, tone: x.when ? "ach" : ""});
+const line = x => `<li class="ach${x.when ? "" : " off"}"><a class="row" href="#ach/${x.id}/${encodeURIComponent(x.name)}">${achBody({...x, game: nameOf(x.id), icon: icons?.[x.id]?.[x.i],
+  desc: x.hidden && !x.when ? "<small>Скрытая ачивка, описание в карточке игры</small>" : x.desc && `<small>${esc(x.desc)}</small>`})}</a></li>`;
 
 export default {
   id: "achsearch", title: "Поиск",
@@ -35,9 +34,9 @@ export default {
     <ul class="list duo" id="sqbox"></ul><button class="btn more" id="sqmore" hidden>Показать ещё</button>`,
   async init() {
     const apps = await need("data/ach-search.json", {});
-    all = Object.entries(apps).filter(([id]) => S.byId[id]).flatMap(([id, rows]) => rows.map(([name, desc, pct, when, hidden]) => {
+    all = Object.entries(apps).filter(([id]) => S.byId[id]).flatMap(([id, rows]) => rows.map(([name, desc, pct, when, hidden], i) => {
       const ntext = flat(name);
-      return {id: +id, name, desc, pct, when, hidden, ntext, text: `${ntext} ${flat(desc)}`, gtext: flat(nameOf(id))};
+      return {id: +id, i, name, desc, pct, when, hidden, ntext, text: `${ntext} ${flat(desc)}`, gtext: flat(nameOf(id))};
     }));
     page = pager($("#sqmore"), 40, n => {
       if (!all.length) { $("#sqsub").textContent = ""; $("#sqbox").innerHTML = `<li>${empty("Список для поиска ещё не собран: он появится после ближайшего обновления сайта.")}</li>`; return; }
@@ -48,6 +47,7 @@ export default {
       $("#sqbox").innerHTML = list.slice(0, n).map(line).join("") || (ok ? none("Ничего не нашлось. Попробуй одно слово или его начало.") : "");
       $("#sqmore").hidden = list.length <= n;
     });
+    need("data/ach-icons.json", {}).then(x => { icons = x; page.redraw(); });
     let t;
     $("#sq").oninput = () => { clearTimeout(t); t = setTimeout(() => page.reset(), 120); };
     $("#sqsort").onchange = () => page.reset();

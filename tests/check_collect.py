@@ -141,6 +141,9 @@ check("easiest locked first", [t["api"] for t in collect.fetch_achievements(10)[
 check("retired locked achievement not counted", all(r[0] != "A3" for r in collect.fetch_achievements(10)[1]["a"]))
 found = collect.build_search()["10"]
 check("search index: name, desc, pct, time, hidden", [r[0] for r in found] == [r[1] for r in collect.fetch_achievements(10)[1]["a"]] and all(len(r) == 5 for r in found))
+icons = json.loads((tmp / "ach-icons.json").read_text("utf-8"))["10"]
+check("search icons: colour when unlocked, gray when locked",
+      icons == [r[3] if r[6] else r[4] or r[3] for r in collect.fetch_achievements(10)[1]["a"]] and icons[0] == "i.jpg")
 check("sets: base game and dlc", ach["10"]["sets"] == [{"id": 0, "name": "", "dlc": 0, "got": 1, "total": 1},
                                                       {"id": 1, "name": "DLC One", "dlc": 11, "got": 0, "total": 1}])
 full = json.loads((tmp / "ach" / "10.json").read_text("utf-8"))["a"]

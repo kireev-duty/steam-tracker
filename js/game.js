@@ -1,5 +1,5 @@
 // achievements of one game, grouped by sets (base game, DLC)
-import {$, esc, img, wide, store, hrs, date, pctOf, pctTxt, seg, progress, achIcon} from "./util.js";
+import {$, esc, img, wide, store, hrs, pctOf, seg, progress, achBody} from "./util.js";
 import {S, M, A, nameOf, need} from "./data.js";
 
 const dlg = $("#ag"), body = $(".agc", dlg);
@@ -8,12 +8,10 @@ const setShow = seg($("#agf"), show, f => { show = f; draw(); });
 
 // a row of data/ach/<id>.json: [api, name, desc, icon, gray icon, pct, unlock time (-1: got, no date), hidden, set]
 const card = r => {
-  const got = r[6] !== 0, hid = r[7] && !got, ic = got || !r[4] ? r[3] : r[4];
-  const src = !ic ? "" : ic.includes("/") ? achIcon(ic) : achIcon(`${cur}/${ic}`);
+  const hid = r[7] && !r[6];
   const desc = !r[2] ? (hid ? `<small>Скрытая ачивка</small>` : "")
     : hid ? `<button class="spoil" title="Скрытая ачивка, нажми, чтобы прочитать">${esc(r[2])}</button>` : `<small>${esc(r[2])}</small>`;
-  return `<li class="ach${got ? "" : " off"}${!got && !r[4] ? " nogray" : ""}">${img(src)}<span class="t"><b>${esc(r[1])}</b>${desc}</span>
-    <span class="side">${r[5] != null ? `<span title="Есть у ${r[5]}% игроков">${pctTxt(r[5])}%</span>` : ""}${r[6] > 0 ? `<small>${date(r[6])}</small>` : ""}</span></li>`;
+  return `<li class="ach${r[6] ? "" : " off"}">${achBody({id: cur, name: r[1], desc, icon: r[6] ? r[3] : r[4] || r[3], pct: r[5], when: r[6]})}</li>`;
 };
 const SORT = {order: (a, b) => a.i - b.i, easy: (a, b) => (b.r[5] ?? -1) - (a.r[5] ?? -1), rare: (a, b) => (a.r[5] ?? 101) - (b.r[5] ?? 101),
   date: (a, b) => b.r[6] - a.r[6] || (b.r[5] ?? -1) - (a.r[5] ?? -1)};

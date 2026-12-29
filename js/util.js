@@ -66,6 +66,15 @@ export const row = ({id, m, name, sub = "", sub2 = "", value = "", tone = "", ac
     ${value !== "" ? `<span class="v ${tone}">${value}</span>` : ""}`;
   return `<li>${ach ? `<a class="row" href="#ach/${id}${ach === true ? "" : "/" + encodeURIComponent(ach)}">${inner}</a>` : link(id, inner, "row")}${extra}</li>`;
 };
+const MARK = {got: `<path d="M3.5 8.5l3 3 6-7"/>`, off: `<rect x="3.5" y="7.5" width="9" height="6" rx="1"/><path d="M5.5 7.5V5.2a2.5 2.5 0 0 1 5 0v2.3"/>`};
+// an achievement: icon with a check or a lock, name, details, unlocked or not, share of players.
+// `icon` is a file name or a path, `desc` is ready markup, `when`: unlock time, -1 got without a date, 0 locked
+export const achBody = ({id, name, game, desc = "", icon, pct, when}) => {
+  const src = !icon ? "" : achIcon(icon.includes("/") ? icon : `${id}/${icon}`);
+  return `<span class="ai">${src ? img(src) : ""}<svg viewBox="0 0 16 16" aria-hidden="true">${when ? MARK.got : MARK.off}</svg></span>
+    <span class="t"><b>${esc(name)}</b>${game ? `<small>${esc(game)}</small>` : ""}${desc}<small class="st">${when > 0 ? `Открыта ${date(when)}` : when ? "Открыта" : "Закрыта"}</small></span>
+    ${pct != null ? `<span class="side" title="Есть у ${pct}% игроков"><b>${pctTxt(pct)}%</b><small>игроков</small></span>` : ""}`;
+};
 export const none = text => `<li class="none">${text}</li>`;
 export const empty = html => `<div class="empty">${html}</div>`;
 export const progress = p => `<span class="bar"><i style="width:${p * 100}%"></i></span>`;

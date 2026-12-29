@@ -345,16 +345,21 @@ def fetch_achievements(appid):
 
 
 def build_search():
-    """One light file for the achievement search: {appid: [[name, desc, pct, unlock time, hidden], ...]}.
+    """Two light files for the achievement search, rows in the same order in both:
+    ach-search.json {appid: [[name, desc, pct, unlock time, hidden], ...]} and
+    ach-icons.json {appid: [icon, ...]}, the gray one while locked. Icons are nearly as heavy
+    as the texts, so the page asks for them second.
 
     Derived from ach/*.json at deploy time, so it never goes to the data branch.
     """
-    out = {}
+    out, icons = {}, {}
     for p in sorted((DATA / "ach").glob("*.json"), key=lambda p: int(p.stem)):
         rows = json.loads(p.read_text("utf-8")).get("a") or []
         if rows:
             out[p.stem] = [[r[1], r[2], r[5], r[6], r[7]] for r in rows]
+            icons[p.stem] = [r[3] if r[6] else r[4] or r[3] for r in rows]
     save("ach-search.json", out)
+    save("ach-icons.json", icons)
     return out
 
 
