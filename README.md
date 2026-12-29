@@ -1,30 +1,35 @@
 # steam-tracker
 
-A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages, split into tabs: Overview, Library, Achievements, Series, Wishlist, Tier list, Year, Screenshots.
+A personal Steam library tracker that updates itself once a day and renders a dashboard on GitHub Pages.
 
-- **Overview** — total hours, a few headline numbers and the most played games
-- **Activity** — a year heatmap and monthly totals, built from daily playtime snapshots
-- **Rhythm** (Overview tab) — when you play, read from every achievement unlock since the first one: hours of the day, weekdays, achievements and newly started games per year, with a verdict (night owl, evening player…). Unlocks count as play-hours, one per game per clock hour, so bulk unlocks don't skew it
-- **Library** — search, sort and filters (never launched, under 2 hours, genre, achievements in progress / 100% / none, co-op; remembered between visits), achievement progress per game
-- **What to play tonight** (Library tab) — a random game from the shelf under the current filters, leaning toward barely played, well reviewed and your genres; one click starts it in Steam
-- **Friends** (Library tab) — add a friend by profile link or SteamID: games you both own with co-op or multiplayer, what they play most that you don't have, and your favourites they don't own. Only public libraries show up
-- **Achievements** — every game with achievements, searchable and filterable (in progress, 100%, none yet, with DLC sets). A game opens its full list: unlocked and locked with how to get them, hidden ones behind a spoiler, global %, unlock dates, split into the base game and DLC where the developer uses Steam achievement sets. Below: total unlocked and average completion, how rare your unlocks are (<1% … 50%+), the hardest 100% games, completion by genre, rarest unlocked, latest unlocks, games close to 100%
-- **Missed hits** (Series tab) — owned single-player games with 85%+ and 10,000+ reviews played for less than two hours, closest to your genres first. Another edition you already played hides the game; logged in, you can mark one as played outside Steam or not interesting
-- **Series** (Series tab) — ~70 series from `series.json` in play order: what is played, waiting on the shelf or missing (with price), and which part to play next
-- **Studios** (Series tab) — top 20 studios by hours and tier list, with their announced games and releases you don't own
-- **Tier list** — S/A/B/C/D rows you fill yourself: tap a game and pick S–D, or drag covers with a mouse
-- **Screenshots** (own tab) — public profile screenshots plus local ones added with `add_screens.py`
-- **Wishlist** — current US prices and discounts, price history and "best price seen" flags
-- **Library value** — what the shelf costs at today's US prices, and how much of it was never launched
-- **Genres, streaks and records** (Year tab) — hours split across ~30 genres (Steam tags mapped in `genres.json`, earlier tags weigh more) with a title for the lead one, play streaks, first achievement, busiest days
-- **Year in review** — achievements by month, top games of the year and a daily share card (`data/card.png`) used as the link preview
-- **Refund window** — new games still inside Steam's refund rule (14 days, under 2 hours), with days left
-- **Release radar** — wishlist games coming out within 90 days, plus "released" and "delayed" flags caught night by night
-- **What to add** (Wishlist tab) — recently wishlisted games, proven hits in your top genres you don't own (90%+, 5000+ reviews) and good ones from the last two years you missed, each with the game of yours it resembles; plus "buy first" picks from the wishlist. The collector keeps ~90 per list, the page shows 12 and **Обновить** walks through the rest; filters by genre, price, year, rating and co-op. Logged in, you can hide a game for good and rebuild the pool from Steam (one page deeper each time)
+- **Обзор** (Overview): total hours, the most played games on a shelf sized by playtime, a few headline numbers, what to play tonight and what to buy first. New games still inside the Steam refund window (14 days, under 2 hours) show up here too, counted from the day the tracker first saw them
+- **Игры** (Games)
+  - *Library*: search, sortable table, filters by playtime, genre, achievements and co-op (remembered between visits), and a random pick from the current filters, leaning toward barely played, well reviewed and your genres
+  - *Tier list*: S/A/B/C/D rows you fill yourself, by tapping a game or dragging it
+  - *Series*: about 70 series from `series.json` in play order, with what is played, waiting on the shelf or missing (with price), and the part to play next
+  - *Missed hits*: owned single-player games with 85%+ and 10,000+ reviews, played for less than two hours. Another edition you already played hides the game
+  - *Studios*: top 20 studios by hours and tier list, each with its whole catalogue: your games with hours first, then everything you don't own
+  - *Friends*: games you both own, what they play most that you don't have, and your favourites they don't own. The tab shows up once there are friends or the owner is logged in; only public libraries are visible
+- **Ачивки** (Achievements): every game with its completion. *Search* looks through every achievement of every game by name and description. A game opens its full list with descriptions, global %, unlock dates and DLC sets, hidden ones behind a spoiler. The summary has the rarest and latest unlocks, how rare they are overall, the hardest 100% games and completion by genre
+- **Вишлист** (Wishlist): current US prices and discounts, a "lowest seen" mark, recent and upcoming releases. *What to add* suggests proven hits and good recent games in your top genres; **Обновить** walks through a pool of about 90 per list, filters work by genre, price, year, rating and co-op
+- **Статистика** (Stats): when you play, read from achievement unlock times (hours of the day, weekdays, years); records; hours by genre (Steam tags mapped in `genres.json`); year in review with a daily heatmap
+- **Скриншоты** (Screenshots): public profile screenshots plus local ones added with `add_screens.py`
 
 ## How it works
 
-`collect.py` runs in GitHub Actions every day at 00:00 UTC and pulls data from the Steam Web API and the public profile into `data/`. That folder is a checkout of the `data` branch, which always holds a single commit (amended and force-pushed each night), so `main` keeps only code. The same workflow then deploys `index.html`, `notes.json`, `genres.json`, `series.json`, `data/` and `screens/` to Pages. A push to `main` only redeploys. There is no build step and no server.
+`collect.py` runs in GitHub Actions every day at 00:00 UTC and pulls data from the Steam Web API and the public profile into `data/`. That folder is a checkout of the `data` branch, which always holds a single commit (amended and force-pushed each night), so `main` keeps only code. The same workflow then deploys the page, the hand-kept JSON files, `data/` and `screens/` to Pages. A push to `main` only redeploys. There is no bundler and no server: the page is plain HTML, CSS and ES modules. On deploy `js/` and `style.css` go into a folder named after the commit, so a browser never mixes cached modules from two versions.
+
+```
+index.html        page shell and dialogs
+style.css
+js/main.js        tabs and hash routes
+js/data.js        loading, genres, scores
+js/util.js        formatting, covers, lists, charts
+js/github.js      login, commits to notes.json and friends.json
+js/views/*.js     one file per screen
+collect.py        nightly collector
+card.py           link preview image
+```
 
 | Data | Source | Needs API key |
 | --- | --- | --- |
@@ -32,7 +37,7 @@ A personal Steam library tracker that updates itself once a day and renders a da
 | Achievements: what is unlocked and when | `ISteamUserStats/GetPlayerAchievements` | yes |
 | Achievements: names, descriptions, icons, global %, sets (base game / DLC) | `IPlayerService/GetGameAchievements` | no |
 | Screenshots | `IPublishedFileService/GetUserFiles` | yes |
-| Profile, level, XP | public profile XML and badges page | no |
+| Profile, level | public profile XML and badges page | no |
 | Wishlist and prices | `IWishlistService/GetWishlist`, `IStoreBrowseService/GetItems` | no |
 | Tags, art, prices, reviews, co-op | `IStoreBrowseService/GetItems`, `IStoreService/GetTagList` | no |
 | Suggestions (weekly or on demand) | `IStoreQueryService/Query` by the tags of your top five genres | no |
@@ -40,8 +45,6 @@ A personal Steam library tracker that updates itself once a day and renders a da
 | Friends' libraries | `ISteamUser/ResolveVanityURL`, `ISteamUser/GetPlayerSummaries`, `IPlayerService/GetOwnedGames` | yes |
 
 Achievements live in two places: `data/achievements.json` (counts, unlocked list, next three to hunt) for the dashboard, and `data/ach/<appid>.json` with the full list, loaded when a game is opened. DLC achievements show up separately only if the developer set up achievement sets in Steamworks; otherwise Steam keeps them in one list and there is no way to tell them apart.
-
-The refund window uses the day a game first showed up in the library, so it only works for games bought after the tracker started.
 
 Playtime history starts on the first run: Steam only reports lifetime totals, so the heatmap fills up day by day.
 
@@ -99,6 +102,7 @@ Then commit and push `screens/`.
 ```
 git worktree add data data            # or: git clone -b data <repo> data
 python collect.py                     # works without a key, partially
+python collect.py search              # index for the achievement search
 python -m http.server 8000            # open http://localhost:8000
 python tests/check_collect.py         # offline tests
 ```

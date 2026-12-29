@@ -5,7 +5,6 @@ Works partially without a key (profile, level, wishlist, tags);
 the library, achievements and screenshots need STEAM_API_KEY.
 """
 import datetime as dt
-import html
 import json
 import math
 import os
@@ -86,7 +85,7 @@ def play_day(now):
     return (now.astimezone(MSK) - dt.timedelta(hours=6)).date().isoformat()
 
 
-# ---------- profile & badges (no key) ----------
+# ---------- profile & level (no key) ----------
 
 def tag(xml, name):
     m = re.search(rf"<{name}>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</{name}>", xml, re.S)
@@ -105,12 +104,8 @@ def parse_profile(xml):
     }
 
 
-def clean(s):
-    return html.unescape(re.sub(r"<[^>]+>|&nbsp;", " ", s)).split()
-
-
-def parse_badges(page):
-    out = {"level": None, "xp": None, "xp_to_next": None, "badges": []}
+def parse_level(page):
+    out = {"level": None, "xp": None, "xp_to_next": None}
     m = re.search(r'friendPlayerLevelNum">(\d+)', page)
     if m:
         out["level"] = int(m.group(1))
@@ -120,31 +115,6 @@ def parse_badges(page):
     m = re.search(r'profile_xp_block_remaining">([\d,]+) XP', page)
     if m:
         out["xp_to_next"] = int(m.group(1).replace(",", ""))
-    seen = set()
-    for chunk in re.split(r'(?=<div id="badge_[a-z]+_)', page)[1:]:
-        bid = re.match(r'<div id="(badge_[a-z0-9_]+)"', chunk).group(1)
-        if bid in seen or "badge_info_unlocked" not in chunk:
-            continue
-        seen.add(bid)
-        icon = re.search(r'data-delayed-image="([^"]+)"[^>]*class="badge_icon"', chunk)
-        title = re.search(r'badge_info_title">(.*?)</div>', chunk, re.S)
-        group = re.search(r'class="badge_title">(.*?)<', chunk, re.S)
-        level = re.search(r'badge_info_title">.*?</div>\s*<div>(.*?)</div>', chunk, re.S)
-        unlocked = re.search(r'badge_info_unlocked">(.*?)</div>', chunk, re.S)
-        link = re.search(r'badge_row_overlay" href="([^"]+)"', chunk)
-        appid = re.match(r"badge_gamebadge_(\d+)_", bid)
-        level_words = clean(level.group(1)) if level else []
-        out["badges"].append({
-            "id": bid,
-            "appid": int(appid.group(1)) if appid else None,
-            "name": " ".join(clean(title.group(1))) if title else "",
-            "group": " ".join(clean(group.group(1))) if group else "",
-            "detail": " ".join(level_words),
-            "unlocked": " ".join(clean(unlocked.group(1))).replace("Unlocked ", "") if unlocked else "",
-            "icon": icon.group(1) if icon else "",
-            "link": link.group(1) if link else "",
-            "foil": "_1_1" in bid,
-        })
     return out
 
 
@@ -189,6 +159,12 @@ def asset_url(item, field):
     return "https://shared.fastly.steamstatic.com/store_item_assets/" + path
 
 
+def art(item):
+    """Cover file names inside the app folder: wide 231x87 for lists, 2:3 box art for the shelf."""
+    a = item.get("assets") or {}
+    return {"thumb": a.get("small_capsule") or "", "cover": a.get("library_capsule") or ""}
+
+
 COOP = {9, 38, 39, 48}  # Co-op, Online, Split Screen, LAN (IStoreBrowseService/GetStoreCategories)
 SINGLE = 2
 RUSSIAN = 8  # elanguage
@@ -203,6 +179,7 @@ def meta_from_item(item):
     return {
         "tags": [names.get(t["tagid"], str(t["tagid"])) for t in item.get("tags", [])][:8],
         "capsule": asset_url(item, "main_capsule"),
+        **art(item),
         "is_free": bool(item.get("is_free")),
         "released": (item.get("release") or {}).get("steam_release_date"),
         "price": price["original"] if price else None,
@@ -367,6 +344,20 @@ def fetch_achievements(appid):
     return out, {"a": full, "sets": sets}
 
 
+def build_search():
+    """One light file for the achievement search: {appid: [[name, desc, pct, unlock time, hidden], ...]}.
+
+    Derived from ach/*.json at deploy time, so it never goes to the data branch.
+    """
+    out = {}
+    for p in sorted((DATA / "ach").glob("*.json"), key=lambda p: int(p.stem)):
+        rows = json.loads(p.read_text("utf-8")).get("a") or []
+        if rows:
+            out[p.stem] = [[r[1], r[2], r[5], r[6], r[7]] for r in rows]
+    save("ach-search.json", out)
+    return out
+
+
 # ---------- wishlist suggestions (no key) ----------
 
 REC_POOL = 300   # most popular games per genre to look through
@@ -419,7 +410,7 @@ def rec_of(it, genre, like):
     names = tag_names()
     players = set((it.get("categories") or {}).get("supported_player_categoryids", []))
     return {"appid": it["appid"], "name": it.get("name", str(it["appid"])),
-            "capsule": asset_url(it, "main_capsule"), "review": rv.get("percent_positive"),
+            "capsule": asset_url(it, "main_capsule"), "thumb": art(it)["thumb"], "review": rv.get("percent_positive"),
             "reviews": rv.get("review_count"), "released": (it.get("release") or {}).get("steam_release_date"),
             "price": price_from_item(it),
             "tags": [names.get(t["tagid"], str(t["tagid"])) for t in it.get("tags", [])][:8],
@@ -458,7 +449,7 @@ def pick_recs(cands, skip, now_ts, keep=REC_KEEP):
 # ---------- series and studios (no key) ----------
 
 STUDIO_KEEP = 20
-STUDIO_GAMES = 12  # unowned games shown per studio
+STUDIO_V = 2  # bump to rebuild studios.json without waiting for Monday
 TIER_WEIGHT = {"S": 3, "A": 2, "B": 1.3, "C": 0.6, "D": 0.2}
 SEARCH = "https://store.steampowered.com/search/results/"
 
@@ -488,29 +479,29 @@ def top_studios(games, meta, notes, cfg, keep=STUDIO_KEEP):
 
 
 def dev_appids(dev):
-    """Games (no DLC or soundtracks) the store lists for a developer, newest first."""
-    r = get(SEARCH, {"query": "", "start": 0, "count": 50, "infinite": 1, "cc": COUNTRY.lower(),
-                     "category1": 998, "sort_by": "Released_DESC", "developer": dev})
-    return [int(a) for a in re.findall(r'data-ds-appid="(\d+)"', r.get("results_html", ""))]
+    """Every game (no DLC or soundtracks) the store lists for a developer, newest first."""
+    ids, start = [], 0
+    while True:
+        r = get(SEARCH, {"query": "", "start": start, "count": 100, "infinite": 1, "cc": COUNTRY.lower(),
+                         "category1": 998, "sort_by": "Released_DESC", "developer": dev})
+        ids += [int(a) for a in re.findall(r'data-ds-appid="(\d+)"', r.get("results_html", ""))]
+        start += 100
+        if start >= min(r.get("total_count") or 0, 500):
+            return ids
+        time.sleep(2)
 
 
 def info_from_item(it):
     m = meta_from_item(it)
     return {"name": it.get("name", ""), "price": price_from_item(it), "release": release_info(it),
-            **{k: m[k] for k in ("capsule", "review", "reviews", "is_free")}}
+            **{k: m[k] for k in ("capsule", "thumb", "review", "reviews", "is_free")}}
 
 
-def pick_studio_games(ids, info, skip, keep=STUDIO_GAMES):
-    """Unowned games worth showing: announced ones, then released with 500+ reviews, newest first."""
-    out = []
-    for a in dict.fromkeys(ids):
-        x = info.get(a)
-        if not x or a in skip:
-            continue
-        if x["release"]["soon"] or (x["reviews"] or 0) >= 500:
-            out.append(a)
+def pick_studio_games(ids, info, skip):
+    """The studio's games that are not on the shelf: announced ones, then newest first."""
+    out = [a for a in dict.fromkeys(ids) if a in info and a not in skip]
     out.sort(key=lambda a: (not info[a]["release"]["soon"], -(info[a]["release"]["date"] or 0)))
-    return out[:keep]
+    return out
 
 
 # ---------- friends: shared games (key) ----------
@@ -591,7 +582,7 @@ def run():
 
     def do_profile():
         p = parse_profile(get(f"{COMMUNITY}/?xml=1", as_json=False))
-        b = parse_badges(get(f"{COMMUNITY}/badges/", as_json=False))
+        b = parse_level(get(f"{COMMUNITY}/badges/", as_json=False))
         p.update(level=b["level"], xp=b["xp"], xp_to_next=b["xp_to_next"])
         save("profile.json", p)
 
@@ -617,6 +608,7 @@ def run():
                 "added": i.get("date_added", 0),
                 "priority": i.get("priority", 0),
                 "capsule": asset_url(it, "main_capsule"),
+                "thumb": m.get("thumb", ""),
                 "tags": m.get("tags", []),
                 "review": m.get("review"),
                 "price": price,
@@ -644,7 +636,7 @@ def run():
 
         meta = load("meta.json", {})
         # prices and reviews drift, so refresh everything weekly (and once after the format grew)
-        full = weekly_day(today) or any("devs" not in m for m in meta.values())
+        full = weekly_day(today) or any("thumb" not in meta.get(str(g["appid"]), {"thumb": ""}) for g in lib["games"])
         missing = [g["appid"] for g in lib["games"] if full or str(g["appid"]) not in meta]
         if missing:
             log(f"  store meta for {len(missing)} games")
@@ -652,7 +644,7 @@ def run():
                 meta[str(appid)] = meta_from_item(it)
             for a in missing:  # not in the store: keep the keys so it is not refetched daily
                 m = meta.setdefault(str(a), {})
-                for k, v in (("tags", []), ("review", None), ("devs", [])):
+                for k, v in (("tags", []), ("review", None), ("devs", []), ("thumb", "")):
                     m.setdefault(k, v)
             save("meta.json", meta)
         save("library.json", lib)
@@ -733,7 +725,7 @@ def run():
             raise RuntimeError("no library yet, series skipped")
         owned = {g["appid"] for g in games}
         wanted = {a for s in cfg["series"] for x in s["games"] for a in x["ids"]} - owned
-        if prev and not ONLY and not weekly_day(today) and wanted <= set(prev["asked"]):
+        if prev and prev.get("v") == STUDIO_V and not ONLY and not weekly_day(today) and wanted <= set(prev["asked"]):
             return
         notes = json.loads(NOTES.read_text("utf-8")) if NOTES.exists() else {}
         found = {}
@@ -753,7 +745,7 @@ def run():
         for s in studios:
             s["games"] = pick_studio_games(found.get(s["name"], []), info, owned | editions)
         used = wanted | {a for s in studios for a in s["games"]}
-        save("studios.json", {"updated": today, "asked": sorted(wanted), "studios": studios,
+        save("studios.json", {"v": STUDIO_V, "updated": today, "asked": sorted(wanted), "studios": studios,
                               "info": {str(a): info[a] for a in sorted(used) if a in info}})
         log(f"  {len(studios)} studios, {len(used & set(info))} unowned games")
 
@@ -778,7 +770,7 @@ def run():
         step(ONLY, parts[ONLY])
         log(f"done, {len(status['errors'])} errors")
         return status
-    step("profile+badges", do_profile)
+    step("profile", do_profile)
     step("wishlist", do_wishlist)
     step("library", do_library)
     step("achievements", do_achievements)
@@ -786,8 +778,8 @@ def run():
     step("series+studios", do_series)
     step("friends", do_friends)
     step("screenshots", do_screens)
-    # files of removed sections: multiplayer pulse, news
-    for old in ("online.json", "news.json"):
+    # files of removed sections
+    for old in ("online.json", "news.json", "badges.json"):
         (DATA / old).unlink(missing_ok=True)
     save("status.json", status)
     log(f"done, {len(status['errors'])} errors")
@@ -795,6 +787,9 @@ def run():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["search"]:
+        log(f"search: {sum(map(len, build_search().values()))} achievements")
+        sys.exit()
     s = run()
     # fail the Action only if the core part broke while a key is set
     sys.exit(1 if KEY and any(e.startswith("library") for e in s["errors"]) else 0)

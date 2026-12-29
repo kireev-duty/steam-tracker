@@ -64,8 +64,13 @@ jobs:
           git push --force
       - name: Build site
         run: |
-          mkdir -p _site
+          python collect.py search
+          mkdir -p _site/$GITHUB_SHA
           cp index.html notes.json genres.json series.json _site/
+          # code gets its own folder per commit, so a cached old module never meets a new one
+          cp -r js style.css _site/$GITHUB_SHA/
+          sed -i "s#\"style.css\"#\"$GITHUB_SHA/style.css\"#; s#\"js/main.js\"#\"$GITHUB_SHA/js/main.js\"#" _site/index.html
+          test "$(grep -c "$GITHUB_SHA/" _site/index.html)" = 2
           rsync -a --exclude .git data/ _site/data/
           if [ -d screens ]; then cp -r screens _site/; fi
       - uses: actions/configure-pages@v6

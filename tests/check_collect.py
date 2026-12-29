@@ -19,18 +19,13 @@ def check(name, cond):
     fails += not cond
 
 
-# profile + badges parsing
+# profile + level parsing
 p = collect.parse_profile((FIX / "profile.xml").read_text("utf-8"))
 check("profile steamid", p["steamid"] == "76561198168227104")
 check("profile avatar", p["avatar"].startswith("https://"))
-b = collect.parse_badges((FIX / "badges.html").read_text("utf-8"))
+b = collect.parse_level((FIX / "badges.html").read_text("utf-8"))
 check("badges level", b["level"] == 94)
 check("badges xp", b["xp"] == 49801 and b["xp_to_next"] == 199)
-check("badges rows", len(b["badges"]) >= 3)
-first = b["badges"][1]
-check("game badge appid", first["appid"] == 4844660)
-check("badge icon", first["icon"].endswith(".png"))
-check("badge detail", "XP" in first["detail"])
 
 # prices
 item = {"best_purchase_option": {"final_price_in_cents": "599", "original_price_in_cents": "1999",
@@ -144,6 +139,8 @@ check("rare pct", ach["10"]["list"][0]["pct"] == 3.5 and ach["10"]["list"][0]["i
 check("hunting list", ach["10"]["todo"][0]["name"] == "Second" and ach["10"]["todo"][0]["desc"] == "Do it")
 check("easiest locked first", [t["api"] for t in collect.fetch_achievements(10)[0]["todo"]] == ["A2"])
 check("retired locked achievement not counted", all(r[0] != "A3" for r in collect.fetch_achievements(10)[1]["a"]))
+found = collect.build_search()["10"]
+check("search index: name, desc, pct, time, hidden", [r[0] for r in found] == [r[1] for r in collect.fetch_achievements(10)[1]["a"]] and all(len(r) == 5 for r in found))
 check("sets: base game and dlc", ach["10"]["sets"] == [{"id": 0, "name": "", "dlc": 0, "got": 1, "total": 1},
                                                       {"id": 1, "name": "DLC One", "dlc": 11, "got": 0, "total": 1}])
 full = json.loads((tmp / "ach" / "10.json").read_text("utf-8"))["a"]
@@ -169,8 +166,12 @@ ts = collect.top_studios(gs, {"1": {"devs": ["Online"]}, "2": {"devs": ["Loved",
 check("studios: tier beats endless hours, alias merged once, unplayed left out",
       [x["name"] for x in ts] == ["Loved", "Online"] and ts[0]["devs"] == ["Loved", "Loved Inc."] and ts[0]["score"] == 21.2)
 rel = lambda d, soon=False: {"release": {"date": d, "soon": soon}, "reviews": 900}
-check("studio games: announced first, then newest, small ones dropped",
-      collect.pick_studio_games([1, 2, 3, 4], {1: rel(5), 2: rel(9), 3: rel(None, True), 4: {**rel(99), "reviews": 10}}, set()) == [3, 2, 1])
+check("studio games: announced first, then newest, nothing dropped but the owned",
+      collect.pick_studio_games([1, 2, 3, 4, 5], {1: rel(5), 2: rel(9), 3: rel(None, True), 4: {**rel(7), "reviews": 10}, 5: rel(8)}, {5}) == [3, 2, 4, 1])
+pages = {0: {"total_count": 130, "results_html": 'data-ds-appid="1"'}, 100: {"total_count": 130, "results_html": 'data-ds-appid="2"'}}
+collect.get = lambda url, params: pages[params["start"]]
+check("studio games: every page of the store search is read", collect.dev_appids("Big") == [1, 2])
+collect.get = fake_get
 real = json.loads((ROOT / "series.json").read_text("utf-8"))["series"]
 check("series.json: every part has a title and ids, no part listed twice",
       all(g["t"] and g["ids"] for x in real for g in x["games"]) and all(len({g["t"] for g in x["games"]}) == len(x["games"]) for x in real))
